@@ -30,7 +30,7 @@ Tổng 18 chặng. **Hướng dẫn:** game mới luôn bắt đầu bằng màn
 
 **Challenge** (menu): đánh thẳng từng boss (8 boss khu + Eclipse King) với nhân vật mới. Chỉ mang ná và bom (10 máu, 5 bom, 10 viên đá, không dây, không Recall Charm); túi ở cỡ ban đầu dù trưởng làng đã nới bao nhiêu. Có Field Guide mở mọi trang. Không đọc hay ghi ô lưu nào (`SaveSystem.Apart`), không có thần chết, boss không rơi gì. Chết thì đánh lại ngay; thắng thì xem thời gian và máu đã mất, chọn FIGHT AGAIN / BOSS LIST. Thời gian tốt nhất và huy hiệu không mất máu (`[flawless]`) của từng boss lưu trong `challenge.json`.
 
-**Records** (menu): tổng kết toàn game, cộng mọi ô lưu (`totals.json`): số lượt, số lần thắng, số lần chết, lần thắng nhanh nhất, số quái giết (không tính boss), số boss đã hạ; cột phải là thời gian tốt nhất Challenge của từng boss. Challenge không bao giờ được cộng vào tổng kết. Lần đầu chạy bản mới, các `records.json` cũ được cộng dồn vào file này.
+**Overall Statistics** (nửa trên của màn Achievements, mục 9): tổng kết toàn game, cộng mọi ô lưu (`totals.json`): số lượt, số lần thắng, số lần chết, lần thắng nhanh nhất, số quái giết (không tính boss), số boss đã hạ; cột phải là thời gian tốt nhất Challenge của từng boss. Challenge không bao giờ được cộng vào tổng kết. Lần đầu chạy bản mới, các `records.json` cũ được cộng dồn vào file này.
 
 ### Mạch truyện: The Old Signs và cây búa (`Story.cs`, `Data/Quests`)
 1. Màn 1 của mỗi khu có một **cột đá khắc chữ** (`RunePillar`) ở chỗ đi tới được. Xem cột lần đầu thì mở nhiệm vụ **"The Old Signs"**.
@@ -165,9 +165,9 @@ Ba loại tiền (`Villagers.cs`):
 - Chưa có Ember Pouch thì không nhặt được cả spark lẫn ember. Spark/ember boss đã rơi mà không nhặt thì mất.
 - Giá ở làng = `max(1, round(giá vàng trên núi / 250))`. Giá và số tiền trong túi luôn ghi bằng số kèm hình đồng tiền, không ghi chữ.
 
-**Bản thiết kế** (`Blueprints.cs`): dân làng không bán đồ cho một lượt nữa mà bán **bản thiết kế**. Mua một lần (bằng ember, giá theo công thức trên) là giữ mãi theo save (key item `bp:<id>`); từ đó shop trên núi mới bày món đó (mua bằng vàng), rương gỗ và rương ở trại mới có thể ra món đó. Chưa mua thì món đó không xuất hiện trên núi. Map, Lost Letter và giấy không phải bản thiết kế, vẫn mua trực tiếp. **Mở sẵn từ đầu** (không cần bản thiết kế, không có quầy): Compass, Iron Cap, Soft-Sole Boots, Pebble Pouch, bom, dây, đá, và món nhẹ hơn trong cặp đồ riêng của mỗi khu (Fur Coat, Spore Mask, Heavy Boots, Warding Scarab, Truth Lens); món mạnh hơn của mỗi khu (Ice Cleats, Lantern, Magnet Charm, Sand Striders, Dampener) cần bản thiết kế. Giá bản thiết kế đặt riêng ở `ShopOffer.blueprintPrice` (món mạnh dùng mọi khu 3–4, đồ riêng khu và Spyglass 2, đồ tiêu hao 1–2; mở hết tốn 31 ember). Pip không bán bản thiết kế (`VillagerDef.blueprints = false`). Túi đồ có mục **Blueprints** ở KEY ITEMS liệt kê những bản đã mở.
+**Bản thiết kế** (`Blueprints.cs`): dân làng không bán đồ cho một lượt nữa mà bán **bản thiết kế**. Mua một lần (bằng ember, giá theo công thức trên) là giữ mãi theo save (key item `bp:<id>`); từ đó shop trên núi mới bày món đó (mua bằng vàng), rương gỗ và rương ở trại mới có thể ra món đó. Chưa mua thì món đó không xuất hiện trên núi. Map, Lost Letter và giấy không phải bản thiết kế, vẫn mua trực tiếp. **Mở sẵn từ đầu** (không cần bản thiết kế, không có quầy): Compass, Iron Cap, Soft-Sole Boots, Pebble Pouch, bom, dây, đá, và món nhẹ hơn trong cặp đồ riêng của mỗi khu (Fur Coat, Spore Mask, Heavy Boots, Warding Scarab, Truth Lens); món mạnh hơn của mỗi khu (Ice Cleats, Lantern, Magnet Charm, Sand Striders, Dampener) cần bản thiết kế. Giá bản thiết kế đặt riêng ở `ShopOffer.blueprintPrice` (món mạnh dùng mọi khu 3–4, đồ riêng khu và Spyglass 2, đồ tiêu hao 1–2; mở hết tốn 31 ember). Pip (`VillagerDef.blueprints = false`) chỉ bán bản thiết kế của ba món tiêu hao chưa mở (`Blueprints.ConsumablePlans`); mở rồi thì dòng đó bán chính món đồ bằng spark. Túi đồ chưa có chỗ liệt kê các bản đã mở.
 
-**Phố làng:** 8 ngôi nhà hai tầng liền nhau, 6 dân làng để cứu (mỗi lượt có một lồng). Nhà của dân chưa được cứu thì tối, khoá và không có người. Đứng cạnh một người thì lời nhắc hiện tên họ và các việc làm được (**Talk / Shop**, với trưởng làng là **Talk / Upgrade**); ↑/↓ chọn dòng, nút tương tác để làm. Làng không bán bom hay dây, vì lượt nào cũng bắt đầu với túi đầy. Shop là một màn hình danh sách (`VillageShopPanel`), game tạm dừng khi mở, mua xong lưu ngay; không còn bày hàng dưới sàn.
+**Phố làng:** 8 ngôi nhà hai tầng liền nhau, 6 dân làng để cứu (mỗi lượt có một lồng). Nhà của dân chưa được cứu thì tối, khoá và không có người. Đứng cạnh một người thì lời nhắc hiện tên họ và các việc làm được (**Talk / Shop**, với trưởng làng là **Talk / Upgrade**); ↑/↓ chọn dòng, nút tương tác để làm. Túi không tự đầy mỗi lượt (mục 4, `Supplies`), nên bom, dây, đá mua thêm ở tiệm của Pip bằng spark. Shop là một màn hình danh sách (`VillageShopPanel`), game tạm dừng khi mở, mua xong lưu ngay; không còn bày hàng dưới sàn.
 
 | Nhà | Chủ | Bán / làm |
 |---|---|---|
@@ -241,7 +241,7 @@ Mọi thực thể kế thừa `Entity` và chạy trong `World.FixedUpdate`. Qu
 
 ## 9. Giao diện
 - **HUD:** máu (hiện/tối đa, tim đập, đỏ khi thấp), thanh năng lượng lướt, vàng, ô đồ đang cầm (icon, số lượng, nút đổi và nút dùng), hàng biểu tượng đồ đang mặc, tên chặng + khu, đồng hồ màn + tổng, thanh máu boss, dấu Compass, dấu nhiệm vụ, gợi ý tương tác, banner. Ở làng chỉ còn góc máu, ember/sức chứa túi và spark.
-- **Menu chính:** Start (chọn ô lưu, xoá ô có hỏi lại; game mới bắt đầu bằng màn hướng dẫn), Challenge, Settings, Records, Quit.
+- **Menu chính:** Start (chọn ô lưu, xoá ô có hỏi lại; game mới bắt đầu bằng màn hướng dẫn), Challenge, Settings, Achievements (thống kê tổng ở trên, lưới thành tựu ở dưới), Quit.
 - **Settings:** âm lượng tổng/nhạc/hiệu ứng, toàn màn hình (F11), rung màn hình, **WINDOW SIZE** (1280×720, 1600×900, 1920×1080, 2560×1440, 3840×2160; chỉ hiện cỡ vừa màn hình), CONTROLS / KEYS.
 - **Màn hình:** cửa sổ cỡ cố định 16:9, không kéo giãn được. Toàn màn hình luôn chạy đúng cỡ gốc của màn hình đang chứa cửa sổ. Màn hẹp hơn 16:9 (màn dọc, 16:10, 4:3) thì mọi camera và mọi canvas nằm trong khung 16:9 ở giữa, trên dưới để viền tối (`ScreenFrame`, `FramedCanvas`), nên bố cục và toạ độ chuột giống hệt màn ngang.
 - **Tạm dừng** (theo nơi đang ở; seed và số liệu ở cuối bảng):
@@ -256,12 +256,12 @@ Mọi thực thể kế thừa `Entity` và chạy trong `World.FixedUpdate`. Qu
 - Chữ UI là TextMesh Pro (EB Garamond). Token như `[jump]`, `[use]`, `[gear]`, `[flawless]` trong bất kỳ chữ UI nào được thay bằng hình nút theo thiết bị đang dùng (`GlyphText`, `Data/InputGlyphs.asset`).
 
 ## 10. Hình ảnh & âm thanh
-Toàn bộ sprite, tile, icon, logo, âm thanh và nhạc sinh bằng code trong `Editor/ArtGenerator*.cs` và `AudioGenerator.cs`. Phong cách: pixel tô phẳng, mỗi mảng một màu, một viền bóng và vài mảng lớn; boss vẽ cùng quy tắc với quái thường. URP 2D: ánh sáng nền theo khu, đèn theo nhân vật, đuốc, đèn trên bom/lửa/ngọc, bloom và vignette (`Settings/PostFX.asset`), lớp đá parallax, hạt không khí theo khu.
+Toàn bộ sprite, tile, icon, logo, âm thanh và nhạc là **file asset** trong `Assets/Game/Art` và `Assets/Game/Audio`, sửa tay được. Code vẽ (`Editor/ArtGenerator*.cs`, `AudioGenerator.cs`) chỉ tạo bản đầu khi file chưa có và không bao giờ ghi đè; riêng viền `*_hl` được tính lại từ hình hiện tại mỗi lần build. Mỗi animation là một sprite sheet `<tên>_sheet.png` (`ArtSheets`, vị trí khung trong `Art/sheets.json`). Chỉ bản đồ và vòng xoáy ở màn kết còn vẽ lúc chạy. Chi tiết ở EXTENDING mục 0. Phong cách: pixel tô phẳng, mỗi mảng một màu, một viền bóng và vài mảng lớn; boss vẽ cùng quy tắc với quái thường. URP 2D: ánh sáng nền theo khu, đèn theo nhân vật, đuốc, đèn trên bom/lửa/ngọc, bloom và vignette (`Settings/PostFX.asset`), lớp đá parallax, hạt không khí theo khu.
 
 ## 11. Cấu trúc project
 ```
 Assets/Game/
-  Scripts/Core      cấu hình (ScriptableObject), RunState, SaveSystem, Villagers, Bags, Codex, QuestLog/QuestCatalog, ItemLog, ScreenFrame, âm thanh, animation
+  Scripts/Core      cấu hình (ScriptableObject), RunState, SaveSystem, Villagers, Blueprints, Supplies, Bags, Achievements, Codex, QuestLog/QuestCatalog, ItemLog, ScreenFrame, âm thanh, animation
   Scripts/World     TileGrid, BodyPhysics, Entity, World, LevelRenderer
   Scripts/Player    PlayerMotor, PlayerController, PlayerInputReader, KeyBindings
   Scripts/Gear      GearBehaviour + bom, dây, tàu lượn, Recall Charm, ná (BuiltinGear), búa (HammerGear)
@@ -269,11 +269,11 @@ Assets/Game/
   Scripts/Bosses    Boss (khung chung), BossShot, mỗi boss một class
   Scripts/Items     Item, Bomb, Breakable, Arrow, Treasure, Pickup, PebbleShot, RopeProjectile, IceChunk
   Scripts/Traps     bẫy và cơ chế địa hình (băng chuyền, cát lún, pha lê, nấm nảy…)
-  Scripts/Level     LevelGenerator, LevelValidator, RoomTemplates, HandcraftedLevel, cửa, shop, rương, lồng, cột đá, người lạ, linh hồn, nhà trong làng, dân phố, con chó, đồ vật để xem
+  Scripts/Level     LevelGenerator, LevelValidator, RoomTemplates, HandcraftedLevel, cửa, shop, rương, lồng, cột đá, người lạ, linh hồn, nhà trong làng, dân phố, con chó và chuồng (Kennel), đồ đọc được (Curio), đồ tương tác (RoomToy), rương tiếp tế (SupplyChest)
   Scripts/Game      GameDirector, RunPlan, Story, EndingScene, VillageClock, LevelFactory, CameraFollow, AutoTest, ScenarioRunner, BotInput
-  Scripts/UI        HUD, PauseMenu, SettingsPanel, KeyBindPanel, InventoryScreen, CodexScreen, MapScreen, VillageShopPanel, EquipmentWheel, ResultsScreen, MainMenuController…
+  Scripts/UI        HUD, PauseMenu, SettingsPanel, KeyBindPanel, InventoryScreen, CodexScreen, MapScreen, VillageShopPanel, AchievementsPanel, AchievementToast, OcarinaScreen, EquipmentWheel, ResultsScreen, MainMenuController…
   Scripts/FX        ánh sáng, hạt, chữ nổi, hiệu ứng
-  Editor            ArtGenerator*, AudioGenerator, ProjectBuilder, UIBuilder, RoomTemplateEditor, GameTests
+  Editor            ArtGenerator*, ArtSheets, AudioGenerator, ProjectBuilder, UIBuilder, RoomTemplateEditor, GameTests
   Data              GameConfig, PlayerConfig, Area*, Gear_*, ShopConfig, QuestCatalog, Quests/*, TileSet_*, InputGlyphs, RoomTemplates.txt, Levels/*.txt
 ```
-Chỉnh thông số: chọn asset trong `Assets/Game/Data` → Inspector. **Brindlemoor > Build Everything** sinh lại art/âm thanh/prefab/scene nhưng **giữ nguyên giá trị** của các config đã có.
+Chỉnh thông số: chọn asset trong `Assets/Game/Data` → Inspector. **Brindlemoor > Build Everything** sinh lại prefab/scene và tạo những file art/âm thanh còn thiếu, nhưng **giữ nguyên** file art/âm thanh đã có và **giá trị** của các config đã có.

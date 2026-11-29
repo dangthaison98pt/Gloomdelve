@@ -89,7 +89,7 @@ Ký hiệu mới xuất hiện ngay trong tool (đóng/mở lại cửa sổ ho�
 - **Có hành vi riêng** → trong code hỏi `RunSession.Current.HasActive("id_cua_ban")` (đang mặc; `HasUpgrade` chỉ là đã sở hữu). Ví dụ có sẵn: Compass (`HUD.cs`), Tempered Blade (`PlayerController.cs`).
 - **Cần một chỉ số mới** (ví dụ tốc độ chạy): thêm 1 trường vào `StatModifiers` và vào `Add`, `Clear`, `IsZero` (`Configs.cs`), rồi đọc `Run.stats.<trường>` ở nơi dùng.
 
-Kệ shop trên núi có 5 món: bom, dây, một món hồi máu và 2 nâng cấp (món nổi bật của khu trong `AreaConfig.shopFeatured`, không có thì ngẫu nhiên); món đã sở hữu không được bày. HUD hiện biểu tượng đồ đang mặc, lượt mới tự xoá sạch. Muốn dân làng bán món đó: thêm id vào danh sách hàng của người đó trong `Villagers.cs`. Giá ở làng tự tính từ giá vàng (`max(1, round(giá / 250))`), trả bằng spark; món lâu dài trả bằng ember thì thêm id vào `Villagers.PaidInEmbers`.
+Kệ shop trên núi có 5 món: bom, dây, một món hồi máu và 2 nâng cấp (món nổi bật của khu trong `AreaConfig.shopFeatured`, không có thì ngẫu nhiên); món đã sở hữu không được bày. HUD hiện biểu tượng đồ đang mặc, lượt mới tự xoá sạch. Muốn món đó phải mở bằng **bản thiết kế**: thêm id vào danh sách hàng của một dân làng trong `Villagers.cs` và đặt `ShopOffer.blueprintPrice` (ember). Món nằm trong hàng của dân làng thì tự bị khoá trên núi (`Blueprints.Locked`) cho tới khi mua bản thiết kế; không thêm thì món đó mở sẵn. Đồ tiêu hao muốn Pip bán bằng spark sau khi mở: thêm id vào `Blueprints.ConsumablePlans`; giá spark tự tính từ giá vàng (`Villagers.EmberPrice`: `max(1, round(giá / 250))`, ở tiệm Pip bớt 1).
 
 Món tiêu hao (không tick Is Upgrade): điền `Resource` + `Amount`. Resource có sẵn: `gold`, `health`, `bombs`, `ropes`, `maxhealth`…; id khác được lưu thành bộ đếm riêng (`RunState.GetResource / AddResource`), dùng làm đạn cho đồ dùng mới.
 
@@ -178,7 +178,7 @@ Một khu mới luôn đi trọn gói: **quái riêng + cơ chế riêng + ít n
 
 | Thư mục | Nội dung |
 |---|---|
-| `Scripts/Core` | Config (ScriptableObject), `RunState` (toàn bộ trạng thái một lượt chơi), `SaveSystem` (3 ô lưu, `totals.json`, `challenge.json`), `Villagers` (làng, spark, ember, lồng), `Bags` (sức chứa túi), `QuestLog` / `QuestCatalog` (nhiệm vụ), `Codex` (Field Guide), âm thanh |
+| `Scripts/Core` | Config (ScriptableObject), `RunState` (toàn bộ trạng thái một lượt chơi), `SaveSystem` (3 ô lưu, `totals.json`, `challenge.json`), `Villagers` (làng, spark, ember, lồng), `Blueprints` (bản thiết kế), `Supplies` (kho đồ tiêu hao giữa các lượt), `Bags` (sức chứa túi), `Achievements` (thành tựu, `achievements.json`), `QuestLog` / `QuestCatalog` (nhiệm vụ), `Codex` (Field Guide), âm thanh |
 | `Scripts/Gear` | `GearBehaviour` + các trang bị (`BuiltinGear`: bom, dây, tàu lượn, Recall Charm, ná; `HammerGear`: búa) |
 | `Scripts/Player` | `PlayerMotor` (chuyển động tất định, dùng chung cho game + validator + bot), `PlayerController` (hành động, sát thương) |
 | `Scripts/World` | `TileGrid`, va chạm, `World` (vòng mô phỏng, nổ, spawn), `Entity` |
