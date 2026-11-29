@@ -59,6 +59,7 @@ namespace Gloomdelve
         public static readonly (string boss, string id, string prefab, string title)[] BossList =
         {
             ("Broodmother", "boss_broodmother", "broodmother", "Pest Control"),
+            ("Mossfang", "boss_mossfang", "mossfang", "Defanged"),
             ("Rot Heart", "boss_rot_heart", "sporeheart", "Heartbreaker"),
             ("Forge Brute", "boss_forge_brute", "forgebrute", "Quenched"),
             ("Yeti King", "boss_yeti_king", "yetiking", "Cold Feet"),

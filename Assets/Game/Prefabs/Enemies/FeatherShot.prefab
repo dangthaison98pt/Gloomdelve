@@ -56,6 +56,8 @@ MonoBehaviour:
   faceVelocity: 1
   flipByVelocity: 0
   unbreakable: 0
+  fall: 0
+  leaveOnLand: 
 --- !u!1 &7459264458869861750
 GameObject:
   m_ObjectHideFlags: 0

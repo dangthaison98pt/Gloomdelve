@@ -7,7 +7,8 @@ namespace Gloomdelve
     /// stages per area (its levels and its boss arena), then the stages every run ends with (camp, final vault).
     /// Each run draws GameConfig.areasPerRun of the area blocks by its seed and plays them in that drawn order
     /// (the first one too, unless GameConfig.firstAreaFixed pins the run's start to the first area of the catalogue),
-    /// then the ending stages. The same seed always gives the same run.
+    /// then the ending stages. The same seed always gives the same run. An area can have two bosses: the one
+    /// marked lateBoss is fought when the area comes third or fourth, the other when it comes first or second.
     /// To add an area: add its block of stages to GameConfig.stages - it joins the draw by itself.
     /// </summary>
     public static class RunPlan
@@ -36,20 +37,26 @@ namespace Gloomdelve
 
         public static void Build(GameConfig cfg, int seed, out int[] order, out string[] names)
         {
-            // area blocks: runs of area / boss stages that share an area; everything else is the ending
+            // area blocks: the area / boss stages of each area, in the order the areas first appear (a stage added
+            // later for an area - its second boss, written after the ending - still joins that area's block);
+            // everything else is the ending
             var blocks = new List<List<int>>();
+            var blockOf = new Dictionary<AreaConfig, List<int>>();
             var ending = new List<int>();
-            AreaConfig prev = null;
             for (int i = 0; i < cfg.stages.Length; i++)
             {
                 var st = cfg.stages[i];
                 if (st.kind == LevelKind.Area || st.kind == LevelKind.Boss)
                 {
-                    if (blocks.Count == 0 || st.area != prev) blocks.Add(new List<int>());
-                    blocks[blocks.Count - 1].Add(i);
-                    prev = st.area;
+                    if (st.area == null || !blockOf.TryGetValue(st.area, out var bl))
+                    {
+                        bl = new List<int>();
+                        blocks.Add(bl);
+                        if (st.area != null) blockOf[st.area] = bl;
+                    }
+                    bl.Add(i);
                 }
-                else { ending.Add(i); prev = null; }
+                else ending.Add(i);
             }
 
             var picked = new List<List<int>>();
@@ -71,15 +78,39 @@ namespace Gloomdelve
             var o = new List<int>();
             var n = new List<string>();
             for (int b = 0; b < picked.Count; b++)
-                foreach (int i in picked[b])
+            {
+                var stages = Fight(cfg, picked[b], b >= 2);
+                foreach (int i in stages)
                 {
                     var st = cfg.stages[i];
                     o.Add(i);
-                    n.Add($"{b + 1}-{(st.kind == LevelKind.Boss ? picked[b].Count : st.levelNumber)}");     // numbered by place in this run
+                    n.Add($"{b + 1}-{(st.kind == LevelKind.Boss ? stages.Count : st.levelNumber)}");     // numbered by place in this run
                 }
+            }
             foreach (int i in ending) { o.Add(i); n.Add(cfg.stages[i].displayName); }
             order = o.ToArray();
             names = n.ToArray();
+        }
+
+        /// <summary>
+        /// One area's stages as a run plays them: its levels, then one boss. An area with a harder boss
+        /// (StageDef.lateBoss) fights that one when it comes third or later in the run ('late'), the other one when it
+        /// comes first or second; an area with only one boss fights it wherever it comes. Its levels come first.
+        /// </summary>
+        public static List<int> Fight(GameConfig cfg, List<int> block, bool late)
+        {
+            var levels = new List<int>();
+            int early = -1, lateOne = -1;
+            foreach (int i in block)
+            {
+                var st = cfg.stages[i];
+                if (st.kind != LevelKind.Boss) levels.Add(i);
+                else if (st.lateBoss) { if (lateOne < 0) lateOne = i; }
+                else if (early < 0) early = i;
+            }
+            int boss = late ? (lateOne >= 0 ? lateOne : early) : (early >= 0 ? early : lateOne);
+            if (boss >= 0) levels.Add(boss);
+            return levels;
         }
     }
 }

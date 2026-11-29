@@ -1561,6 +1561,7 @@ namespace Gloomdelve.EditorTools
                 // a symbol for each, drawn by hand); a plain tile stands in only for one that is missing
                 {
                     GrottoAchievementArt();          // (the Deepjaw's: drawn here first, so the stand-in below finds it there)
+                    LateBossAchievementArt();        // (and the late bosses')
                     var ids = new List<string> { Achievements.FirstVictory, Achievements.TrueEnding };
                     foreach (var bl in Achievements.BossList) ids.Add(bl.id);
                     foreach (var id in ids)

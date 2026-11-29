@@ -136,6 +136,7 @@ namespace Gloomdelve.EditorTools
             Sfx("zap", 0.45f, b => { for (int i = 0; i < 6; i++) Tone(b, i * 0.06f, 0.08f, 1400 - i * 120, 600, p => Sq(p, 0.2f), 0.25f); NoiseBurst(b, 0, 0.45f, 0.5f, 0.9f, 0.5f, 1f); }, 0.6f);
             Sfx("swirl", 0.8f, b => { NoiseBurst(b, 0, 0.8f, 0.6f, 0.05f, 0.12f, 0.6f); Tone(b, 0, 0.8f, 110, 160, Sin, 0.3f, 0.2f, 0.1f, 3f); }, 0.5f);
             Sfx("snap", 0.12f, b => { NoiseBurst(b, 0, 0.06f, 0.9f, 0.9f, 0.4f); Tone(b, 0, 0.08f, 700, 300, p => Sq(p, 0.3f), 0.4f); }, 0.6f);
+            Sfx("hiss", 0.75f, b => { NoiseBurst(b, 0, 0.75f, 0.55f, 0.95f, 0.8f, 0.7f); NoiseBurst(b, 0.02f, 0.3f, 0.2f, 0.5f, 0.3f, 1.2f); }, 0.55f);
             Sfx("eel", 0.7f, b => { Tone(b, 0, 0.7f, 70, 52, Saw, 0.6f, 0.04f, 0.12f, 9f); NoiseBurst(b, 0, 0.5f, 0.4f, 0.1f, 0.04f, 1f); }, 0.8f);
             Sfx("collapse", 1.4f, b => { NoiseBurst(b, 0, 1.4f, 1f, 0.05f, 0.02f, 1f); Tone(b, 0, 1.2f, 60, 40, Sin, 0.8f); });
             Sfx("victory", 1.2f, b => { int[] n = { 3, 7, 10, 15, 10, 15 }; float[] st = { 0, 0.12f, 0.24f, 0.36f, 0.6f, 0.72f }; for (int i = 0; i < n.Length; i++) Tone(b, st[i], i == n.Length - 1 ? 0.45f : 0.14f, NoteHz(n[i]), NoteHz(n[i]), p => Sq(p, 0.25f), 0.4f); });

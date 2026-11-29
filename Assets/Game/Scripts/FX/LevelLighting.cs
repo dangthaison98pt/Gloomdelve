@@ -21,6 +21,8 @@ namespace Gloomdelve
         public float torchRadius = 6f;
         public float torchIntensity = 0.95f;
         public int minTorchSpacing = 7;
+        [Tooltip("A boss hall (unless its area keeps it dark): the light over all of it is at least this bright.")] public float bossAmbient = 0.75f;
+        [Tooltip("... and a torch hangs at every spot along its floors this many cells apart (areas that have torches at all).")] public int bossTorchSpacing = 8;
 
         Light2D global, playerLight;
         float playerBase, playerRadius;
@@ -86,6 +88,9 @@ namespace Gloomdelve
         }
 
         float ambientBase = 0.6f;
+        /// <summary>The level's own light as set up (tests).</summary>
+        public float AmbientNow => global != null ? global.intensity : 0f;
+        public int TorchCount => torches.Count;
 
         /// <summary>Turns the level's own light down (0..1 of what the area gives it; 1 = as it was). The Eclipse King's last third.</summary>
         public static void SetAmbientScale(float k)
@@ -95,10 +100,13 @@ namespace Gloomdelve
             inst.global.intensity = inst.ambientBase * Mathf.Clamp01(k);
         }
 
-        /// <summary>Applies the area's ambient light and places torches for this level.</summary>
-        public void Setup(LevelData level, AreaConfig area)
+        /// <summary>Applies the area's ambient light and places torches for this level. A boss hall ('bossHall') is
+        /// lit up - a bright ambient light, and torches all along its floors - unless its area keeps it dark.</summary>
+        public void Setup(LevelData level, AreaConfig area, bool bossHall = false)
         {
             float ambient = area != null && area.ambientIntensity >= 0f ? area.ambientIntensity : 0.6f;
+            bool lit = bossHall && area != null && !area.darkBossHall;
+            if (lit) ambient = Mathf.Max(ambient, bossAmbient);
             global.color = area != null ? area.ambientColor : Color.white;
             global.intensity = ambient;
             ambientBase = ambient;
@@ -123,10 +131,11 @@ namespace Gloomdelve
                     // a wall torch hangs two cells above a floor, with free air around it
                     if (!g.IsSolid(x, y - 1) || !g.IsEmpty(x, y) || !g.IsEmpty(x, y + 1)) continue;
                     if (g.PoolAt(x, y) >= 0 || g.PoolAt(x, y + 1) >= 0 || g.PoolAt(x, y + 2) >= 0) continue;      // (never where water stands or the tide reaches)
-                    if ((Rng.Hash(x * 31 + 7, y * 17 + level.seed) % 1000) / 1000f > area.torchChance) continue;
+                    if (!lit && (Rng.Hash(x * 31 + 7, y * 17 + level.seed) % 1000) / 1000f > area.torchChance) continue;
                     bool near = false;
+                    int spacing = lit ? bossTorchSpacing : minTorchSpacing;
                     foreach (var p in placed)
-                        if (Mathf.Abs(p.x - x) + Mathf.Abs(p.y - y) < minTorchSpacing) { near = true; break; }
+                        if (Mathf.Abs(p.x - x) + Mathf.Abs(p.y - y) < spacing) { near = true; break; }
                     if (near) continue;
                     placed.Add(new Vector2Int(x, y));
                     AddTorch(new Vector2(x + 0.5f, y + 1.35f), area.torchColor, x * 0.37f + y * 1.3f);

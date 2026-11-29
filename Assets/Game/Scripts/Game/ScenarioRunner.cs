@@ -401,6 +401,9 @@ namespace Gloomdelve
             new Scenario { name = "bosses: the broodmother drops from the ceiling and gets stuck, lays web that slows, and eggs that hatch unless cut", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => BroodmotherCase(c) },
 
+            new Scenario { name = "bosses: mossfang strikes along the floor and sticks in the wall, the den's arrow trap shoots it, its venom leaves puddles that burn, its tail slam rains rocks and rearms the traps, it lays snake eggs that hatch unless cut, and at half health it strikes twice", map = MossfangMap, width = 32,
+                run = c => MossfangCase(c) },
+
             new Scenario { name = "bosses: the cogwyrm runs the floor, dives and sticks, spits bolts, rolls as a wheel, sheds segments as saws, and only its head can be hurt", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => GearWyrmCase(c) },
 
@@ -1648,6 +1651,8 @@ namespace Gloomdelve
             var seenSecond = new HashSet<AreaConfig>();
             var seenFirst = new HashSet<AreaConfig>();
             var seenAny = new HashSet<AreaConfig>();
+            var lateSeen = new HashSet<AreaConfig>();
+            var earlySeen = new HashSet<AreaConfig>();
             bool allOk = true; string bad = "";
             for (int seed = 1; seed <= 200; seed++)
             {
@@ -1668,6 +1673,16 @@ namespace Gloomdelve
                 if (runAreas.Count > 0) seenFirst.Add(runAreas[0]);
                 ok &= cfg.stages[order[order.Length - 1]].kind == LevelKind.Final && cfg.stages[order[order.Length - 2]].kind == LevelKind.Rest;
                 foreach (var a in runAreas) { int n = 0; foreach (int i in order) if (cfg.stages[i].area == a && cfg.stages[i].kind == LevelKind.Boss) n++; if (n != 1) ok = false; }
+                // an area with a second boss: the harder one when it comes third or fourth, the other one before
+                for (int i = 0; i < order.Length; i++)
+                {
+                    var st = cfg.stages[order[i]];
+                    if (st.kind != LevelKind.Boss) continue;
+                    int place = runAreas.IndexOf(st.area) + 1;
+                    bool hasLate = System.Array.Exists(cfg.stages, s => s.area == st.area && s.kind == LevelKind.Boss && s.lateBoss);
+                    if (hasLate && st.lateBoss != place >= 3) ok = false;
+                    if (st.lateBoss) lateSeen.Add(st.area); else if (hasLate) earlySeen.Add(st.area);
+                }
                 if (!ok) { allOk = false; bad += seed + " "; }
                 if (runAreas.Count > 1) seenSecond.Add(runAreas[1]);
                 foreach (var a in runAreas) seenAny.Add(a);
@@ -1679,6 +1694,10 @@ namespace Gloomdelve
             c.Expect(seenAny.Count == areas.Count, $"every area turns up in some run ({seenAny.Count} of {areas.Count})");
             c.Expect(!cfg.firstAreaFixed && seenFirst.Count == areas.Count, $"the first area differs from run to run: any of them can open a run ({seenFirst.Count} of {areas.Count})");
             c.Expect(seenSecond.Count == areas.Count, $"the second area differs from run to run ({seenSecond.Count} different ones)");
+            int lateAreas = 0;
+            foreach (var a in areas) if (System.Array.Exists(cfg.stages, s => s.area == a && s.kind == LevelKind.Boss && s.lateBoss)) lateAreas++;
+            c.Expect(lateAreas > 0 && lateSeen.Count == lateAreas && earlySeen.Count == lateAreas,
+                $"an area with two bosses shows its harder one when it comes third or fourth, the other one before ({lateAreas} such areas; late fights seen {lateSeen.Count}, early {earlySeen.Count})");
             yield return c.Frames(2);
         }
 
@@ -4121,6 +4140,188 @@ namespace Gloomdelve
             saw.Despawn();
         }
 
+        /// <summary>Mossfang's hollow (as Boss_Mossfang): an arrow trap in each wall at head height, a ledge to each side.</summary>
+        static void MossfangMap(char[,] m)
+        {
+            int w = m.GetLength(0);
+            m[0, 2] = 'A'; m[w - 1, 2] = 'A';
+            for (int x = 6; x <= 8; x++) { m[x, 3] = '='; m[w - 1 - x, 3] = '='; }
+            m[3, 1] = 'S'; m[w - 4, 1] = 'G';
+        }
+
+        static IEnumerator MossfangCase(Ctx c)
+        {
+            c.p.godMode = true;
+            c.Bot(Seq((6000, F())));
+            c.Teleport(5.5f, 1f);
+            var b = c.Spawn<Mossfang>("mossfang", 12, 1);
+            c.Expect(b != null, "mossfang spawned");
+            if (b == null) yield break;
+            // a boss hall is lit up (a bright light, torches all along it) - unless its area keeps it dark (Sporegloom)
+            var light = LevelLighting.Instance;
+            AreaConfig mossA = null, sporeA = null;
+            foreach (var st in c.dir.config.stages)
+            {
+                if (st.area != null && st.area.displayName == "Mossroot Caverns") mossA = st.area;
+                if (st.area != null && st.area.darkBossHall) sporeA = st.area;
+            }
+            if (light != null && mossA != null && sporeA != null)
+            {
+                // (on the real hall: Mossfang's own)
+                StageDef hallStage = null;
+                foreach (var st in c.dir.config.stages) if (st.area == mossA && st.kind == LevelKind.Boss && st.lateBoss) hallStage = st;
+                var hall = hallStage != null && hallStage.handcrafted != null ? HandcraftedLevel.Parse(hallStage.handcrafted.text, "hall", LevelKind.Boss, 1) : c.dir.Level;
+                light.Setup(hall, sporeA, true);
+                float dark = light.AmbientNow;
+                light.Setup(hall, mossA, false);
+                float plain = light.AmbientNow; int plainTorches = light.TorchCount;
+                light.Setup(hall, mossA, true);
+                c.Expect(light.AmbientNow >= 0.7f && light.AmbientNow > plain && light.TorchCount >= 3 && light.TorchCount > plainTorches,
+                    $"the boss hall is lit up (light {plain:0.00} -> {light.AmbientNow:0.00}, torches {plainTorches} -> {light.TorchCount})");
+                c.Expect(dark < 0.3f, $"Sporegloom's boss hall stays dark (light {dark:0.00})");
+                light.Setup(c.dir.Level, mossA, true);          // (this test's own room, lit as a boss hall, for the pictures)
+            }
+            else c.Expect(false, "lighting and the areas are there");
+            b.holdMoves = true;          // (only the moves this test asks for)
+            yield return c.Frames(20);
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_mossfang_idle.png"));
+            c.Expect(b.ContactDamage == 0, "lying still it is harmless to touch");
+            ArrowTrap trap = null;
+            foreach (var e in c.world.Entities) if (e is ArrowTrap t && t.pos.x < 5f) trap = t;
+            c.Expect(trap != null && trap.Armed, "an arrow trap waits in the wall of the den");
+
+            // a strike towards the wall: it lunges past the player and sinks its fangs into the stone
+            int hp0 = b.health;
+            b.StrikeNow();
+            bool told = false, struck = false, stuck = false, harmful = false;
+            for (int i = 0; i < 200 && !stuck; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (b.Telling && !told) { told = true; ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_mossfang_tell.png")); }
+                if (b.Striking) { if (!struck) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_mossfang_strike.png")); struck = true; harmful |= b.ContactDamage > 0; }
+                if (b.Stuck) stuck = true;
+            }
+            c.Expect(told && struck && harmful, "it rears back first, then strikes - and the strike hurts");
+            c.Expect(stuck, $"a strike that ends in the wall leaves it stuck (x {b.pos.x:0.0})");
+            yield return c.Frames(10);
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_mossfang_stuck.png"));
+            c.Expect(trap != null && !trap.Armed && b.health < hp0, $"striking past the arrow trap it is shot (health {hp0} -> {b.health})");
+            for (int i = 0; i < 300 && b.Stuck; i++) yield return new WaitForFixedUpdate();
+
+            // a strike that falls short of the wall: only a moment's recovery
+            c.Teleport(28.5f, 1f);
+            yield return c.Frames(5);
+            b.StrikeNow();
+            bool stuck2 = false; struck = false;
+            for (int i = 0; i < 150; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (b.Striking) struck = true;
+                if (b.Stuck) stuck2 = true;
+                if (struck && !b.Striking && !b.Telling) break;
+            }
+            c.Expect(struck && !stuck2, $"a strike that falls short does not stick (x {b.pos.x:0.0})");
+
+            // venom: globs in an arc, puddles where they land
+            yield return c.Frames(60);
+            int puddles = 0;
+            b.SpitNow();
+            for (int i = 0; i < 200 && puddles < 3; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                puddles = c.Count<VenomPuddle>();
+                if (i == 40) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_mossfang_spit.png"));
+            }
+            // (the glob that falls on the player hits them instead of the floor: at least the two beside them land)
+            c.Expect(puddles >= 2, $"its venom leaves puddles on the floor ({puddles})");
+            VenomPuddle first = null;
+            foreach (var e in c.world.Entities) if (e is VenomPuddle vp && !vp.Dead) { first = vp; break; }
+            bool dried = false;
+            for (int i = 0; i < 330 && !dried; i++) { yield return new WaitForFixedUpdate(); dried = first != null && first.Dead; }
+            c.Expect(dried, "a puddle dries up in a few seconds");      // (watched while it happens: it may well spit again meanwhile)
+            {
+                c.p.godMode = false;
+                c.run.health = Mathf.Max(c.run.health, 4);
+                yield return c.Frames(70);
+                int h0 = c.run.health;
+                c.Teleport(26.5f, 1f);
+                var pud = c.Spawn<VenomPuddle>("venompuddle", 26, 1);
+                yield return c.Frames(8);
+                c.Expect(c.run.health < h0, $"stepping in a puddle burns (health {h0} -> {c.run.health})");
+                if (pud != null && !pud.Dead) pud.Despawn();
+                c.p.godMode = true;
+                c.run.health = Mathf.Max(c.run.health, 4);
+            }
+
+            // tail slam: a wave each way, rocks from the roof, the traps loaded again
+            c.Teleport(20.5f, 1f);
+            yield return c.Frames(60);
+            int rocks0 = c.Count<Stalactite>(), rocks = rocks0;
+            b.SlamNow();
+            bool wavesL = false, wavesR = false;
+            for (int i = 0; i < 90; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                rocks = Mathf.Max(rocks, c.Count<Stalactite>());      // (they fall and break: counted while they are there)
+                foreach (var e in c.world.Entities) if (e is BossShot bs && !bs.Dead && bs.flipByVelocity) { if (bs.vel.x < 0f) wavesL = true; else wavesR = true; }
+                if (i == 45) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_mossfang_slam.png"));
+            }
+            c.Expect(wavesL && wavesR, "its tail slam sends a wave along the floor to each side");
+            c.Expect(rocks > rocks0, $"and brings rocks down from the roof ({rocks0} -> {rocks})");
+            c.Expect(trap != null && trap.Armed, "and the spent arrow trap clicks back into place");
+
+            // eggs: a clutch flung out from its coils; one cut in time hatches nothing, the other hatches a snake
+            yield return c.Frames(80);
+            int snakes0 = c.Count<Snake>();
+            b.HissNow();
+            yield return c.Frames(60);
+            var eggs = new List<EggSac>();
+            foreach (var e in c.world.Entities) if (e is EggSac es && !es.Dead) eggs.Add(es);
+            c.Expect(eggs.Count >= 2 && c.Count<Snake>() == snakes0, $"it lays a clutch of eggs, and no snake comes from nowhere ({eggs.Count} eggs)");
+            bool apart = eggs.Count >= 2 && Mathf.Abs(eggs[0].pos.x - eggs[1].pos.x) > 2f && eggs[0].grounded && eggs[1].grounded;
+            c.Expect(apart, "flung out to either side of it, they come to rest on the floor");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_mossfang_eggs.png"));
+            if (eggs.Count >= 2)
+            {
+                eggs[0].TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+                c.Expect(eggs[0].Dead, "one stroke bursts an egg");
+                for (int i = 0; i < 300 && c.Count<Snake>() == snakes0; i++) yield return new WaitForFixedUpdate();
+                c.Expect(c.Count<Snake>() == snakes0 + eggs.Count - 1, $"the egg left alone hatches a snake, the burst one nothing ({snakes0} -> {c.Count<Snake>()})");
+            }
+            foreach (var e in c.world.Entities) if (!e.Dead && (e is Snake || e is EggSac || e is Stalactite || e is VenomPuddle)) e.Despawn();
+
+            // half dead: it rages, and every strike is followed by a second one
+            yield return c.Frames(80);
+            b.health = Mathf.CeilToInt(b.maxHealth * 0.4f);
+            for (int i = 0; i < 400 && !b.Raging; i++) yield return new WaitForFixedUpdate();
+            c.Expect(b.Raging, "at half health it rages");
+            for (int i = 0; i < 400 && (b.Striking || b.Stuck || b.Telling); i++) yield return new WaitForFixedUpdate();
+            c.Teleport(b.pos.x + 6f, 1f);
+            yield return c.Frames(3);
+            b.StrikeNow();
+            int strikes = 0; bool was = false;
+            for (int i = 0; i < 400 && strikes < 2; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (b.Striking && !was) strikes++;
+                was = b.Striking;
+            }
+            c.Expect(strikes >= 2, $"raging, it strikes twice running ({strikes})");
+
+            // stomped again and again it swats the player off with its hood
+            for (int i = 0; i < 400 && (b.Striking || b.Stuck || b.Telling); i++) yield return new WaitForFixedUpdate();
+            c.p.godMode = false;
+            yield return c.Frames(70);
+            int h1 = c.run.health;
+            bool countered = false;
+            for (int k = 0; k < 4 && !countered; k++) countered = b.CounterStomp(c.p);
+            c.Expect(countered && c.run.health < h1, $"a greedy stomp is answered with a swat that hurts (health {h1} -> {c.run.health})");
+            c.p.godMode = true;
+            c.run.health = Mathf.Max(c.run.health, 4);
+            b.Despawn();
+            ClearFight(c);
+        }
+
         static IEnumerator BroodmotherCase(Ctx c)
         {
             c.p.godMode = true;
@@ -4525,6 +4726,31 @@ namespace Gloomdelve
             }
             yield return Web(true);
             yield return Web(false);
+            // ... venom does one less (a boss's glob of venom: nothing), and Mossfang's puddles only slow
+            IEnumerator Venom(bool vial)
+            {
+                if (vial) run.AddUpgrade(shop.Find("antidote")); else run.RemoveUpgrade("antidote");
+                run.health = run.maxHealth;
+                yield return c.Frames(70);
+                int h0 = run.health;
+                c.Teleport(10.5f, 1f);
+                var shot = c.world.SpawnById("venomshot", new Vector2(10.5f, 1.4f)) as BossShot;
+                if (shot != null) shot.vel = Vector2.zero;
+                yield return c.Frames(4);
+                int afterShot = run.health;
+                yield return c.Frames(70);
+                var pud = c.Spawn<VenomPuddle>("venompuddle", 10, 1);
+                yield return c.Frames(8);
+                bool slowed = c.p.Slowed;
+                if (pud != null && !pud.Dead) pud.Despawn();
+                c.Expect(vial ? afterShot == h0 && run.health == h0 && slowed : afterShot < h0 && run.health < afterShot,
+                    vial ? $"with the antidote vial venom does nothing and a puddle only slows (health {h0} -> {afterShot} -> {run.health})"
+                         : $"without it, venom and puddles hurt (health {h0} -> {afterShot} -> {run.health})");
+                run.health = run.maxHealth;
+                yield return c.Frames(20);
+            }
+            yield return Venom(true);
+            yield return Venom(false);
 
             // the Climbing Gloves: up a ladder half as fast again
             IEnumerator Climb(bool gloves, System.Action<float> got)

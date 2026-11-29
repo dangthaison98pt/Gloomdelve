@@ -62,6 +62,17 @@ namespace Gloomdelve
             Fx.Dust(new Vector2(cell.x + 0.5f + facing * 0.6f, cell.y + 0.4f), 2);
         }
 
+        /// <summary>Loaded again (Mossfang's tail slam shakes the den's old traps back into place).</summary>
+        public void Rearm()
+        {
+            if (armed || Dead) return;
+            armed = true;
+            if (sr != null) sr.sprite = armedSprite;
+            Fx.Dust(new Vector2(cell.x + 0.5f + facing * 0.6f, cell.y + 0.4f), 2);
+        }
+
+        public bool Armed => armed;
+
         public void OnTileDestroyed() => Despawn();
         public override void OnExplosion(Vector2 center, float radius, Entity source, int generation, int damage) { }
         public override void OnWhipped(PlayerController p, int damage, int dir) { }

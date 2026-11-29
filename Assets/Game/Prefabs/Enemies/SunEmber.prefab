@@ -148,6 +148,8 @@ MonoBehaviour:
   faceVelocity: 0
   flipByVelocity: 0
   unbreakable: 0
+  fall: 0
+  leaveOnLand: 
 --- !u!114 &7901576603222020293
 MonoBehaviour:
   m_ObjectHideFlags: 0

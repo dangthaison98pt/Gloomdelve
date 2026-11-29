@@ -136,6 +136,8 @@ namespace Gloomdelve
         public Color ambientColor = new Color(0.62f, 0.7f, 0.85f);
         [Tooltip("Brightness away from any light source. Below 0 = not set yet (Build Everything fills in the built-in areas).")]
         public float ambientIntensity = -1f;
+        [Tooltip("Its boss hall keeps the area's own darkness (Sporegloom: the dark is part of that fight). Otherwise a boss hall is lit up - a bright light over all of it and torches along its walls - so every move of the boss can be seen and dodged.")]
+        public bool darkBossHall = false;
         [Tooltip("Light carried by the player (0 = none).")] public float playerLightIntensity = 0.85f;
         public float playerLightRadius = 7.5f;
         public Color torchColor = new Color(1f, 0.72f, 0.4f);

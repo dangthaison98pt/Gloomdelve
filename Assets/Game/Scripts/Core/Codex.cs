@@ -129,6 +129,10 @@ namespace Gloomdelve
             One("Broodmother", "broodmother",
                 "She fights from the ceiling. Grit trickles down under her as she crawls: when she stops above you, step aside - she lands stuck for a moment, and that is your opening. " +
                 "Her egg sacs hatch if they are left, her web slows your feet, and her venom comes in fans. Burst the eggs. Keep moving.");
+            One("Mossfang", "mossfang",
+                "The old snake of the caverns, met by those who come to them late in a climb. When it rears back with its hood spread, it is about to strike flat along the floor, a long way: " +
+                "get onto a ledge or out of reach. A strike that ends in the wall leaves its fangs stuck in the stone - that is your opening. " +
+                "Its venom leaves burning puddles, its tail brings the roof down and wakes the arrow traps in the walls (they shoot it too), its eggs hatch snakes unless you cut them first, and at half its health it strikes twice.");
 
             Place("Emberdeep Mines",
                 "Old workings, and warm. Rubble chokes the tunnels: a bomb opens them, and takes the dirt around it too.\n\n" +

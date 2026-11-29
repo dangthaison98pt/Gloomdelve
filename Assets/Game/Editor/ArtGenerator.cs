@@ -1239,6 +1239,7 @@ namespace Gloomdelve.EditorTools
             SandsunkArt();
             GeodeArt();
             GrottoArt();
+            LateBossArt();
             BroodArt(pv18);
             TreeArt();
             // Spider

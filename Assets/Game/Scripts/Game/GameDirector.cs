@@ -111,7 +111,7 @@ namespace Gloomdelve
                 caveBackdrop.gameObject.SetActive(indoor);
                 if (indoor && Stage.area != null) caveBackdrop.SetTint(Stage.area.backdropTint);
             }
-            if (LevelLighting.Instance != null) LevelLighting.Instance.Setup(Level, Stage.area);
+            if (LevelLighting.Instance != null) LevelLighting.Instance.Setup(Level, Stage.area, Stage.kind == LevelKind.Boss || Stage.kind == LevelKind.Final);
             if (Ambience.Instance != null) Ambience.Instance.Setup(Stage.area);
             bool grantedGear = false;
             string chestGear = null;       // gear this area asks for and the run has not got: it waits in a chest by the gate

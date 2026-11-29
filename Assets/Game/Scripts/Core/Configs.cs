@@ -35,9 +35,11 @@ namespace Gloomdelve
         public AreaConfig area;
         [Tooltip("1-based level number inside the area (used for difficulty scaling).")] public int levelNumber = 1;
         [Tooltip("Hand-made layout (Final / Tutorial only).")] public TextAsset handcrafted;
+        [Tooltip("Boss stages only: the area's harder boss, fought when the area comes third or later in a run (the other one is fought when it comes first or second). An area with one boss stage fights it wherever it comes.")]
+        public bool lateBoss;
 
         /// <summary>The same stage under the name it has in one particular run ("3-2": third area of that run).</summary>
-        public StageDef Named(string name) => new StageDef { displayName = name, kind = kind, area = area, levelNumber = levelNumber, handcrafted = handcrafted };
+        public StageDef Named(string name) => new StageDef { displayName = name, kind = kind, area = area, levelNumber = levelNumber, handcrafted = handcrafted, lateBoss = lateBoss };
     }
 
     /// <summary>Resource ids understood by RunState.AddResource. Any other id is stored as a custom counter.</summary>

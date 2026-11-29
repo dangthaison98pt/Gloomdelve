@@ -7,6 +7,8 @@ Platformer roguelike 2D pixel art. Brann rời làng Brindlemoor đang chìm tro
 ## 1. Cấu trúc lượt chơi
 `RunPlan.Build` dựng lượt từ danh mục `GameConfig.stages`: mỗi khu là một khối (3 màn sinh ngẫu nhiên + 1 đấu trường boss). Mỗi lượt bốc `areasPerRun` = **4 khu** theo seed, khu nào cũng có thể mở đầu (`firstAreaFixed` = 0). Tên chặng đánh số theo vị trí trong lượt (1-1 … 4-4), nên "3-2" là màn 2 của khu thứ ba được bốc.
 
+Khu có **hai boss**: boss thường khi khu đó là khu thứ 1 hoặc 2 của lượt, boss khó (`StageDef.lateBoss`) khi là khu thứ 3 hoặc 4 (`RunPlan.Fight`). Đấu trường boss khó ghi ở cuối danh mục nên số chặng của lượt đã lưu không đổi. Hiện có: Mossroot (Broodmother / Mossfang); khu chưa có boss khó thì đánh boss thường ở mọi vị trí.
+
 | Chặng | Nội dung |
 |---|---|
 | Làng **Brindlemoor** | Mọi lượt bắt đầu ở làng (trừ NEW RUN sau khi chết: vào thẳng 1-1). Không đồng hồ, không vũ khí, không đồ dùng. Lần đầu, cổng núi khoá tới khi xong nhiệm vụ "A Word with the Elder" |
@@ -78,10 +80,12 @@ Luật chung (`Boss.cs`):
 - Giẫm đầu quá 2 lần trong 1,5 s thì bị phản đòn.
 - Hạ boss: 10 cục vàng lớn, **1 ember + 5 spark** (`Villagers.EmbersPerBoss / SparksPerBoss`), cộng phần thưởng riêng (`rewardId`). Boss khu rơi **Heart Vessel** (+1 máu tối đa, hồi đầy); Eclipse King rơi Sunstone. Trong Challenge boss không rơi gì.
 - Thanh máu boss hiện trên HUD.
+- Phòng boss (cả sảnh cuối) được **thắp sáng**: ánh sáng nền ít nhất 0,75 (`LevelLighting.bossAmbient`; các khu thường 0,55–0,6) và đuốc treo dọc sàn cách nhau 8 ô (khu có đuốc), để thấy rõ mọi chiêu mà né. Trừ khu giữ bóng tối có chủ đích (`AreaConfig.darkBossHall`): hiện chỉ Sporegloom, vì trận Rot Heart xoay quanh việc nấm sáng tắt dần. Drowned Grotto không có đuốc nên chỉ sáng nền.
 
 | Boss | Khu | Máu | Chiêu |
 |---|---|---|---|
 | **Broodmother** | Mossroot | 24 | Bò trên trần tới đúng chỗ người chơi rồi rơi xuống (kẹt lại = cơ hội, sóng chấn hai bên, xé bọc kén thả nhện con); giăng tơ làm chậm; đẻ bọc trứng; phun độc từ trần |
+| **Mossfang** (boss khó) | Mossroot | 36 | Rắn hổ mang khổng lồ phủ rêu, trườn theo người chơi. **Mổ** (gấp đôi các chiêu khác): ngửa ra bành mang (báo trước 0,6 s) rồi lao dọc sàn 9,5 ô, chỉ lúc lao mới gây sát thương (2); lao đâm vào tường thì nanh cắm vào đá, kẹt 1,9 s (cơ hội) và một hòn đá rơi sau lưng nó; lao hụt tường thì chỉ hồi 0,7 s. **Nọc độc**: phun 3 cục theo đường cong vào người chơi và hai bên, mỗi cục để lại vũng độc 5 s (giẫm vào mất 1; có Antidote Vial thì chỉ bị chậm). **Quật đuôi**: sóng chấn hai bên, 3 hòn đá rơi từ trần quanh người chơi, và mọi bẫy tên trong tường được nạp lại (bắn cả nó). **Đẻ trứng**: rít lên rồi đẻ một ổ 2 trứng văng ra hai bên mình; mỗi trứng nở một con rắn sau 4 s, chém hoặc giẫm một nhát thì vỡ (tối đa 3 rắn và trứng cùng lúc, đủ rồi thì phun độc thay). Phòng có bẫy tên ở hai vách ngang tầm đầu nó (người đứng dưới sàn không bị bắn, đang nhảy thì bị) và hai gờ để tránh cú mổ. Dưới nửa máu: nghỉ ít hơn, mổ hai lần liền (lần hai quay lại), 5 cục độc |
 | **Rot Heart** | Sporegloom | 24 | Treo trên trần, không di chuyển, không giẫm được, chạm không mất máu; với tới bằng nấm nảy và bệ. Phi tiêu bào tử, xúc tu quất thấp/cao, mưa bào tử (đảo trái/phải), gọi lurecap; còn 2/3 và 1/3 máu thì nửa số nấm sáng tắt |
 | **Forge Brute** | Emberdeep | 28 | Lao húc (đâm tường đá nền thì choáng, đất thì phá xuyên); dậm sàn làm lửa trồi ở 5 chỗ; nhảy dậm 3 lần, mỗi lần ra sóng chấn |
 | **Yeti King** | Frostdeep | 36 | Quạt cầu tuyết (đẩy lùi, đóng băng, không mất máu), trượt bụng (thấp, nhảy qua được; đâm tường thì choáng), cầu tuyết lăn to dần (chém 3 lần hoặc bom), gọi chim cánh cụt, nhảy vồ ra sóng băng, rung rơi băng nhũ. Dưới nửa máu: nghỉ ít hơn, 5 cầu tuyết mỗi loạt, trượt bật lại từ bức tường đầu tiên |
@@ -154,7 +158,7 @@ Lúc nó hở (bị kẹt ở dạng vỏ, mở ngực ở dạng lõi), đòn c
 | Pebble Pouch | $450 | charm | Túi đá +10 viên khi đang mặc |
 | Hearth Wisp | $1200 | charm | Đốm linh hồn bay cạnh vai khi mặc. Khi chết (trừ thần chết), Wisp tự hi sinh: sống lại với 5 máu, bất tử 2,5 s, Wisp mất (`revive`). Bản thiết kế ở Maren |
 | Mending Charm | $900 | charm | Đầu mỗi màn trên núi hồi 1 máu, mỗi màn một lần (`mend`, `RunState.Mend`). Bản thiết kế ở Maren |
-| Antidote Vial | $500 | charm | Tơ nhện không làm chậm, nọc độc của Broodmother giảm 1 sát thương (`venomGuard`). Bản thiết kế ở Maren |
+| Antidote Vial | $500 | charm | Tơ nhện không làm chậm, nọc độc của Broodmother giảm 1 sát thương, vũng độc của Mossfang không gây sát thương mà chỉ làm chậm (`venomGuard`). Bản thiết kế ở Maren |
 | Grappling Hook | $750 | charm | Dây ném cao hơn 3 ô và dài hơn 3 ô (`ropeBonus`; bộ kiểm tra màn không tính món này). Bản thiết kế ở Tam |
 | Climbing Gloves | $550 | hand | Leo thang/dây nhanh gấp rưỡi (`climbBonus`); trùng ô với Tempered Blade. Bản thiết kế ở Tam |
 | Fire Cloak | $700 | body | Lỗ phun lửa và lửa trồi lên không gây sát thương; tia sáng (Geode) vẫn gây (`fireGuard`). Bán nổi bật ở Emberdeep khi đã mở. Bản thiết kế ở Bera |

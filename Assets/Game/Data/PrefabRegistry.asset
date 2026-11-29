@@ -74,6 +74,14 @@ MonoBehaviour:
     prefab: {fileID: 5252137862338954943, guid: 792b99e1be519eb4bafcc622e9769818, type: 3}
   - id: deepjaw
     prefab: {fileID: 7565459106227605423, guid: 2f3b938577275024c94edf8115f83fa5, type: 3}
+  - id: venompuddle
+    prefab: {fileID: 3748211244692825296, guid: 4e90283ba8271fc4e81e25c0aa11c376, type: 3}
+  - id: venomglob
+    prefab: {fileID: 6936443205555918762, guid: 82bd85715a64ada4c9d02bac8812da8e, type: 3}
+  - id: snakeegg
+    prefab: {fileID: 6852316026301830906, guid: 265db9a5b5a548241a33894a64c2a202, type: 3}
+  - id: mossfang
+    prefab: {fileID: 4448166624162980875, guid: 7f767ac8a8c8fa646b352ce9600c7999, type: 3}
   - id: quicksand
     prefab: {fileID: 3728869993759036327, guid: 92e2574ae9223cb4aa7f67c0a10de6c9, type: 3}
   - id: sandpillar

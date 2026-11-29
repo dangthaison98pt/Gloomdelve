@@ -375,6 +375,7 @@ namespace Gloomdelve.EditorTools
             Anim("penguin_idle", F(e + "penguin_0"), 1); Anim("penguin_windup", F(e + "penguin_1"), 1); Anim("penguin_slide", F(e + "penguin_2"), 1);
             Anim("yeti_idle", F(e + "yeti_0"), 1); Anim("yeti_throw", F(e + "yeti_1"), 1);
             Anim("eggsac_pulse", F(e + "eggsac_0", e + "eggsac_1"), 3f);
+            Anim("snakeegg_pulse", F(e + "snakeegg_0", e + "snakeegg_1"), 3f);
             // Gearworks
             Anim("sentry_walk", F(e + "sentry_0", e + "sentry_1"), 4f); Anim("sentry_jab", F(e + "sentry_2"), 1);
             Anim("drone_hover", F(e + "drone_0", e + "drone_1"), 14f); Anim("drone_aim", F(e + "drone_2", e + "drone_1"), 14f);
@@ -865,6 +866,7 @@ namespace Gloomdelve.EditorTools
             if (spore.shopFeatured == null || !System.Array.Exists(spore.shopFeatured, f => f == "lantern"))
                 spore.shopFeatured = new[] { "lantern", "sporemask" };
             spore.tiles = ts["Sporegloom"];
+            spore.darkBossHall = true;          // (the Rot Heart's fight is about its glowing plants going dark: the only boss hall left unlit)
             EditorUtility.SetDirty(spore);
 
             // Gearworks: an old machine hall. Conveyor belts on the long floors, crushers overhead, three machines.
@@ -1385,6 +1387,16 @@ namespace Gloomdelve.EditorTools
                 list.InsertRange(at, add);
                 cfg.stages = list.ToArray();
             }
+            // The areas' second, harder bosses: fought when the area comes third or fourth in a run (RunPlan.Fight).
+            // Written at the end of the catalogue, so the stages of runs saved before them keep their numbers.
+            foreach (var (area, arena) in new[] { (moss, "Boss_Mossfang") })
+            {
+                if (System.Array.Exists(cfg.stages, st => st.area == area && st.kind == LevelKind.Boss && st.lateBoss)) continue;
+                var list = new List<StageDef>(cfg.stages);
+                list.Add(new StageDef { displayName = "", kind = LevelKind.Boss, area = area, levelNumber = 4, lateBoss = true,
+                    handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/" + arena + ".txt") });
+                cfg.stages = list.ToArray();
+            }
             cfg.tutorial = new StageDef { displayName = "TUTORIAL", kind = LevelKind.Tutorial, area = moss, levelNumber = 1, handcrafted = tut };
             cfg.village = new StageDef { displayName = "BRINDLEMOOR", kind = LevelKind.Rest, area = villageArea, levelNumber = 1,
                 handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Village.txt") };
@@ -1752,6 +1764,23 @@ namespace Gloomdelve.EditorTools
                     e.segments = 0; e.bodySprite = null; e.tailSprite = null; e.finSprite = null;      // (an anglerfish: one body; its own lantern shows where it will leap)
                     e.animCounter = null; e.counterFx = anims["cfx_bite"]; e.counterMotion = Boss.CounterMotion.Buck; e.counterFxScale = 1.4f;
                     e.bloodColor = new Color(0.5f, 0.8f, 0.75f);
+                }));
+            // Mossroot's second boss (fought when the caverns come third or fourth): Mossfang, its venom glob and puddle
+            Reg("venompuddle", Make<VenomPuddle>("VenomPuddle", "Traps", "venom", new Vector2(1.5f, 0.3f), ArtGenerator.S("Sprites/Traps/venompuddle"), null, 9,
+                (e, go, sr) => { e.flipWithFacing = false; }));
+            Reg("venomglob", Make<BossShot>("VenomGlob", "Enemies", "venom", new Vector2(0.4f, 0.4f), ArtGenerator.S("Sprites/Bosses/venomglob"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.fall = 30f; e.leaveOnLand = "venompuddle"; e.lifetime = 3f; e.burstColor = new Color(0.55f, 0.95f, 0.35f); }));
+            Reg("snakeegg", Make<EggSac>("SnakeEgg", "Enemies", "snake eggs", new Vector2(0.75f, 0.55f), ArtGenerator.S("Sprites/Enemies/snakeegg_0"), anims["snakeegg_pulse"], 13,
+                (e, go, sr) => { e.goldDrop = 0; e.heartDropChance = 0f; e.hatchId = "snake"; e.hatchTime = 4f; e.animPulse = anims["snakeegg_pulse"]; e.flipWithFacing = false; e.bloodColor = new Color(0.92f, 0.9f, 0.78f); }));
+            Reg("mossfang", Make<Mossfang>("Mossfang", "Enemies", "Mossfang", new Vector2(2.6f, 2.3f), ArtGenerator.S("Sprites/Bosses/mossfang_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 36; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
+                    var fr = new Sprite[7];
+                    for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/mossfang_" + i);
+                    e.frames = fr;
+                    e.animCounter = null; e.counterFx = anims["cfx_bite"]; e.counterMotion = Boss.CounterMotion.Buck; e.counterFxScale = 1.3f;
+                    e.bloodColor = new Color(0.45f, 0.6f, 0.3f);
                 }));
             // Sandsunk Tombs: quicksand, the spear plate, its creatures, the Dune Queen and her spit
             Reg("quicksand", Make<Quicksand>("Quicksand", "Traps", "quicksand", new Vector2(1f, 0.3f), ArtGenerator.S("Sprites/Props/quicksand_0"), anims["quicksand_flow"], 3,

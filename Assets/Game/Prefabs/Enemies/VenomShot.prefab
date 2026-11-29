@@ -162,3 +162,5 @@ MonoBehaviour:
   faceVelocity: 1
   flipByVelocity: 0
   unbreakable: 0
+  fall: 0
+  leaveOnLand: 

@@ -259,6 +259,12 @@ MonoBehaviour:
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+  - id: hiss
+    clips:
+    - {fileID: 8300000, guid: ef4bdd39863f0924b8e5c86e654994f0, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
   - id: eel
     clips:
     - {fileID: 8300000, guid: 37907292f1265d24ba5c7a6362c854dc, type: 3}
