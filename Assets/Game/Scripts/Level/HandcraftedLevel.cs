@@ -165,7 +165,9 @@ namespace Gloomdelve
             // "entrance: hidden" in the header: the player simply is there (waking up at home), no doorway is drawn
             bool hiddenEntrance = header.TryGetValue("entrance", out var entranceMode) && entranceMode.Trim() == "hidden";
             if (!hiddenEntrance) d.spawns.Insert(0, new SpawnPoint("door_entrance", d.entrance));
-            d.spawns.Insert(hiddenEntrance ? 0 : 1, new SpawnPoint("door_exit", d.exit));
+            // "exit: hidden": no way out is drawn (the last hall: the run ends where the Sunstone is taken or broken)
+            bool hiddenExit = header.TryGetValue("exit", out var exitMode) && exitMode.Trim() == "hidden";
+            if (!hiddenExit) d.spawns.Insert(hiddenEntrance ? 0 : 1, new SpawnPoint("door_exit", d.exit));
             return d;
         }
     }

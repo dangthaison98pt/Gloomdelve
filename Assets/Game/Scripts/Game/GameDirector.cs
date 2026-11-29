@@ -316,6 +316,8 @@ namespace Gloomdelve
                 shotTaken = true;
                 ScreenCapture.CaptureScreenshot(Path.Combine(AutoTest.OutDir, $"shot_{Run.seed}_{Stage.displayName}.png"));
             }
+            // the last hall has no way out to walk to (FinalVault: exit hidden): the bot's walk through it is the win
+            if (Stage.kind == LevelKind.Final && !Level.goal.HasValue && exitDoor == null && bot.Finished) { Victory(); return; }
             if (autoTimer > autoDeadline)
             {
                 AutoTest.LevelResult(Run.seed, Stage.displayName, false,
@@ -488,9 +490,10 @@ namespace Gloomdelve
             // King's hall the stone was in his chest: the fight was the price, and the gate simply opens.
             if (Level == null || !Level.goal.HasValue)
             {
-                if (exitDoor != null) exitDoor.SetLocked(false);
-                hud.ShowBanner("THE SUNSTONE IS YOURS", "Carry it out through the Surface Gate.", 4.5f);
+                // the last hall has no way out: the stone in hand, the run is won and the way home is the ending itself
+                hud.ShowBanner("THE SUNSTONE IS YOURS", "", 2.5f);
                 Sfx.PlayUI("idol");
+                if (Stage != null && Stage.kind == LevelKind.Final) StartCoroutine(VictoryAfter(1.4f));
                 return;
             }
             collapsing = true;
@@ -500,6 +503,13 @@ namespace Gloomdelve
             Sfx.PlayUI("collapse");
             Fx.Shake(0.5f);
             if (AudioManager.Instance != null) AudioManager.Instance.SetMusicPitch(1.12f);
+        }
+
+        /// <summary>A moment to see the stone held up, then the win (unless the stone was broken meanwhile).</summary>
+        System.Collections.IEnumerator VictoryAfter(float seconds)
+        {
+            yield return new WaitForSeconds(seconds);
+            if (!Ended) Victory();
         }
 
         public void RegisterBoss(Boss b) { Boss = b; }

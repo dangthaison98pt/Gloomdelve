@@ -731,7 +731,9 @@ namespace Gloomdelve
             // the quest in hand comes first: its step may point at something in this level (QuestLog.Waypoint)
             Vector2 questAt = default;
             bool quest = p != null && !p.IsDead && dir.cam != null && wpMarker != null && QuestLog.Waypoint(World.Instance, p.Center, out questAt);
-            bool show = quest || (run.HasActive(UpgradeIds.Compass) && p != null && !p.IsDead && dir.Level != null && dir.cam != null && wpMarker != null);
+            // (the last hall has no way out to point at)
+            bool noWayOut = dir.Stage != null && dir.Stage.kind == LevelKind.Final && dir.Level != null && !dir.Level.goal.HasValue;
+            bool show = quest || (run.HasActive(UpgradeIds.Compass) && !noWayOut && p != null && !p.IsDead && dir.Level != null && dir.cam != null && wpMarker != null);
             WaypointVisible = show;
             compassRoot.SetActive(show);
             if (!show) { wpSnapped = false; return; }

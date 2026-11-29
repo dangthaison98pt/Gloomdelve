@@ -120,7 +120,8 @@ namespace Gloomdelve
             }
             // the way in is always known; the way out only once it has been seen
             Dot(dir.Level.entrance, Start, true);
-            if (Seen(dir.Level.exit.x, dir.Level.exit.y)) Dot(dir.Level.exit, Way, true);
+            bool noWayOut = dir.Stage != null && dir.Stage.kind == LevelKind.Final && !dir.Level.goal.HasValue;      // (the last hall has none)
+            if (!noWayOut && Seen(dir.Level.exit.x, dir.Level.exit.y)) Dot(dir.Level.exit, Way, true);
             // Oswin's lost letter: the cage of a villager held in this level is marked, seen or not
             if (Villagers.HasKey(Villagers.KeyLetter))
             {
