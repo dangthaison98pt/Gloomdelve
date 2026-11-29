@@ -17,24 +17,22 @@ MonoBehaviour:
   tiles: {fileID: 11400000, guid: 468ca3f8929185a418858c132ac751b5, type: 2}
   musicId: area4
   cameraBackground: {r: 0.03, g: 0.06, b: 0.09, a: 1}
-  roomsX: 6
-  roomsY: 9
+  roomsX: 11
+  roomsY: 5
   outdoor: 0
   skyRows: 7
   treeChance: 0.25
-  pathUp: 0
+  pathUp: 0.8
   pathSide: 3
-  pathDown: 1
+  pathDown: 0.8
   pathStartBottom: 0
-  pathAcross: 0
+  pathAcross: 1
   skyTint: {r: 1, g: 1, b: 1, a: 1}
   branchDensity: 0.24
   layoutVersion: 4
   groundGrip: 1
   groundEnemies:
   - id: crab
-    weight: 2
-  - id: snake
     weight: 1
   ceilingEnemies:
   - id: bat
@@ -71,30 +69,35 @@ MonoBehaviour:
   ceilingHazardChance: 0.4
   markedTrapChance: 0.75
   bounceCapChance: 0
-  glowPlantChance: 0
+  glowPlantChance: 0.11
+  glowPlantId: glowcoral
   conveyorChance: 0
   sawChance: 0
   quicksandChance: 0
   spearChance: 0
   crystalChance: 0
   lensChance: 0
-  poolChance: 0.7
-  pitChance: 0.85
-  tideRows: 2
-  tidePeriod: 16
+  floodRooms: 1
+  floodDryRows: 1
+  shopHigh: 1
+  maxDive: 30
+  poolChance: 0
+  pitChance: 0
+  tideRows: 1
+  tidePeriod: 14
   piranhaChance: 0.55
-  jellyChance: 0.4
+  jellyChance: 0.6
   whirlpoolChance: 0.35
   perLevelDensityBonus: 0.15
   requiredGear: 
   gatesByLevel: 000000000000000000000000
   grantGear: 
-  ambientColor: {r: 0.62, g: 0.86, b: 0.95, a: 1}
-  ambientIntensity: 0.5
+  ambientColor: {r: 0.6, g: 0.84, b: 0.95, a: 1}
+  ambientIntensity: 0.42
   playerLightIntensity: 0.85
   playerLightRadius: 7.5
   torchColor: {r: 0.95, g: 0.8, b: 0.55, a: 1}
-  torchChance: 0.05
+  torchChance: 0
   ambientParticles: 1
   ambientParticleCount: 20
   backdropTint: {r: 0.26, g: 0.38, b: 0.46, a: 1}

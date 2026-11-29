@@ -221,7 +221,7 @@ namespace Gloomdelve
             One("Crab", "crab", "On the bank and on the bottom of the pools alike. It raises its claws, then rushes you sideways. Its shell turns a stomp: use the blade, twice.");
             One("Deepjaw", "deepjaw",
                 "A great anglerfish with a lantern on its brow, in a flooded pit. Under the water nothing reaches it. Its lantern breaks the surface where it will leap - through where you stand - and a leap that ends on a bank leaves it stranded and flapping: strike then. " +
-                "It charges the water (be out of it), spits, and raises the water over the banks to hunt you in it: the ledges high on the walls stay dry.");
+                "It charges the water (be out of it), spits, calls up its jellyfish, and raises the water over the banks to hunt you in it: the ledges high on the walls stay dry.");
 
             Place("The Sunken Vault",
                 "The last hall, under all the others: bare stone, no traps, nothing alive but its keeper. The Sunstone is here - in his chest.");

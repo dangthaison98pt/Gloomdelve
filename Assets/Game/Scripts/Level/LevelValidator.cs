@@ -38,7 +38,7 @@ namespace Gloomdelve
 
         struct Node { public MotorState state; public int parent; public int pattern; }
 
-        static readonly Pattern[] groundPatterns, climbPatterns, hangPatterns, glidePatterns;
+        static readonly Pattern[] groundPatterns, climbPatterns, hangPatterns, glidePatterns, swimPatterns;
         const int MaxFrames = 260;
 
         static LevelValidator()
@@ -78,6 +78,21 @@ namespace Gloomdelve
             }
             gl.Add(new Pattern(K.Jump, 0, 240));
             glidePatterns = gl.ToArray();
+
+            // Extra patterns only tried in the water: a long swim up (jump held), straight or to a side, starting at
+            // once or after a stretch of swimming along the bottom - to a ledge or a way on high in a flooded room.
+            var sw = new List<Pattern>();
+            foreach (int hold in new[] { 60, 110 })
+            {
+                sw.Add(new Pattern(K.Jump, 0, hold));
+                foreach (int d in new[] { -1, 1 })
+                {
+                    sw.Add(new Pattern(K.Jump, d, hold));
+                    sw.Add(new Pattern(K.Jump, d, hold, 20));
+                    sw.Add(new Pattern(K.Jump, d, hold, 0, 30));
+                }
+            }
+            swimPatterns = sw.ToArray();
 
             climbPatterns = new[]
             {
@@ -299,18 +314,21 @@ namespace Gloomdelve
                 var s = nodes[n].state;
                 var pats = s.mode == MotorMode.Climb ? climbPatterns : s.mode == MotorMode.Hang ? hangPatterns : groundPatterns;
                 int baseIdx = s.mode == MotorMode.Climb ? 1000 : s.mode == MotorMode.Hang ? 2000 : 0;
-                int total = pats.Length + (o.glide && s.mode == MotorMode.Normal ? glidePatterns.Length : 0);
+                // (in the water the long swims are tried as well; with the glider, the glides)
+                var extras = s.mode == MotorMode.Normal && s.swimming ? swimPatterns : o.glide && s.mode == MotorMode.Normal ? glidePatterns : null;
+                int extraBase = extras == swimPatterns ? 4000 : 3000;
+                int total = pats.Length + (extras != null ? extras.Length : 0);
                 for (int pi = 0; pi < total; pi++)
                 {
                     bool extra = pi >= pats.Length;
-                    var pat = extra ? glidePatterns[pi - pats.Length] : pats[pi];
+                    var pat = extra ? extras[pi - pats.Length] : pats[pi];
                     if (!Applicable(pat, s, g)) continue;
                     st.sims++;
                     if (!Simulate(g, s, pat, o, out var end, null)) continue;
                     int k = Key(g, end);
                     if (visited[k]) continue;
                     visited[k] = true;
-                    nodes.Add(new Node { state = end, parent = n, pattern = extra ? 3000 + (pi - pats.Length) : baseIdx + pi });
+                    nodes.Add(new Node { state = end, parent = n, pattern = extra ? extraBase + (pi - pats.Length) : baseIdx + pi });
                     int idx = nodes.Count - 1;
                     st.nodes = nodes.Count;
                     if (goal(end)) return idx;
@@ -324,6 +342,7 @@ namespace Gloomdelve
 
         static Pattern GetPattern(int id)
         {
+            if (id >= 4000) return swimPatterns[id - 4000];
             if (id >= 3000) return glidePatterns[id - 3000];
             if (id >= 2000) return hangPatterns[id - 2000];
             if (id >= 1000) return climbPatterns[id - 1000];

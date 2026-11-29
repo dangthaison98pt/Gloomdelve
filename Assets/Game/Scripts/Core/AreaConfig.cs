@@ -78,6 +78,8 @@ namespace Gloomdelve
         [Range(0, 0.3f)] public float bounceCapChance = 0f;
         [Tooltip("Chance of a small glowing mushroom on each floor spot: the lights of a dark area. 0 = none.")]
         [Range(0, 0.3f)] public float glowPlantChance = 0f;
+        [Tooltip("Which glowing plant grows there (a PrefabRegistry id): the Sporegloom's mushrooms, the Drowned Grotto's corals.")]
+        public string glowPlantId = "glowshroom";
 
         [Header("Gearworks machinery")]
         [Tooltip("Chance that a long, plain stretch of floor carries a conveyor belt. 0 = none.")]
@@ -98,6 +100,14 @@ namespace Gloomdelve
         [Range(0, 0.3f)] public float lensChance = 0f;
 
         [Header("Drowned Grotto")]
+        [Tooltip("The caves are flooded: the water rises from the bottom up to the top row of rooms (which stays dry), and air stays only where a ceiling traps it - the way on is a dive, from pocket of air to pocket of air.")]
+        public bool floodRooms = false;
+        [Tooltip("Rows of rooms at the top that stay dry (the shop stands up there).")]
+        public int floodDryRows = 1;
+        [Tooltip("The shop goes in the highest row of rooms it can (and the water never reaches it).")]
+        public bool shopHigh = false;
+        [Tooltip("A flooded level whose water in a room lies further than this from air (swimming, in tiles) is made again: nowhere a breath that cannot be reached.")]
+        public int maxDive = 30;
         [Tooltip("Chance that a stretch of floor shut in by rock at both ends fills with water (one to three rows deep). 0 = none.")]
         [Range(0, 1)] public float poolChance = 0f;
         [Tooltip("Chance that a long, plain stretch of floor has a flooded pit let into it. 0 = none.")]

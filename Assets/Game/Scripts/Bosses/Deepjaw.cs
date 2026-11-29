@@ -46,6 +46,9 @@ namespace Gloomdelve
         public float surgeCooldown = 14f;
         [Header("Whirl")]
         public string whirlId = "whirlpool";
+        [Header("Jellyfish")]
+        public string jellyId = "jelly";
+        [Tooltip("At most this many of its jellyfish at once.")] public int maxJellies = 4;
         public float whirlLife = 7f;
         [Header("Looks")]
         [Tooltip("Head: 0 jaws shut, 1 jaws open, 2 glowing (the shock).")] public Sprite[] headFrames;
@@ -321,10 +324,11 @@ namespace Gloomdelve
         void Choose(PlayerController p)
         {
             bool low = HealthFraction <= 0.5f;
-            // lunge (twice as often), shock, spout, surge, and under half health the whirl
-            int k = low ? NextMove(0, 0, 1, 2, 3, 4) : NextMove(0, 0, 1, 2, 3);
-            int kind = k <= 1 ? 0 : k - 1;
+            // lunge (twice as often), shock, spout, surge, its jellyfish, and under half health the whirl
+            int[] moves = low ? new[] { 0, 0, 1, 2, 3, 5, 4 } : new[] { 0, 0, 1, 2, 3, 5 };
+            int kind = moves[NextMove(moves)];
             if (kind == 3 && surgeTimer > 0f) kind = 0;
+            if (kind == 5 && CountAlive<Jelly>() >= maxJellies) kind = 2;
             switch (kind)
             {
                 case 0: lungesLeft = low ? 1 : 0; Lunge(p); break;
@@ -332,6 +336,7 @@ namespace Gloomdelve
                     state = State.SpoutTell; timer = spoutTell; Tell(); break;      // (nobody in the water: nothing to charge)
                 case 1: state = State.ShockTell; timer = low ? shockTell * 0.8f : shockTell; Tell(); Sfx.Play("zap", pos, 0.5f, 0.6f); break;
                 case 2: state = State.SpoutTell; timer = spoutTell; Tell(); break;
+                case 5: CallJellies(p, low ? 3 : 2); state = State.Lurk; timer = Rest(actionGap); break;
                 case 3: surgeOn = true; state = State.SurgeRise; timer = surgeRise; surgeTimer = surgeCooldown; Tell(); Sfx.Play("rumble", pos, 1f, 0.7f); Sfx.Play("eel", pos); break;
                 default:
                 {
@@ -343,6 +348,37 @@ namespace Gloomdelve
                 }
             }
         }
+
+        /// <summary>Its jellyfish: they rise out of the depths of its pit around the player (a few steps off, in the water).</summary>
+        void CallJellies(PlayerController p, int n)
+        {
+            var g = G;
+            var spots = new List<Vector2Int>();
+            var pl = Pool;
+            for (int y = pl.yMin; y <= pl.yMax; y++)
+                for (int x = pl.xMin; x <= pl.xMax; x++)
+                {
+                    if (!g.IsWater(x, y) || !g.IsWater(x, y + 1)) continue;
+                    float d = Mathf.Abs(x + 0.5f - p.pos.x);
+                    if (d >= 2.5f && d <= 8f) spots.Add(new Vector2Int(x, y));
+                }
+            for (int i = 0; i < n && spots.Count > 0 && CountAlive<Jelly>() < maxJellies; i++)
+            {
+                var c = spots[Random.Range(0, spots.Count)];
+                spots.RemoveAll(s => Mathf.Abs(s.x - c.x) < 2);
+                var e = World.SpawnById(jellyId, new Vector2(c.x + 0.5f, c.y));
+                if (e is Enemy en) en.summoned = true;
+                Fx.Bubbles(new Vector2(c.x + 0.5f, c.y + 0.4f), 6);
+            }
+            Tell();
+            Sfx.Play("swirl", pos, 0.7f, 1.4f);
+            JelliesCalled++;
+        }
+
+        /// <summary>How many times it has called its jellyfish (tests).</summary>
+        public int JelliesCalled { get; private set; }
+        /// <summary>Calls its jellyfish right now (tests).</summary>
+        public void JelliesNow() { var p = Target; if (p != null) CallJellies(p, 2); }
 
         void Lunge(PlayerController p)
         {

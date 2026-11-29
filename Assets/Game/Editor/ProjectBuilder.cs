@@ -986,14 +986,22 @@ namespace Gloomdelve.EditorTools
                 grotto.branchDensity = 0.24f; grotto.layoutVersion = 4;
             }
             // (tuned in code, not in the inspector: these are set again on every build)
-            grotto.groundEnemies = new[] { new WeightedId("crab", 2f), new WeightedId("snake", 1f) };
+            grotto.groundEnemies = new[] { new WeightedId("crab", 1f) };          // (under water: only what lives there)
             grotto.ceilingEnemies = new[] { new WeightedId("bat", 2f), new WeightedId("spider", 1f) };
             grotto.groundEnemyChance = 0.45f; grotto.ceilingEnemyChance = 0.4f; grotto.extraEnemiesPerRoom = 0.25f;
             grotto.spikeDensity = 0.02f; grotto.arrowTrapDensity = 0.012f; grotto.ceilingHazardChance = 0.4f;
-            grotto.poolChance = 0.7f; grotto.pitChance = 0.85f; grotto.tideRows = 2; grotto.tidePeriod = 16f;
-            grotto.piranhaChance = 0.55f; grotto.jellyChance = 0.4f; grotto.whirlpoolChance = 0.35f;
-            grotto.ambientColor = new Color(0.62f, 0.86f, 0.95f); grotto.ambientIntensity = 0.5f;
-            grotto.torchColor = new Color(0.95f, 0.8f, 0.55f); grotto.torchChance = 0.05f;
+            // the grotto runs sideways and every room is flooded but for a band of air under its ceiling: the way on
+            // is a dive, and the air is up there (11 x 5 rooms, like the other sideways areas)
+            grotto.roomsX = 11; grotto.roomsY = 5;
+            grotto.pathAcross = true; grotto.pathUp = 0.8f; grotto.pathSide = 3f; grotto.pathDown = 0.8f; grotto.pathStartBottom = false;
+            grotto.branchDensity = 0.24f;
+            grotto.floodRooms = true; grotto.floodDryRows = 1; grotto.shopHigh = true;
+            grotto.poolChance = 0f; grotto.pitChance = 0f; grotto.tideRows = 1; grotto.tidePeriod = 14f;
+            grotto.piranhaChance = 0.55f; grotto.jellyChance = 0.6f; grotto.whirlpoolChance = 0.35f;
+            grotto.ambientColor = new Color(0.6f, 0.84f, 0.95f); grotto.ambientIntensity = 0.42f;
+            // no torches under the sea: corals that glow light the grotto, in the water and out of it
+            grotto.torchChance = 0f;
+            grotto.glowPlantChance = 0.11f; grotto.glowPlantId = "glowcoral"; grotto.bounceCapChance = 0f;
             grotto.ambientParticles = AmbientParticles.Dust; grotto.ambientParticleCount = 20;
             grotto.backdropTint = new Color(0.26f, 0.38f, 0.46f);
             grotto.tiles = ts["Grotto"];
@@ -1478,6 +1486,7 @@ namespace Gloomdelve.EditorTools
             ["Flare"] = (new Color(1f, 0.42f, 0.3f), 7.5f, 1.5f, 0.35f, false, true, new Vector2(0f, 0.3f)),
             // Drowned Grotto: the jellyfish are its lamps under the water
             ["Jelly"] = (new Color(0.75f, 0.55f, 1f), 3.4f, 0.9f, 0.15f, true, true, new Vector2(0f, 0.5f)),
+            ["Glowcoral"] = (new Color(0.45f, 0.95f, 0.9f), 4.4f, 1f, 0.15f, true, true, new Vector2(0f, 0.4f)),
             ["Deepjaw"] = (new Color(0.7f, 1f, 0.85f), 5f, 1.1f, 0.15f, true, true, new Vector2(0f, 2.4f)),           // its lantern
         };
 
@@ -1815,6 +1824,8 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.flipWithFacing = false; sr.transform.localPosition = new Vector3(0f, 1.3f, 0f); }));
             Reg("bouncecap", Make<BounceCap>("BounceCap", "Traps", "bounce cap", new Vector2(1.3f, 0.6f), ArtGenerator.S("Sprites/Props/bouncecap_0"), null, 4,
                 (e, go, sr) => { e.flipWithFacing = false; e.restSprite = ArtGenerator.S("Sprites/Props/bouncecap_0"); e.squashSprite = ArtGenerator.S("Sprites/Props/bouncecap_1"); }));
+            Reg("glowcoral", Make<Scenery>("Glowcoral", "Level", "glowing coral", new Vector2(0.8f, 0.7f), ArtGenerator.S("Sprites/Props/glowcoral_0"), null, 1,
+                (e, go, sr) => { e.flipWithFacing = false; e.variants = new[] { ArtGenerator.S("Sprites/Props/glowcoral_0"), ArtGenerator.S("Sprites/Props/glowcoral_1"), ArtGenerator.S("Sprites/Props/glowcoral_2") }; }));
             Reg("glowshroom", Make<Scenery>("Glowshroom", "Level", "glowing mushroom", new Vector2(0.8f, 0.6f), ArtGenerator.S("Sprites/Props/glowshroom_0"), null, 1,
                 (e, go, sr) => { e.flipWithFacing = false; e.variants = new[] { ArtGenerator.S("Sprites/Props/glowshroom_0"), ArtGenerator.S("Sprites/Props/glowshroom_1"), ArtGenerator.S("Sprites/Props/glowshroom_2") }; }));
             // bosses (one per area + the final guardian), their projectile, and the treasure chest

@@ -3220,6 +3220,38 @@
                     "py": 0.1041666641831398
                 }
             ]
+        },
+        {
+            "sheet": "Sprites/Props/glowcoral_sheet",
+            "frames": [
+                {
+                    "name": "glowcoral_0",
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 14,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "glowcoral_1",
+                    "x": 18,
+                    "y": 0,
+                    "w": 16,
+                    "h": 14,
+                    "px": 0.5,
+                    "py": 0.0
+                },
+                {
+                    "name": "glowcoral_2",
+                    "x": 36,
+                    "y": 0,
+                    "w": 16,
+                    "h": 14,
+                    "px": 0.5,
+                    "py": 0.0
+                }
+            ]
         }
     ]
 }

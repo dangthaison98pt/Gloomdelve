@@ -115,7 +115,8 @@ namespace Gloomdelve
                 float h = top - r.y0;
                 bool on = h > 0.01f;
                 r.body.enabled = r.deep.enabled = on;
-                bool surface = on && level <= r.y1 + 1f;
+                // a surface wherever the water meets air: under its level, or at the top of a column that ends in a pocket of air
+                bool surface = on && (level <= r.y1 + 1f || (!g.IsSolid(r.x, r.y1 + 1) && g.PoolAt(r.x, r.y1 + 1) != r.pool));
                 r.top.enabled = surface;
                 if (!on) continue;
                 // (it reaches two pixels down over the rock it stands on: no seam of

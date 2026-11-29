@@ -47,6 +47,12 @@ namespace Gloomdelve
                 var d = Build(req, rng);
                 d.attempts = a + 1;
                 d.validation = LevelValidator.Validate(d, opts);
+                // a flooded level: nowhere further from air than a breath (the route check does not count breath)
+                if (req.area != null && req.area.floodRooms && d.longestDive > req.area.maxDive)
+                {
+                    d.validation.ok = false;
+                    d.validation.reason += $"a dive of {d.longestDive} tiles from air; ";
+                }
                 return d;
             }
             // The first attempt usually passes and runs alone. When it does not, the following attempts are built
@@ -379,6 +385,13 @@ namespace Gloomdelve
                         if (x + 1 < rx && onPath[x + 1, y]) cand.Add((new Vector2Int(x, y), 1));
                         if (x - 1 >= 0 && onPath[x - 1, y]) cand.Add((new Vector2Int(x, y), -1));
                     }
+                // (an area that floods its lower rooms keeps its shop as high as it can: up there it stays dry)
+                if (area.shopHigh && cand.Count > 0)
+                {
+                    int top = int.MaxValue;
+                    foreach (var cc in cand) top = Mathf.Min(top, cc.room.y);
+                    cand.RemoveAll(cc => cc.room.y != top);
+                }
                 if (cand.Count > 0)
                 {
                     var c = rng.Pick(cand);
@@ -770,7 +783,8 @@ namespace Gloomdelve
                         }
                     }
                 foreach (var c in caps) spawns.Add(new SpawnPoint("bouncecap", c));
-                foreach (var c in plants) spawns.Add(new SpawnPoint("glowshroom", c, 0, rng.Range(0, 3)));
+                string plantId = string.IsNullOrEmpty(area.glowPlantId) ? "glowshroom" : area.glowPlantId;
+                foreach (var c in plants) spawns.Add(new SpawnPoint(plantId, c, 0, rng.Range(0, 3)));
             }
 
             // ---------------------------------------------------------------- 9d. Gearworks: conveyor belts

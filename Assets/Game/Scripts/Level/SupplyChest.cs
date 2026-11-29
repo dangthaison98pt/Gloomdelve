@@ -96,6 +96,13 @@ namespace Gloomdelve
             Sfx.Play("creak", pos, 0.5f, 1.3f);
             Sfx.Play("pickup", pos, 0.8f);
             Fx.Text(new Vector2(p.pos.x, p.pos.y + 2.2f), kind == Kind.Rope ? "+1 Rope" : "+1 Bomb", new Color(1f, 0.9f, 0.6f), 1.6f);
+            // and its line at the left edge, as for anything picked up on the mountain
+            var dir = GameDirector.Instance;
+            var cfg = dir != null && dir.world != null ? dir.world.config : null;
+            var like = cfg != null && cfg.prefabs != null ? cfg.prefabs.Get(kind == Kind.Rope ? "ropepile" : "bombbag") as Pickup : null;
+            var likeSr = like != null ? like.GetComponentInChildren<SpriteRenderer>() : null;
+            if (dir != null && dir.hud != null)
+                dir.hud.Gain(kind == Kind.Rope ? Res.Ropes : Res.Bombs, kind == Kind.Rope ? "Rope" : "Bomb", likeSr != null ? likeSr.sprite : null, 1, null, true);
         }
 
         public override void Tick(float dt)

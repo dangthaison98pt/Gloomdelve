@@ -72,12 +72,17 @@ MonoBehaviour:
   markedTrapChance: 0.75
   bounceCapChance: 0
   glowPlantChance: 0
+  glowPlantId: glowshroom
   conveyorChance: 0.6
   sawChance: 0.45
   quicksandChance: 0
   spearChance: 0
   crystalChance: 0
   lensChance: 0
+  floodRooms: 0
+  floodDryRows: 1
+  shopHigh: 0
+  maxDive: 30
   poolChance: 0
   pitChance: 0
   tideRows: 0

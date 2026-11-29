@@ -48,6 +48,8 @@ namespace Gloomdelve
         /// <summary>Equipment id the main path requires ('rope' / 'bomb'), or null.</summary>
         /// <summary>Ground grip (AreaConfig.groundGrip): below 1 the floor is icy.</summary>
         public float grip = 1f;
+        /// <summary>Flooded caves: the furthest any water in a room lies from air to breathe, swimming (tiles; 0 = no water).</summary>
+        public int longestDive;
         public string gateGear;
         public int gateCount;
         public int gatesWanted;

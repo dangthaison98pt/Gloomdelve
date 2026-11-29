@@ -3704,6 +3704,13 @@ namespace Gloomdelve
             }
             c.Expect(hi > pool.high - 0.1f && hi > 7f, $"it raises the water over the banks (to {hi:0.0}; the banks are at 4)");
             c.Expect(fell, "and lets it fall back again");
+            // its jellyfish rise around the player
+            c.Teleport(3.5f, 4f);
+            int jellies0 = c.Count<Jelly>();
+            b.JelliesNow();
+            yield return c.Frames(3);
+            c.Expect(c.Count<Jelly>() >= jellies0 + 2, $"it calls its jellyfish up out of its pit ({jellies0} -> {c.Count<Jelly>()})");
+            foreach (var e in c.world.Entities) if (e is Jelly && !e.Dead) e.Despawn();
             // the whirl
             b.WhirlNow();
             yield return c.Frames(3);

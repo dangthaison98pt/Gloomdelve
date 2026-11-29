@@ -104,6 +104,36 @@ namespace Gloomdelve.EditorTools
                 Save(p, $"Sprites/Traps/whirlpool_{f}", new Vector2(0.5f, 0f));
             }
 
+            // glowing coral: the grotto's lamps (no torches under the sea). Three shapes: a branching fan, a cluster of
+            // tubes, a round brain coral - each with tips that shine
+            {
+                Color32 cor = C(214, 96, 140), corD = C(150, 56, 100), tipC = C(150, 255, 230), tipL = C(230, 255, 250), rockC = C(46, 62, 70);
+                for (int f = 0; f < 3; f++)
+                {
+                    var p = new Px(16, 14);
+                    p.Rect(3, 0, 10, 2, rockC);
+                    if (f == 0)
+                    {
+                        p.Line(8, 1, 8, 7, cor); p.Line(8, 5, 4, 10, cor); p.Line(8, 5, 12, 10, cor); p.Line(8, 7, 7, 12, cor); p.Line(5, 8, 2, 9, corD); p.Line(11, 8, 14, 9, corD);
+                        foreach (var (x, y) in new[] { (4, 11), (12, 11), (7, 13), (2, 10), (14, 10) }) { p.Set(x, y, tipC); }
+                        p.Set(7, 13, tipL);
+                    }
+                    else if (f == 1)
+                    {
+                        int[] hx = { 4, 7, 10, 12 }, hh = { 7, 11, 9, 6 };
+                        for (int i = 0; i < 4; i++) { p.Rect(hx[i], 1, 2, hh[i], i % 2 == 0 ? cor : corD); p.Rect(hx[i], hh[i] + 1, 2, 1, tipC); p.Set(hx[i], hh[i] + 1, tipL); }
+                    }
+                    else
+                    {
+                        p.Ellipse(8f, 5f, 6f, 4.4f, cor); p.Ellipse(8f, 4f, 5.4f, 2.4f, corD);
+                        for (int x = 4; x < 13; x += 2) p.Set(x, 7 + (x % 4 == 0 ? 1 : 0), tipC);
+                        p.Set(8, 9, tipL);
+                    }
+                    p.Outline(C(30, 20, 34));
+                    Save(p, $"Sprites/Props/glowcoral_{f}", new Vector2(0.5f, 0f));
+                }
+            }
+
             // the breath shown over a swimmer: a bubble, and a burst one
             {
                 var p = new Px(6, 6);

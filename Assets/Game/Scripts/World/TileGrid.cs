@@ -84,17 +84,48 @@ namespace Gloomdelve
                 p.xMin = Math.Min(p.xMin, c.x); p.xMax = Math.Max(p.xMax, c.x); p.yMin = Math.Min(p.yMin, c.y); p.yMax = Math.Max(p.yMax, c.y);
             }
             pools.Add(p);
+            runDirty = true;
             return idx;
+        }
+
+        // where the water of each cell's column stops going up: the top of the run of cells of the same pool, not rock
+        // (above it: rock, or air that is no part of this pool - an air pocket under a ceiling). Worked out again when
+        // a tile or a pool changes.
+        short[] runTop;
+        bool runDirty = true;
+
+        int RunTop(int x, int y)
+        {
+            if (runDirty || runTop == null)
+            {
+                runDirty = false;
+                if (runTop == null || runTop.Length != Width * Height) runTop = new short[Width * Height];
+                for (int cx = 0; cx < Width; cx++)
+                {
+                    int cy = Height - 1;
+                    while (cy >= 0)
+                    {
+                        int p = PoolAt(cx, cy);
+                        if (p < 0 || IsSolid(cx, cy)) { runTop[cy * Width + cx] = (short)cy; cy--; continue; }
+                        int top = cy + 1;           // this run (going down) of the same pool's open cells has its top here
+                        while (cy >= 0 && PoolAt(cx, cy) == p && !IsSolid(cx, cy)) { runTop[cy * Width + cx] = (short)top; cy--; }
+                    }
+                }
+            }
+            return runTop[y * Width + x];
         }
 
         /// <summary>The pool whose basin holds this cell, or -1.</summary>
         public int PoolAt(int x, int y) => basin != null && InBounds(x, y) ? basin[y * Width + x] - 1 : -1;
 
-        /// <summary>The height of the water's surface over this cell (its pool's level), or -infinity where no pool is.</summary>
+        /// <summary>The height of the water's surface over this cell (its pool's level - or, where the water fills its
+        /// column up to rock or to a pocket of air, the top of that), or -infinity where no pool is.</summary>
         public float SurfaceAt(int x, int y)
         {
             int p = PoolAt(x, y);
-            return p < 0 ? float.NegativeInfinity : pools[p].level;
+            if (p < 0) return float.NegativeInfinity;
+            float level = pools[p].level;
+            return IsSolid(x, y) ? level : Math.Min(level, RunTop(x, y));
         }
 
         /// <summary>This cell is (mostly) under water now.</summary>
@@ -149,13 +180,14 @@ namespace Gloomdelve
             int i = y * Width + x;
             if (tiles[i] == t) return;
             tiles[i] = t;
+            runDirty = true;
             TileChanged?.Invoke(x, y);
         }
 
         /// <summary>Set without raising change events (used during generation).</summary>
         public void SetRaw(int x, int y, TileType t)
         {
-            if (InBounds(x, y)) tiles[y * Width + x] = t;
+            if (InBounds(x, y)) { tiles[y * Width + x] = t; runDirty = true; }
         }
 
         public static bool IsSolidType(TileType t) =>

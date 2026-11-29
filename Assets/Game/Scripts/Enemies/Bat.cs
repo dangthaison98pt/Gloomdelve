@@ -61,6 +61,8 @@ namespace Gloomdelve
             vel = Vector2.MoveTowards(vel, desired, accel * dt);
             var b = new Body { pos = pos, vel = vel, hw = size.x * 0.5f, h = size.y };
             BodyPhysics.Move(World.Grid, ref b, dt, true);
+            // a bat does not fly into water (a flooded grotto): at the surface it turns back up
+            if (World.Grid.InWater(b.pos.x, b.pos.y + 0.05f)) { b.pos = pos; b.vel = new Vector2(vel.x * 0.5f, Mathf.Abs(vel.y) * 0.6f + 0.5f); if (melee == MeleePhase.Strike) melee = MeleePhase.Recover; }
             pos = b.pos; vel = b.vel;
             if (b.hitLeft || b.hitRight) vel.x = -b.impactVelX * 0.5f;
         }

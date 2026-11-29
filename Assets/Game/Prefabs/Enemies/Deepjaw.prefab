@@ -186,6 +186,8 @@ MonoBehaviour:
   huntSpeed: 4.2
   surgeCooldown: 14
   whirlId: whirlpool
+  jellyId: jelly
+  maxJellies: 4
   whirlLife: 7
   headFrames:
   - {fileID: 2067789592, guid: d09ccbeda8b76e14da01599683e8756b, type: 3}

@@ -128,6 +128,8 @@ MonoBehaviour:
     prefab: {fileID: 8450593647891945188, guid: de983dfa851c60c4ca4a598b3b0ef431, type: 3}
   - id: bouncecap
     prefab: {fileID: 1149403680976024775, guid: ae79151e03c6c4a46b173cfd5fd23ca3, type: 3}
+  - id: glowcoral
+    prefab: {fileID: 850254136575067111, guid: 548887b8a61f0b144aa49393c94d1cf4, type: 3}
   - id: glowshroom
     prefab: {fileID: 8025912556000325444, guid: f1af6dc747b0fc6459d370b0264e9053, type: 3}
   - id: broodmother

@@ -22,7 +22,7 @@ namespace Gloomdelve
         public static void Fill(LevelData d, AreaConfig area, Rng rng, System.Func<int, int, bool> inShop, float scale, HashSet<Vector2Int> templateWater = null)
         {
             bool marked = templateWater != null && templateWater.Count > 0;
-            if (area == null || (area.poolChance <= 0f && area.pitChance <= 0f && !marked)) return;
+            if (area == null || (area.poolChance <= 0f && area.pitChance <= 0f && !marked && !area.floodRooms)) return;
             var g = d.grid;
             int W = g.Width, H = g.Height;
             var taken = new HashSet<Vector2Int>();
@@ -35,6 +35,9 @@ namespace Gloomdelve
             }
             bool Free(int x, int y) => x > 0 && y > 0 && x < W - 1 && y < H - 1 && !g.IsSolid(x, y) && !NearDoor(x, y) && !inShop(x, y) && g.PoolAt(x, y) < 0
                                        && !taken.Contains(new Vector2Int(x, y));
+
+            // ---- flooded rooms: each row of rooms is one body of water up to a band of air under its ceilings
+            if (area.floodRooms && d.roomRects != null) FloodRooms(d, area, rng);
 
             // ---- the pools drawn into the rooms (w in a room template), with as much tide as the rock round them holds
             if (marked) FromTemplate(g, templateWater, area, rng, Free);
@@ -91,6 +94,9 @@ namespace Gloomdelve
             if (g.PoolCount == 0) return;
             d.spawns.Add(new SpawnPoint(ViewId, d.entrance));
 
+            // what lives in the air (bats, spiders on their threads) is not set under the water: only in pockets of air
+            d.spawns.RemoveAll(sp => (sp.id == "bat" || sp.id == "spider" || sp.id == "emberbat" || sp.id == "frostbat" || sp.id == "moth") && g.IsWater(sp.cell.x, sp.cell.y));
+
             // ---- what lives in the water
             for (int i = 0; i < g.PoolCount; i++)
             {
@@ -99,26 +105,125 @@ namespace Gloomdelve
                 for (int y = p.yMin; y <= p.yMax; y++)
                     for (int x = p.xMin; x <= p.xMax; x++)
                         if (g.PoolAt(x, y) == i && !g.IsSolid(x, y) && y + 0.5f < p.low && !taken.Contains(new Vector2Int(x, y))) wet.Add(new Vector2Int(x, y));
-                float depth = p.low - p.yMin;          // (at low tide)
+                float depth = Mathf.Min(p.low, p.yMax + 1) - p.yMin;          // (at low tide)
                 int cols = p.xMax - p.xMin + 1;
                 if (wet.Count < 6 || depth < 1.3f) continue;
-                if (area.whirlpoolChance > 0f && cols >= 5 && rng.Chance(area.whirlpoolChance * scale))
+                // how many of each: by the size of the water (a small pool: by chance one; a flooded row of rooms: several)
+                int Count(float chance, float perCells) => wet.Count < perCells ? (rng.Chance(chance * scale) ? 1 : 0) : Mathf.FloorToInt(wet.Count / perCells * chance * scale + rng.Value());
+                var floor = wet.FindAll(c => g.IsSolid(c.x, c.y - 1));
+                int whirls = cols >= 5 ? Count(area.whirlpoolChance, 320f) : 0;
+                for (int k = 0; k < whirls && floor.Count > 0; k++)
                 {
-                    var c = new Vector2Int((p.xMin + p.xMax) / 2, p.yMin);
-                    if (g.PoolAt(c.x, c.y) == i && !g.IsSolid(c.x, c.y) && g.IsSolid(c.x, c.y - 1)) { d.spawns.Add(new SpawnPoint("whirlpool", c)); taken.Add(c); }
+                    var c = floor[rng.Range(0, floor.Count)];
+                    bool near = false;
+                    foreach (var sp in d.spawns) if (sp.id == "whirlpool" && Mathf.Abs(sp.cell.x - c.x) + Mathf.Abs(sp.cell.y - c.y) < 12) { near = true; break; }
+                    if (near || taken.Contains(c)) continue;
+                    d.spawns.Add(new SpawnPoint("whirlpool", c)); taken.Add(c); floor.Remove(c); wet.Remove(c);
                 }
-                int fish = rng.Chance(area.piranhaChance * scale) ? (wet.Count >= 14 ? 2 : 1) : 0;
+                int fish = Count(area.piranhaChance, 90f);
                 for (int k = 0; k < fish && wet.Count > 0; k++)
                 {
                     var c = wet[rng.Range(0, wet.Count)]; wet.Remove(c);
                     d.spawns.Add(new SpawnPoint("piranha", c, rng.Chance(0.5f) ? -1 : 1)); taken.Add(c);
                 }
-                if (wet.Count > 0 && rng.Chance(area.jellyChance * scale))
+                int jellies = Count(area.jellyChance, 70f);
+                for (int k = 0; k < jellies && wet.Count > 0; k++)
                 {
                     var c = wet[rng.Range(0, wet.Count)]; wet.Remove(c);
                     d.spawns.Add(new SpawnPoint("jelly", c)); taken.Add(c);
                 }
             }
+        }
+
+        /// <summary>
+        /// The flooded caves, as water really fills them: it rises from the bottom, row by row, up to the top rows of
+        /// rooms (Flood Dry Rows stay dry, and so does the shop). Air that can still rise out (up to the dry rows) lets
+        /// the water in; air that cannot - under a ceiling with no way up - is trapped there, and that pocket stays
+        /// air for good: the places to breathe. So water never hangs over air, and every room whose top is closed
+        /// keeps some air under it. All of it is one pool that stands still (no tide).
+        /// </summary>
+        static void FloodRooms(LevelData d, AreaConfig area, Rng rng)
+        {
+            var g = d.grid;
+            int W = g.Width, H = g.Height;
+            int ry = d.roomRects.GetLength(1);
+            int dryRow = Mathf.Clamp(area.floodDryRows, 0, ry) - 1;
+            int sea = dryRow >= 0 ? d.roomRects[0, dryRow].yMin + 1 : H - 1;      // the water stops at the floor of the dry rows
+            foreach (var r in d.shopRects) sea = Mathf.Min(sea, r.yMin + 1);       // (and below the shop's floor)
+            var water = new bool[W * H];
+            var trapped = new bool[W * H];
+            var q = new Queue<int>();
+            bool Open(int x, int y) => x > 0 && y > 0 && x < W - 1 && y < H - 1 && !g.IsSolid(x, y);
+            for (int level = 1; level < sea; level++)
+            {
+                // the water reaches this row: every open cell of it becomes water - except air already trapped
+                for (int x = 1; x < W - 1; x++) { int i = level * W + x; if (Open(x, level) && !trapped[i]) water[i] = true; }
+                // air that can no longer rise out to the dry rows is trapped where it is
+                var seen = new bool[W * H];
+                for (int s = 0; s < W * H; s++)
+                {
+                    int sx = s % W, sy = s / W;
+                    if (seen[s] || water[s] || trapped[s] || !Open(sx, sy) || sy <= level) continue;
+                    var comp = new List<int>(); bool free = false;
+                    q.Clear(); q.Enqueue(s); seen[s] = true;
+                    while (q.Count > 0)
+                    {
+                        int i = q.Dequeue(), x = i % W, y = i / W;
+                        comp.Add(i);
+                        if (y >= sea) free = true;
+                        foreach (var (nx, ny) in new[] { (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1) })
+                        {
+                            if (!Open(nx, ny)) continue;
+                            int n = ny * W + nx;
+                            if (seen[n] || water[n]) continue;
+                            seen[n] = true; q.Enqueue(n);
+                        }
+                    }
+                    if (!free) foreach (int i in comp) trapped[i] = true;
+                }
+            }
+            var cells = new List<Vector2Int>();
+            for (int i = 0; i < W * H; i++) if (water[i]) cells.Add(new Vector2Int(i % W, i / W));
+            if (cells.Count > 0) g.AddPool(cells, H + 5f, H + 5f, 0f, 0f);       // (its surface is wherever its water meets air or rock)
+
+            // how far any water in a room lies from air to breathe (swimming through the water, from a cell of it with air
+            // just above): the generator makes a level again where that is more than a breath (AreaConfig.maxDive)
+            var dist = new int[W * H];
+            for (int i = 0; i < dist.Length; i++) dist[i] = -1;
+            q.Clear();
+            for (int i = 0; i < W * H; i++)
+            {
+                if (!water[i]) continue;
+                int x = i % W, y = i / W;
+                if (Open(x, y + 1) && !water[i + W]) { dist[i] = 0; q.Enqueue(i); }
+            }
+            while (q.Count > 0)
+            {
+                int i = q.Dequeue(), x = i % W, y = i / W;
+                foreach (var (nx, ny) in new[] { (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1) })
+                {
+                    if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+                    int n = ny * W + nx;
+                    if (!water[n] || dist[n] >= 0) continue;
+                    dist[n] = dist[i] + 1; q.Enqueue(n);
+                }
+            }
+            int longest = 0;
+            int rx = d.roomRects.GetLength(0);
+            for (int ryi = 0; ryi < ry; ryi++)
+                for (int rxi = 0; rxi < rx; rxi++)
+                {
+                    if (d.roomSolid != null && d.roomSolid[rxi, ryi]) continue;
+                    var r = d.roomRects[rxi, ryi];
+                    for (int y = r.yMin; y < r.yMax; y++)
+                        for (int x = r.xMin; x < r.xMax; x++)
+                        {
+                            int i = y * W + x;
+                            if (!water[i]) continue;
+                            longest = Mathf.Max(longest, dist[i] < 0 ? 999 : dist[i]);      // (water with no air anywhere along it: never)
+                        }
+                }
+            d.longestDive = longest;
         }
 
         static float Period(AreaConfig area, Rng rng) => area.tidePeriod > 0f ? area.tidePeriod * rng.Range(0.85f, 1.2f) : 0f;
