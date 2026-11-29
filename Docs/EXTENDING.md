@@ -155,12 +155,13 @@ Muốn một prefab tự phát sáng: thêm component **Glow Light** (màu, bán
 
 ## 6. Khu mới (trọn gói)
 
-Một khu mới luôn đi trọn gói: **quái riêng + cơ chế riêng + ít nhất một bẫy mới + boss riêng có bộ chiêu khác hẳn**, kèm (không bắt buộc) 1–2 món đồ giúp khu đó dễ hơn. Xem Sandsunk Tombs và Shardlight Geode làm mẫu (`ArtGenerator.Sandsunk.cs`, `ArtGenerator.Geode.cs`).
+Một khu mới luôn đi trọn gói: **quái riêng + cơ chế riêng + ít nhất một bẫy mới + boss riêng có bộ chiêu khác hẳn**, kèm (không bắt buộc) 1–2 món đồ giúp khu đó dễ hơn. Xem Sandsunk Tombs, Shardlight Geode và Drowned Grotto làm mẫu (`ArtGenerator.Sandsunk.cs`, `ArtGenerator.Geode.cs`, `ArtGenerator.Grotto.cs`).
 
 1. *Create > Brindlemoor > Area Config*: bộ tile, nhạc, ánh sáng, danh sách quái, mật độ bẫy, kiểu đường đi (`pathUp/Side/Down`, `pathAcross`), cơ chế (`groundGrip`, `conveyorChance`…), đồ bắt buộc, `shopFeatured`.
 2. Thêm một khối vào `GameConfig > Stages`: 3 màn kiểu Area + 1 chặng kiểu Boss trỏ tới `Levels/Boss_<Khu>.txt` (dòng `boss: id`, ký hiệu `Z` là chỗ boss). Khối mới tự vào vòng bốc 4 khu mỗi lượt và tự có trong danh sách Challenge sau *Build Everything*.
 3. Boss: class kế thừa `Boss` (`Scripts/Bosses`), chiêu chọn bằng `Boss.NextMove`, báo trước bằng `Tell`, dùng chung `FireShot / FanAt / Shockwave`. Thanh máu, phần thưởng (vàng, 1 ember + 5 spark, `rewardId` như Heart Vessel), phản đòn khi bị giẫm liên tục đã có sẵn trong `Boss`.
 4. Trong tool mẫu phòng, tick khu mới cho các phòng riêng của khu (không tick khu nào = dùng chung).
+- **Nước** (dùng được cho khu nào cũng được): ô `w` trong mẫu phòng (các ô liền nhau thành một hồ, hai bên và bên dưới phải là đất/đá); `poolChance` / `pitChance` để bộ sinh màn tự thêm hồ vào chỗ trũng và hố đào; `tideRows`, `tidePeriod` cho thủy triều; `piranhaChance`, `jellyChance`, `whirlpoolChance` cho những gì sống trong hồ. Trong màn làm tay: `a` là nước, `:` là chỗ khô nước có thể dâng tới (header `tide: giây` cho nó thủy triều; boss tự dâng nước thì để 0).
 5. Chạy *Seed Sweep* – báo cáo cho biết khu mới có sinh màn ổn không. Trong lúc làm có thể dựng một bản build riêng chỉ có khu đó (như `Builds/SandsunkTest`, `Builds/GeodeTest`) để chơi thử nhanh; bản này không đẩy lên repo.
 
 ## Nhiệm vụ mới

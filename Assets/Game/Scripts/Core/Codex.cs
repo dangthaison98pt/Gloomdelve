@@ -210,6 +210,19 @@ namespace Gloomdelve
                 "A colossus too big for its hall: only its fists come down, and their shell turns every stroke. What breaks a shell is crystal - a shard from the clusters in the floor. " +
                 "A cracked fist lies open: every blow on it is a blow on the Facet. Its light bends off the crystals like off mirrors.");
 
+            Place("Drowned Grotto",
+                "Caves the sea comes into. Every hollow of the floor holds water, and the tide rises and falls in each pool on a beat of its own. " +
+                "In the water you swim: jump or up to rise, down to dive, jump again with your head out to leap clear. A fall into water does no harm.\n\n" +
+                "Under the water your breath runs out - the bubbles over your head count it - and then the water hurts. Flippers make you quicker in it, a diving helm makes a breath last.");
+            Info("Water", null, "Not a trap, but it can drown you. Your head under the surface spends your breath; above it, the breath comes back at once. With none left, the water hurts every moment you stay under. The tide brings it higher, then lets it fall.");
+            Info("Whirlpool", "whirlpool", "Trap. It turns at the bottom of a pool and drags swimmers towards its eye - swim against it and you get away. The eye wrings you and throws you up. Now and then it slackens: the time to swim past.");
+            One("Piranha", "piranha", "It cares nothing for you on the bank. Come into its water and it sees you: a shiver, then a dart, and only the dart bites. One stroke. The ebbing tide leaves it flopping on the rock.");
+            One("Jellyfish", "jelly", "It drifts, and it stings whoever touches it. One stroke bursts it - but strike it from the water and the shock comes up your blade. Strike from the bank, or throw something.");
+            One("Crab", "crab", "On the bank and on the bottom of the pools alike. It raises its claws, then rushes you sideways. Its shell turns a stomp: use the blade, twice.");
+            One("Deepjaw", "deepjaw",
+                "A great anglerfish with a lantern on its brow, in a flooded pit. Under the water nothing reaches it. Its lantern breaks the surface where it will leap - through where you stand - and a leap that ends on a bank leaves it stranded and flapping: strike then. " +
+                "It charges the water (be out of it), spits, and raises the water over the banks to hunt you in it: the ledges high on the walls stay dry.");
+
             Place("The Sunken Vault",
                 "The last hall, under all the others: bare stone, no traps, nothing alive but its keeper. The Sunstone is here - in his chest.");
             One("Eclipse King", "eclipseking",
@@ -223,6 +236,7 @@ namespace Gloomdelve
                 if (pg.place && TileSets.TryGetValue(pg.name, out var set)) pg.art = "scene:" + set;
                 else if (pg.name == "Spikes") pg.art = "Tiles/Mossroot/spikes";
                 else if (pg.name == "Ice") pg.art = "Tiles/Frost/dirt_15_0";
+                else if (pg.name == "Water") pg.art = "Sprites/Props/bubble";
                 else if (TrapArt.TryGetValue(pg.name, out var art)) pg.art = art;
             }
             return l;
@@ -237,6 +251,7 @@ namespace Gloomdelve
             { "Arrow Trap", "Tiles/Mossroot/trapblock+Sprites/Traps/arrowtrap_armed" }, { "Stalactite", "Sprites/Traps/stalactite" }, { "Rotten Platform", "Sprites/Traps/crumble" },
             { "Rock Dropper", "Sprites/Traps/dropper" }, { "Flame Vent", "Tiles/Emberdeep/ventblock" }, { "Crusher", "Sprites/Traps/crusher" },
             { "Saw", "Sprites/Traps/saw" }, { "Spear Plate", "Sprites/Traps/spear_2" }, { "Resonant Crystal", "Sprites/Traps/crystal_0" }, { "Light Lens", "Sprites/Traps/lens" },
+            { "Whirlpool", "Sprites/Traps/whirlpool_0" },
         };
 
         /// <summary>Which tiles each place is built of (the name of its tile set).</summary>
@@ -244,7 +259,7 @@ namespace Gloomdelve
         {
             { "The Mountain", "Sunfall" }, { "Mossroot Caverns", "Mossroot" }, { "Emberdeep Mines", "Emberdeep" }, { "Sunfall Cliffs", "Sunfall" },
             { "Frostdeep Hollows", "Frost" }, { "Sporegloom", "Sporegloom" }, { "Gearworks", "Gearworks" }, { "Sandsunk Tombs", "Sandsunk" },
-            { "Shardlight Geode", "Geode" }, { "The Sunken Vault", "Vault" },
+            { "Shardlight Geode", "Geode" }, { "Drowned Grotto", "Grotto" }, { "The Sunken Vault", "Vault" },
         };
     }
 }

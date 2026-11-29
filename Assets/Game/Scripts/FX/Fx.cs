@@ -166,6 +166,24 @@ namespace Gloomdelve
             Instance.Emit(pos, new Vector2(R(-0.12f, 0.12f), R(-0.1f, 0.08f)), c, R(1.6f, 3f), 0f, R(0.8f, 1.2f), false, true);
         }
 
+        /// <summary>Water thrown up where something breaks the surface (Drowned Grotto).</summary>
+        public static void Splash(Vector2 surface, int n = 8)
+        {
+            if (Instance == null) return;
+            for (int i = 0; i < n; i++)
+                Instance.Emit(surface + new Vector2(R(-0.45f, 0.45f), 0.05f), new Vector2(R(-2.4f, 2.4f), R(2.5f, 6.5f)),
+                    new Color(0.62f, 0.86f, 1f, 0.85f), R(0.3f, 0.6f), 24f, R(1f, 2f));
+        }
+
+        /// <summary>Little bubbles that rise and are gone (breath under water).</summary>
+        public static void Bubbles(Vector2 pos, int n = 3)
+        {
+            if (Instance == null) return;
+            for (int i = 0; i < n; i++)
+                Instance.Emit(pos + new Vector2(R(-0.15f, 0.15f), R(-0.1f, 0.1f)), new Vector2(R(-0.25f, 0.25f), R(1.4f, 2.4f)),
+                    new Color(0.8f, 0.95f, 1f, 0.75f), R(0.5f, 0.9f), -1.5f, R(1f, 1.6f));
+        }
+
         public static void Blood(Vector2 pos, Color c, int n = 8)
         {
             if (Instance == null) return;

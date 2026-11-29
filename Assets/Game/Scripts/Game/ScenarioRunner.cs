@@ -376,6 +376,15 @@ namespace Gloomdelve
             new Scenario { name = "bosses: the facet is a colossus on the back wall and its two fists are the fight - they slam and sweep, their shell turns the blade, a fist that lands on a crystal is cracked open; its light is thrown back by crystal as by a mirror, a sweeping fist smashes crystals and drives their shards on ahead", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => FacetCase(c) },
 
+            new Scenario { name = "grotto: swimming - a fall into the water does no harm, whoever does nothing sinks, jump swims up and leaps out; under water the breath runs out and then the water hurts; flippers and a diving helm help; the tide rises and falls", map = PoolMap,
+                run = c => SwimCase(c) },
+
+            new Scenario { name = "grotto: a piranha leaves the bank alone and darts at a swimmer, the ebb strands it; a jellyfish stings and shocks whoever strikes it from the water; a crab rushes and its shell turns a stomp; a whirlpool drags and wrings", map = PoolMap,
+                run = c => GrottoCreatureCase(c) },
+
+            new Scenario { name = "bosses: the deepjaw hides under the water, leaps through where the player is and lies stranded on a bank, charges the pool, raises the water over the banks and lets it fall, stirs up a whirlpool, spits", map = DeepjawMap, width = 32,
+                run = c => DeepjawCase(c) },
+
             new Scenario { name = "sandsunk: quicksand slows and swallows unless hopped out of or crossed in sand striders; a spear plate strikes on its beat", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => SandTrapCase(c) },
 
@@ -3356,6 +3365,363 @@ namespace Gloomdelve
             c.run.health = 4;
         }
 
+        // ------------------------------------------------------------------ Drowned Grotto
+
+        /// <summary>Banks three rows high, a pool ten wide and three deep between them, two rows over the banks the tide may fill.</summary>
+        static void PoolMap(char[,] m)
+        {
+            int w = m.GetLength(0), h = m.GetLength(1);
+            for (int x = 1; x < w - 1; x++)
+                for (int y = 1; y <= 5 && y < h - 1; y++)
+                    m[x, y] = y <= 3 ? (x >= 9 && x <= 18 ? 'a' : '#') : ':';
+            m[3, 4] = 'S'; m[w - 3, 4] = 'G';
+        }
+
+        /// <summary>The Deepjaw's hall (as Boss_Grotto): banks of six, a pit of eighteen, four rows of basin over the banks, two ledges.</summary>
+        static void DeepjawMap(char[,] m)
+        {
+            int w = m.GetLength(0), h = m.GetLength(1);
+            for (int x = 1; x < w - 1; x++)
+            {
+                for (int y = 1; y <= 3; y++) m[x, y] = x >= 7 && x <= 24 ? 'a' : '#';
+                for (int y = 4; y <= 7 && y < h - 1; y++) m[x, y] = ':';
+                if (h > 9 && ((x >= 3 && x <= 6) || (x >= 25 && x <= 28))) m[x, 8] = '=';
+            }
+            m[3, 4] = 'S'; m[28, 4] = 'G';
+        }
+
+        static IEnumerator SwimCase(Ctx c)
+        {
+            var g = c.world.Grid;
+            var shop = c.dir.config.shop;
+            c.p.godMode = true;
+            c.Bot(Seq((6000, F())));
+            c.Expect(g.PoolCount == 1 && g.IsWater(12, 2) && g.IsWater(12, 3) && !g.IsWater(12, 4) && !g.IsWater(5, 2) && g.PoolAt(3, 4) == 0,
+                "the pool is water three deep; the rows over the banks are dry, but the tide may fill them");
+            c.Expect(c.Count<WaterView>() == 1, "the water is drawn (one view for the level)");
+            // a long fall into the water does no harm
+            c.p.godMode = false;
+            c.run.maxHealth = 30; c.run.health = 30;
+            int hp = c.run.health;
+            c.Teleport(13.5f, 14f);
+            bool swam = false;
+            for (int i = 0; i < 200; i++) { yield return new WaitForFixedUpdate(); if (c.p.Swimming) swam = true; if (i == 70) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "grotto_swim.png")); }
+            c.Expect(swam && c.run.health == hp, $"a fall of ten tiles into the water does no harm (swimming {swam}, health {hp} -> {c.run.health})");
+            // whoever does nothing sinks to the bottom
+            for (int i = 0; i < 300 && !c.p.grounded; i++) yield return new WaitForFixedUpdate();
+            c.Expect(c.p.grounded && c.p.pos.y < 1.2f && c.p.Underwater, $"left alone, the player sinks to the bottom (at height {c.p.pos.y:0.00})");
+            // jump held: swims up and leaps clear of the water
+            c.Bot(Seq((1, F(jp: true, jh: true)), (60, F(jh: true)), (200, F())));
+            float top = 0f;
+            for (int i = 0; i < 160; i++) { yield return new WaitForFixedUpdate(); top = Mathf.Max(top, c.p.pos.y); }
+            c.Expect(top > 4.6f, $"jump held swims up and leaps clear out of the water (the surface is at 3.9, the feet got to {top:0.00})");
+            // out over the bank by swimming and leaping sideways
+            c.Teleport(17.5f, 1f);
+            c.Bot(Seq((1, F(x: 1, jp: true, jh: true)), (80, F(x: 1, jh: true)), (120, F(x: 1))));
+            for (int i = 0; i < 220; i++) yield return new WaitForFixedUpdate();
+            c.Expect(c.p.pos.x > 19.2f && c.p.pos.y > 3.9f && !c.p.Swimming, $"swimming to the side and leaping, the player climbs out onto the bank ({c.p.pos.x:0.0}, {c.p.pos.y:0.0})");
+            // the breath: under water it runs out, and then the water hurts
+            c.Bot(Seq((3000, F(down: true))));
+            c.Teleport(13.5f, 1f);
+            yield return c.Frames(5);
+            hp = c.run.health;
+            int hurtAt = -1; bool bubbles = false;
+            for (int i = 0; i < 1200 && hurtAt < 0; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (c.p.Breath < 0.5f && !bubbles) { bubbles = true; ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "grotto_breath.png")); }
+                if (c.run.health < hp) hurtAt = i;
+            }
+            float secs = hurtAt / 60f;
+            c.Expect(hurtAt > 0 && secs > PlayerController.BreathTime - 0.5f && secs < PlayerController.BreathTime + 1.5f && c.run.health == hp - 1,
+                $"with the head under water the breath lasts about {PlayerController.BreathTime:0} seconds, then the water hurts (after {secs:0.0} s, health {hp} -> {c.run.health})");
+            int hp2 = c.run.health;
+            yield return c.Frames(Mathf.CeilToInt(PlayerController.DrownEvery * 60f) + 10);
+            c.Expect(c.run.health == hp2 - 1, $"and goes on hurting every {PlayerController.DrownEvery} seconds ({hp2} -> {c.run.health})");
+            // above the water the breath comes back
+            c.Bot(Seq((3000, F())));
+            c.Teleport(4.5f, 4f);
+            yield return c.Frames(60);
+            c.Expect(c.p.Breath > 0.99f, $"out of the water the breath is back at once ({c.p.Breath:0.00})");
+            // a diving helm: three times the breath
+            float plain = c.p.BreathMax;
+            c.run.AddUpgrade(shop.Find("divinghelm"));
+            c.Expect(c.run.IsWorn("divinghelm") && Mathf.Abs(c.p.BreathMax - plain * 3f) < 0.01f, $"a diving helm makes the breath last three times as long ({plain:0} -> {c.p.BreathMax:0} s)");
+            c.run.RemoveUpgrade("divinghelm");
+            // flippers: faster through the water
+            c.p.godMode = true;
+            c.Teleport(9.6f, 1.5f);
+            c.Bot(Seq((90, F(x: 1))));
+            yield return c.Frames(3);
+            float x0 = c.p.pos.x;
+            yield return c.Frames(60);
+            float plainDist = c.p.pos.x - x0;
+            c.run.AddUpgrade(shop.Find("flippers"));
+            c.Teleport(9.6f, 1.5f);
+            c.Bot(Seq((90, F(x: 1))));
+            yield return c.Frames(3);
+            x0 = c.p.pos.x;
+            yield return c.Frames(60);
+            float finDist = c.p.pos.x - x0;
+            c.Expect(c.run.IsWorn("flippers") && finDist > plainDist * 1.4f, $"in flippers the player swims faster ({plainDist:0.0} -> {finDist:0.0} tiles in a second)");
+            c.run.RemoveUpgrade("flippers");
+            // the tide: the water rises over the banks and falls back
+            c.Bot(Seq((3000, F())));
+            c.Teleport(4.5f, 4f);
+            var pl = g.GetPool(0);
+            float low = pl.low;
+            pl.period = 4f; g.SetPool(0, pl);
+            float hi = low, after = 99f;
+            for (int i = 0; i < 480; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                float lv = g.GetPool(0).level;
+                hi = Mathf.Max(hi, lv);
+                if (hi > low + 1.5f) after = Mathf.Min(after, lv);
+                if (Mathf.Abs(lv - (low + 1.2f)) < 0.05f && i > 60) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "grotto_tide.png"));
+            }
+            c.Expect(hi > low + 1.8f && after < low + 0.3f, $"the tide brings the water up over the banks and lets it fall again (low {low:0.0}, high {hi:0.0}, then {after:0.0})");
+            c.Expect(hi > 4.5f, "at high tide the bank where the player stands is under water");
+            pl = g.GetPool(0); pl.period = 0f; pl.level = pl.low; g.SetPool(0, pl);
+            yield return c.Frames(3);
+        }
+
+        static IEnumerator GrottoCreatureCase(Ctx c)
+        {
+            var g = c.world.Grid;
+            c.Bot(Seq((9000, F())));
+            c.p.godMode = false;
+            c.run.maxHealth = 40; c.run.health = 40;
+            // a piranha: the player on the bank is nothing to it
+            c.Teleport(5.5f, 4f);
+            var fish = c.Spawn<Piranha>("piranha", 13, 2);
+            c.Expect(fish != null, "a piranha swims in the pool");
+            if (fish == null) yield break;
+            int hp = c.run.health; bool dartedAtBank = false;
+            for (int i = 0; i < 150; i++) { yield return new WaitForFixedUpdate(); if (fish.Darting) dartedAtBank = true; }
+            c.Expect(!dartedAtBank && c.run.health == hp, "it leaves the player on the bank alone");
+            // a swimmer it darts at, and the dart bites
+            c.Teleport(11.5f, 1.2f);
+            bool darted = false, bit = false;
+            for (int i = 0; i < 400 && !bit; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (fish.Darting) { if (!darted) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "grotto_piranha.png")); darted = true; }
+                if (c.run.health < hp) bit = true;
+            }
+            c.Expect(darted && bit, $"it darts at whoever swims in its water, and bites (health {hp} -> {c.run.health})");
+            fish.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+            c.Expect(fish.Dead, "one stroke kills it");
+            // the ebb leaves a piranha on dry rock: it flops
+            c.Teleport(5.5f, 4f);
+            yield return c.Frames(80);
+            var stranded = c.Spawn<Piranha>("piranha", 14, 1);
+            var pl = g.GetPool(0); float low = pl.level;
+            pl.level = 0.6f; g.SetPool(0, pl);
+            bool flopped = false;
+            for (int i = 0; i < 120 && !flopped; i++) { yield return new WaitForFixedUpdate(); if (stranded != null && stranded.Stranded) flopped = true; }
+            pl = g.GetPool(0); pl.level = low; g.SetPool(0, pl);
+            c.Expect(flopped, "left on the rock by the ebbing water it flops about");
+            if (stranded != null) stranded.Despawn();
+            yield return c.Frames(80);
+            // a jellyfish: its touch stings
+            var jelly = c.Spawn<Jelly>("jelly", 14, 1);
+            c.Expect(jelly != null, "a jellyfish drifts in the pool");
+            if (jelly == null) yield break;
+            hp = c.run.health;
+            c.Teleport(14.5f, 1.2f);
+            bool stung = false;
+            for (int i = 0; i < 120 && !stung; i++) { yield return new WaitForFixedUpdate(); if (c.run.health < hp) stung = true; }
+            c.Expect(stung, $"touching it stings ({hp} -> {c.run.health})");
+            // struck from the water, it shocks the one who struck it (a fresh one, away from the swimmer: the sting's grace over)
+            jelly.Despawn();
+            c.Teleport(10.5f, 1.2f);
+            yield return c.Frames(180);
+            var jelly1 = c.Spawn<Jelly>("jelly", 17, 2);
+            yield return c.Frames(2);
+            hp = c.run.health;
+            int shocks = Jelly.Shocks;
+            c.Expect(jelly1 != null, "another jellyfish");
+            if (jelly1 == null) yield break;
+            jelly1.OnWhipped(c.p, 1, 1);
+            bool dead1 = jelly1.Dead;          // (read now: a destroyed object reads as null a frame later)
+            yield return c.Frames(2);
+            c.Expect(dead1 && Jelly.Shocks == shocks + 1 && c.run.health < hp,
+                $"struck from the water it bursts - and the shock comes up the blade (dead {dead1}, shocks {Jelly.Shocks - shocks}, health {hp} -> {c.run.health})");
+            // from the bank, no shock
+            c.Teleport(7.5f, 4f);
+            yield return c.Frames(180);
+            var jelly2 = c.Spawn<Jelly>("jelly", 10, 2);
+            yield return c.Frames(3);
+            hp = c.run.health; shocks = Jelly.Shocks;
+            c.Expect(jelly2 != null, "a third jellyfish");
+            if (jelly2 == null) yield break;
+            jelly2.OnWhipped(c.p, 1, 1);
+            bool dead2 = jelly2.Dead;
+            yield return c.Frames(2);
+            c.Expect(dead2 && Jelly.Shocks == shocks && c.run.health == hp,
+                $"struck from the bank it just bursts (dead {dead2}, shocks {Jelly.Shocks - shocks}, health {hp} -> {c.run.health})");
+            // a crab: it sees the player on its level, raises its claws and rushes
+            yield return c.Frames(90);
+            c.Teleport(20.5f, 4f);
+            var crab = c.Spawn<Crab>("crab", 23, 4, dir: -1);
+            c.Expect(crab != null, "a crab on the bank");
+            if (crab == null) yield break;
+            hp = c.run.health;
+            bool rushed = false, pinched = false;
+            for (int i = 0; i < 300 && !pinched; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (crab.Rushing) { if (!rushed) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "grotto_crab.png")); rushed = true; }
+                if (c.run.health < hp) pinched = true;
+            }
+            c.Expect(rushed && pinched, $"it raises its claws and rushes the player, and the rush pinches ({hp} -> {c.run.health})");
+            // its shell turns a stomp
+            yield return c.Frames(150);
+            int crabHp = crab.health, bounced = crab.Bounced;
+            bool bounce = false;
+            for (int k = 0; k < 4 && !bounce; k++)
+            {
+                c.Teleport(crab.pos.x, crab.pos.y + 2.5f);
+                for (int i = 0; i < 60 && !bounce; i++) { yield return new WaitForFixedUpdate(); if (crab.Bounced > bounced) bounce = true; }
+            }
+            c.p.godMode = true;
+            c.Expect(bounce && crab.health == crabHp && !crab.Dead, $"a stomp bounces off its shell and does it no harm (health {crabHp} -> {crab.health})");
+            crab.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+            yield return c.Frames(20);
+            crab.TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "test"));
+            c.Expect(crab.Dead, "two strokes of the blade kill it");
+            // a whirlpool: it drags a swimmer in and wrings them
+            yield return c.Frames(30);
+            c.p.godMode = false;
+            c.run.health = 40;
+            var whirl = c.Spawn<Whirlpool>("whirlpool", 13, 1);
+            c.Expect(whirl != null, "a whirlpool turns at the bottom of the pool");
+            if (whirl == null) yield break;
+            c.Teleport(10.5f, 2f);
+            yield return c.Frames(2);
+            float d0 = (whirl.Eye - c.p.Center).magnitude, dMin = d0;
+            hp = c.run.health;
+            for (int i = 0; i < 420 && whirl.Wrung == 0; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                dMin = Mathf.Min(dMin, (whirl.Eye - c.p.Center).magnitude);
+                if (i == 40) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "grotto_whirlpool.png"));
+            }
+            c.Expect(dMin < d0 - 1f && whirl.Wrung > 0 && c.run.health < hp, $"it drags the swimmer to its eye ({d0:0.0} -> {dMin:0.0} tiles) and wrings them ({hp} -> {c.run.health})");
+            // ... but swimming against it gets away
+            c.p.godMode = true;
+            c.Teleport(11f, 2f);
+            c.Bot(Seq((240, F(x: -1, up: true))));
+            yield return c.Frames(180);
+            c.Expect((whirl.Eye - c.p.Center).magnitude > 3f, $"swimming against it, the player gets away ({(whirl.Eye - c.p.Center).magnitude:0.0} tiles off)");
+            whirl.Despawn();
+            yield return c.Frames(3);
+        }
+
+        static IEnumerator DeepjawCase(Ctx c)
+        {
+            var g = c.world.Grid;
+            c.p.godMode = true;
+            c.Bot(Seq((12000, F())));
+            c.Teleport(3.5f, 4f);
+            var b = c.Spawn<Deepjaw>("deepjaw", 16, 4);
+            c.Expect(b != null, "the deepjaw spawned");
+            if (b == null) yield break;
+            yield return c.Frames(30);
+            c.Expect(b.Hidden && !b.TakeDamage(new DamageInfo(3, DamageType.Whip, c.p, Vector2.zero, "test")), "under the water nothing reaches it");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_deepjaw_lurk.png"));
+            // the lunge: its fin shows, it leaps through where the player stands and lands stranded on the bank
+            b.LungeNow();
+            bool leapt = false, stranded = false, through = false; float top = 0f;
+            for (int i = 0; i < 400 && !stranded; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (b.Leaping)
+                {
+                    if (!leapt) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_deepjaw_leap_0.png"));
+                    leapt = true; top = Mathf.Max(top, b.pos.y);
+                    if (Mathf.Abs(b.pos.x - c.p.pos.x) < 1.2f && Mathf.Abs(b.Center.y - c.p.Center.y) < 1.6f) through = true;
+                    if (Mathf.Abs(b.pos.x - c.p.pos.x) < 2.5f && i % 3 == 0) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_deepjaw_leap_1.png"));
+                }
+                if (b.Stranded) stranded = true;
+            }
+            c.Expect(leapt && through, $"its fin shows, and it leaps out through where the player stands (top of its leap {top:0.0})");
+            c.Expect(stranded, "landing on the bank it lies stranded");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_deepjaw_stranded.png"));
+            int hp0 = b.health;
+            bool hit = stranded && b.TakeDamage(new DamageInfo(3, DamageType.Whip, c.p, Vector2.zero, "test"));
+            c.Expect(hit && b.health == hp0 - 3, $"stranded, it can be struck ({hp0} -> {b.health})");
+            bool back = false;
+            for (int i = 0; i < 400 && !back; i++) { yield return new WaitForFixedUpdate(); if (!b.Stranded && b.Hidden) back = true; }
+            c.Expect(back, "it wriggles back into the water");
+            // the shock: whoever is in the water takes 2
+            c.p.godMode = false;
+            c.run.maxHealth = 40; c.run.health = 40;
+            c.Teleport(20.5f, 1.5f);
+            int hp = c.run.health, shocks = b.Shocks;
+            b.ShockNow();
+            bool glowed = false;
+            for (int i = 0; i < 120 && b.Shocks == shocks; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (b.Glowing && !glowed) { glowed = true; ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_deepjaw_shock.png")); }
+                if (b.Glowing) c.Teleport(20.5f, 1.5f);
+            }
+            yield return c.Frames(2);
+            c.Expect(glowed && b.Shocks == shocks + 1 && c.run.health <= hp - b.shockDamage, $"it glows, then charges the pool: the swimmer takes {b.shockDamage} ({hp} -> {c.run.health})");
+            // ... and whoever is out of the water nothing
+            c.p.godMode = true;
+            c.Teleport(3.5f, 4f);
+            yield return c.Frames(150);
+            for (int i = 0; i < 900 && (b.Surging || g.GetPool(g.PoolAt(16, 4)).level > g.GetPool(g.PoolAt(16, 4)).low + 0.05f); i++) yield return new WaitForFixedUpdate();      // (not in the middle of a surge it chose by itself)
+            c.run.health = 40;
+            shocks = b.Shocks;
+            foreach (var e in c.world.Entities) if (e is BossShot && !e.Dead) e.Despawn();
+            b.ShockNow();
+            c.p.godMode = false;
+            int before = c.run.health, atShock = c.run.health;
+            for (int i = 0; i < 120 && b.Shocks == shocks; i++)
+            {
+                before = c.run.health;                          // (only the step of the shock is measured: whatever else lands on the player meanwhile is not its doing)
+                yield return new WaitForFixedUpdate();
+                atShock = c.run.health;
+            }
+            c.Expect(b.Shocks == shocks + 1 && atShock == before, $"on the bank the shock does nothing ({before} -> {atShock}; player at {c.p.pos.x:0.0},{c.p.pos.y:0.0} in water {g.InWater(c.p.pos.x, c.p.pos.y + 0.34f)}, boss at {b.pos.x:0.0},{b.pos.y:0.0}, water {g.GetPool(g.PoolAt(16, 4)).level:0.0})");
+            c.p.godMode = true;
+            // the surge: the water rises over the banks, then falls
+            var pool = g.GetPool(g.PoolAt(16, 4));
+            b.SurgeNow();
+            float hi = 0f; bool surged = false, fell = false;
+            for (int i = 0; i < 900 && !fell; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                float lv = g.GetPool(g.PoolAt(16, 4)).level;
+                hi = Mathf.Max(hi, lv);
+                if (b.Surging) surged = true;
+                if (hi > pool.high - 0.2f && i % 40 == 0) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "boss_deepjaw_surge.png"));
+                if (surged && !b.Surging && lv < pool.low + 0.05f) fell = true;
+            }
+            c.Expect(hi > pool.high - 0.1f && hi > 7f, $"it raises the water over the banks (to {hi:0.0}; the banks are at 4)");
+            c.Expect(fell, "and lets it fall back again");
+            // the whirl
+            b.WhirlNow();
+            yield return c.Frames(3);
+            c.Expect(c.Count<Whirlpool>() == 1, "it stirs up a whirlpool at the bottom of its pit");
+            foreach (var e in c.world.Entities) if (e is Whirlpool && !e.Dead) e.Despawn();
+            // left to itself it spits too
+            bool spat = false;
+            for (int i = 0; i < 3600 && !spat; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                foreach (var e in c.world.Entities) if (e is BossShot bs && !bs.Dead && bs.displayName == "water") spat = true;
+            }
+            c.Expect(spat, "it rears out of the water and spits at the player");
+            b.Despawn();
+            yield return c.Frames(3);
+            c.Expect(g.GetPool(g.PoolAt(16, 4)).level < pool.low + 0.05f, "gone, it leaves the water where it was");
+        }
+
         static IEnumerator SandTrapCase(Ctx c)
         {
             c.Bot(Seq((4000, F())));
@@ -3906,7 +4272,7 @@ namespace Gloomdelve
                 }
             }
             int traps = 0; foreach (var pg in Codex.Pages) if (pg.info && !pg.place) traps++;
-            c.Expect(Codex.Pages.Count >= 58 && places == 10 && traps >= 17 && missing == "", $"the book has {Codex.Pages.Count} pages over {places} places, {traps} of them on traps and the like, every creature with its picture{missing}");
+            c.Expect(Codex.Pages.Count >= 58 && places == 11 && traps >= 19 && missing == "", $"the book has {Codex.Pages.Count} pages over {places} places, {traps} of them on traps and the like, every creature with its picture{missing}");
             // the chest
             var ch = c.Spawn<Chest>("codexchest", 8, 1, 0, Codex.Key);
             c.Expect(ch != null && ch.gearId == Codex.Key, "the chest that holds it spawned");
@@ -6243,7 +6609,7 @@ namespace Gloomdelve
         /// <summary>Called by GameDirector instead of the normal level creation.</summary>
         public static LevelData BuildLevel()
         {
-            int height = all[index].name.StartsWith("bosses: the rot heart") ? 12 : all[index].name.StartsWith("long fall") || all[index].name.StartsWith("new wares") || all[index].name.StartsWith("rope into open air") || all[index].name.StartsWith("gliding down") || all[index].name.StartsWith("rope hook visibly") || all[index].name.StartsWith("room toys") ? 16 : H;
+            int height = all[index].name.StartsWith("bosses: the rot heart") ? 12 : all[index].name.StartsWith("long fall") || all[index].name.StartsWith("new wares") || all[index].name.StartsWith("rope into open air") || all[index].name.StartsWith("gliding down") || all[index].name.StartsWith("rope hook visibly") || all[index].name.StartsWith("room toys") || all[index].name.StartsWith("grotto: swimming") || all[index].name.StartsWith("bosses: the deepjaw") ? 16 : H;
             W = all[index].width > 0 ? all[index].width : all[index].name.StartsWith("waypoint") ? 64 : 26;
             var m = new char[W, height];
             for (int y = 0; y < height; y++)

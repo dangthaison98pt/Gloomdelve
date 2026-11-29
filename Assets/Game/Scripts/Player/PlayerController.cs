@@ -63,6 +63,25 @@ namespace Gloomdelve
         [Tooltip("The Hearth Wisp flying beside the player while it is worn (a child with its own light).")] public SpriteRenderer wispRenderer;
         [Tooltip("Its flicker, in order; the last is a blink.")] public Sprite[] wispFrames;
         GlowLight wispGlow;
+        [Tooltip("One bubble of the breath shown over the head under water (Drowned Grotto).")] public Sprite bubbleSprite;
+        [Tooltip("A bubble that has burst: the breath that is gone.")] public Sprite bubbleEmptySprite;
+
+        // ---- breath (Drowned Grotto): it runs out with the head under water and comes back at once above it;
+        // without any, the water hurts every few seconds. A Diving Helm (stats.breathBonus) makes it last longer.
+        /// <summary>Seconds of breath with nothing worn.</summary>
+        public const float BreathTime = 10f;
+        /// <summary>Seconds between two hurts once the breath is gone.</summary>
+        public const float DrownEvery = 1.6f;
+        float breath = -1f, drownT;
+        public float BreathMax => BreathTime * (1f + (Run != null ? Run.stats.breathBonus : 0f));
+        /// <summary>Breath left, 0..1.</summary>
+        public float Breath => breath < 0f ? 1f : Mathf.Clamp01(breath / BreathMax);
+        /// <summary>The head is under water.</summary>
+        public bool Underwater { get; private set; }
+        /// <summary>Swimming (the motor says so).</summary>
+        public bool Swimming => motor.swimming;
+        readonly List<SpriteRenderer> bubbles = new List<SpriteRenderer>();
+        const int BubbleCount = 5;
         public Sprite whipBackSprite;
         public Sprite whipFrontSprite;
 
@@ -203,6 +222,7 @@ namespace Gloomdelve
                 jumpMult = Run != null ? 1f + Run.stats.jumpBonus : 1f,
                 climbMult = Run != null ? 1f + Run.stats.climbBonus : 1f,          // (the Climbing Gloves)
                 grip = Mathf.Max(World.Level != null ? World.Level.grip : 1f, Run != null ? Run.stats.iceGrip : 0f),
+                swimMult = Run != null ? 1f + Run.stats.swimBonus : 1f,          // (the Flippers)
             };
             EquippedGear?.ModifyMotor(this, ref mi);
             if (choiceOf != null && motor.mode == MotorMode.Normal && motor.grounded) { mi.up = false; mi.down = false; }      // (they move the chosen row: Interactions)
@@ -211,6 +231,8 @@ namespace Gloomdelve
             PlayerMotor.Step(ref motor, mi, World.Grid, cfg.motor, dt);
             SyncFromMotor();
             MotorEvents(prevMode);
+            if (IsDead) return;
+            Breathe(dt);
             if (IsDead) return;
 
             if (dashTimer > 0f)
@@ -233,6 +255,74 @@ namespace Gloomdelve
         void SyncFromMotor()
         {
             pos = motor.pos; vel = motor.vel; grounded = motor.grounded; facing = motor.facing;
+        }
+
+        /// <summary>The breath: spent while the head is under water, back at once above it; gone, the water hurts.</summary>
+        void Breathe(float dt)
+        {
+            var g = World.Grid;
+            float max = BreathMax;
+            if (breath < 0f) breath = max;
+            Vector2 head = new Vector2(pos.x, pos.y + size.y * 0.85f);
+            Underwater = g.InWater(head.x, head.y);
+            if (motor.splashed)
+            {
+                Fx.Splash(new Vector2(pos.x, g.SurfaceNear(pos.x, pos.y + size.y * 0.5f)), 8);
+                Sfx.Play("splash", pos, 0.8f);
+            }
+            if (!Underwater || godMode)
+            {
+                if (breath < max && !godMode && Swimming && breath < max * 0.6f && World.Frame % 20 == 0) Sfx.Play("gasp", pos, 0.5f);
+                breath = Mathf.Min(max, breath + max * 1.5f * dt);
+                drownT = 0f;
+                return;
+            }
+            breath = Mathf.Max(0f, breath - dt);
+            if (World.Frame % 23 == 0) Fx.Bubbles(head + new Vector2(facing * 0.2f, 0f), 1);
+            if (breath > 0f) return;
+            drownT -= dt;
+            if (drownT > 0f) return;
+            drownT = DrownEvery;
+            Fx.Bubbles(head, 6);
+            TakeDamage(new DamageInfo(1, DamageType.Generic, null, Vector2.zero, "drowning"));
+            invuln = Mathf.Min(invuln, 0.4f);        // (no grace from the water itself: it is the same water a moment later)
+        }
+
+        /// <summary>Carried along by moving water (a whirlpool): no damage, no stun, the player can still swim against it.</summary>
+        public void Drift(Vector2 dv)
+        {
+            if (IsDead || godMode || DashSafe) return;
+            if (motor.mode != MotorMode.Normal) return;
+            motor.vel += dv;
+            motor.grounded = false;
+            vel = motor.vel;
+        }
+
+        /// <summary>The bubbles over the head while breath is being spent: one for each fifth of it.</summary>
+        void UpdateBubbles()
+        {
+            bool show = !IsDead && bubbleSprite != null && (Underwater || Breath < 0.999f) && Swimming;
+            if (!show) { foreach (var b in bubbles) if (b != null) b.enabled = false; return; }
+            while (bubbles.Count < BubbleCount)
+            {
+                var go = new GameObject("Breath");
+                go.transform.SetParent(transform, false);
+                var r = go.AddComponent<SpriteRenderer>();
+                if (sr != null) { r.sharedMaterial = sr.sharedMaterial; r.sortingLayerID = sr.sortingLayerID; r.sortingOrder = 60; }
+                bubbles.Add(r);
+            }
+            float left = Breath * BubbleCount;
+            for (int i = 0; i < BubbleCount; i++)
+            {
+                var b = bubbles[i];
+                bool full = left > i + 0.01f;
+                b.sprite = full || bubbleEmptySprite == null ? bubbleSprite : bubbleEmptySprite;
+                b.enabled = full || bubbleEmptySprite != null;
+                // the last one going wobbles
+                float wob = full && left < i + 1f ? Mathf.Sin(Time.time * 20f) * 0.04f : 0f;
+                b.transform.localPosition = new Vector3((i - (BubbleCount - 1) * 0.5f) * 0.32f + wob, 1.3f + Mathf.Sin(Time.time * 3f + i) * 0.03f, 0f);
+                b.color = Breath < 0.3f ? new Color(1f, 0.7f, 0.7f) : Color.white;
+            }
         }
 
         void MotorEvents(MotorMode prevMode)
@@ -866,6 +956,7 @@ namespace Gloomdelve
         {
             base.LateUpdate();
             UpdateWisp();
+            UpdateBubbles();
             for (int i = 0; i < ghosts.Count; i++)
             {
                 if (ghosts[i] == null || ghostLife[i] <= 0f) continue;

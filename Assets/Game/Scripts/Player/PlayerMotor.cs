@@ -37,6 +37,14 @@ namespace Gloomdelve
         [Header("Glider (gear)")]
         [Tooltip("Max fall speed while gliding (hold JUMP while falling with the glider equipped).")] public float glideFallSpeed = 1.9f;
         [Tooltip("Horizontal acceleration while gliding.")] public float glideAirAccel = 20f;
+
+        [Header("Swimming (Drowned Grotto)")]
+        [Tooltip("Speed through the water, sideways.")] public float swimSpeed = 3.4f;
+        [Tooltip("Speed up (jump or up held) and down (down held) through the water.")] public float swimUpSpeed = 5.2f;
+        [Tooltip("How fast someone who does nothing sinks.")] public float sinkSpeed = 1.3f;
+        public float swimAccel = 22f;
+        [Tooltip("How fast speed is lost in the water when nothing is pressed.")] public float swimDrag = 9f;
+        [Tooltip("Fastest anyone falling into the water still goes once in it.")] public float waterEntrySpeed = 5f;
     }
 
     public enum MotorMode : byte { Normal, Climb, Hang, PullUp }
@@ -56,6 +64,8 @@ namespace Gloomdelve
         public float climbMult;
         /// <summary>Ground grip: 1 (or 0 = not set) is normal footing, lower is ice - slow to get going, slow to stop.</summary>
         public float grip;
+        /// <summary>Swimming speed: 1 (or 0 = not set) as usual (the Flippers raise it).</summary>
+        public float swimMult;
     }
 
     public struct MotorState
@@ -72,6 +82,8 @@ namespace Gloomdelve
         // Per-step events
         public bool landed, jumpedThisStep, grabbedThisStep, hitSpikes, hitWall;
         public bool gliding;
+        /// <summary>In the water (most of the body under its surface): swimming, not walking. splashed: came in this step.</summary>
+        public bool swimming, splashed;
         public float landImpact, fallDistance;
 
         public static MotorState At(Vector2 p) =>
@@ -103,6 +115,19 @@ namespace Gloomdelve
                 s.vel = Vector2.zero;
                 s.grounded = false;
                 s.apexY = s.pos.y;
+            }
+
+            s.splashed = false;
+            if (s.mode != MotorMode.Normal || i.dash != 0) s.swimming = false;
+            else
+            {
+                // in the water while the middle of the body is under its surface (a swimmer stays one while the
+                // lower part of the body still is: treading water with the head out)
+                float surf = g.SurfaceNear(s.pos.x, s.pos.y + st.height * 0.5f);
+                bool wet = s.pos.y + st.height * (s.swimming ? 0.3f : 0.5f) < surf;
+                if (wet && !s.swimming) s.splashed = true;
+                s.swimming = wet;
+                if (wet) { StepSwim(ref s, i, g, st, dt, surf); return; }
             }
 
             switch (s.mode)
@@ -253,6 +278,71 @@ namespace Gloomdelve
                 if (s.vel.y <= 0f && !i.down && !i.noGrab && !stunned && s.grabCooldown <= 0f)
                     TryLedgeGrab(ref s, g, st);
             }
+        }
+
+        /// <summary>
+        /// In the water (Drowned Grotto). Left and right swim; jump or up held swims up, down held dives, and whoever
+        /// does nothing sinks slowly. With the head out of the water, up treads water there and jump leaps out (as high
+        /// as a jump from the ground). Ladders and ledges are caught as usual. A fall into the water is broken by it.
+        /// </summary>
+        static void StepSwim(ref MotorState s, in MotorInput i, TileGrid g, MotorStats st, float dt, float surf)
+        {
+            float hw = st.width * 0.5f, h = st.height;
+            bool stunned = i.stunned;
+            int ix = stunned ? 0 : Math.Sign(i.x);
+            s.crouching = false; s.gliding = false; s.coyote = 0f;
+            if (s.splashed) s.vel.y = Mathf.Max(s.vel.y, -st.waterEntrySpeed);
+
+            // ladders and ropes are caught in the water too
+            if (!stunned && s.climbCooldown <= 0f && i.up)
+            {
+                int cx = Mathf.FloorToInt(s.pos.x);
+                if (Mathf.Abs(s.pos.x - (cx + 0.5f)) < 0.45f && g.IsClimbable(cx, Mathf.FloorToInt(s.pos.y + 0.3f)) && EnterClimb(ref s, g, st, cx)) { s.swimming = false; return; }
+            }
+
+            float mult = (i.speedMult > 0f ? i.speedMult : 1f) * (i.swimMult > 0f ? i.swimMult : 1f);
+            float target = ix * st.swimSpeed * mult;
+            s.vel.x = Mathf.MoveTowards(s.vel.x, target, (ix != 0 ? st.swimAccel : st.swimDrag) * dt);
+            if (ix != 0) s.facing = ix;
+
+            bool headOut = s.pos.y + h * 0.8f >= surf;
+            bool wantUp = !stunned && (i.jumpHeld || i.up);
+            if (!stunned && s.jumpBuffer > 0f && headOut)
+            {
+                // a leap out of the water, as from the ground
+                s.vel.y = st.jumpVelocity * JumpMult(i);
+                s.jumping = true; s.jumpedThisStep = true; s.jumpBuffer = 0f; s.grounded = false;
+            }
+            else if (!stunned && i.jumpHeld && headOut && s.vel.y > 0.5f && !s.jumping)
+            {
+                // swum up with jump held and broken the surface: straight on out of the water
+                s.vel.y = st.jumpVelocity * JumpMult(i);
+                s.jumping = true; s.jumpedThisStep = true; s.grounded = false;
+            }
+            else
+            {
+                if (!stunned && s.jumpBuffer > 0f) { s.jumpBuffer = 0f; s.vel.y = Mathf.Max(s.vel.y, st.swimUpSpeed * mult * 1.2f); s.grounded = false; }      // a stroke
+                if (s.jumping && s.vel.y <= st.swimUpSpeed) s.jumping = false;
+                if (!s.jumping)
+                {
+                    float vy = wantUp ? st.swimUpSpeed * mult : (!stunned && i.down ? -st.swimUpSpeed * mult : -st.sinkSpeed);
+                    // treading water: up (not jump) keeps the head just out of it
+                    if (wantUp && !i.jumpHeld && headOut) vy = Mathf.Min(vy, (surf - h * 0.8f - s.pos.y) * 6f);
+                    s.vel.y = Mathf.MoveTowards(s.vel.y, vy, st.swimAccel * dt);
+                }
+                else s.vel.y -= st.gravity * dt;
+            }
+
+            var b = new Body { pos = s.pos, vel = s.vel, hw = hw, h = h, grounded = s.grounded };
+            BodyPhysics.Move(g, ref b, dt, s.dropThrough > 0f || (!stunned && i.down));
+            s.pos = b.pos; s.vel = b.vel; s.grounded = b.grounded;
+            s.hitWall = b.hitLeft || b.hitRight;
+            if (BodyPhysics.SpikeHit(g, s.pos, hw, b.preVelY)) s.hitSpikes = true;
+            s.apexY = s.pos.y;                       // the water breaks every fall
+            // a ledge is caught while sinking, or swimming at it - not while swimming up with jump held (that leaps out)
+            if (!s.grounded && !i.down && !i.noGrab && !stunned && s.grabCooldown <= 0f && (s.vel.y <= 0f || (ix == s.facing && !i.jumpHeld)))
+                TryLedgeGrab(ref s, g, st);
+            if (s.mode != MotorMode.Normal) s.swimming = false;
         }
 
         static bool StandingOnPlatformOnly(TileGrid g, Vector2 pos, float hw)

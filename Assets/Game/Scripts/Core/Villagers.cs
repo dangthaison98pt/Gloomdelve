@@ -85,7 +85,7 @@ namespace Gloomdelve
                 wares = new[] { "bombs", "ropes", "pebbles", "lampoil", FlareGear.OfferId, "vigor", Story.Paper }, blueprints = false },       // every consumable for a climb, in sparks (and paper for the old signs - Story)
             new VillagerDef { id = "lamplighter", name = "Bera", role = "the Lamplighter", place = "The lamp tower burns again",
                 cagedLine = "My lamp went out. Then it came for me.", homeLine = "Take oil. While your lamp burns, the dark is slow to find you.",
-                wares = new[] { "lantern", "firecloak" } },       // (no bombs here: Pip sells every consumable)
+                wares = new[] { "lantern", "firecloak", "divinghelm" } },       // (no bombs here: Pip sells every consumable)
         };
 
         // ------------------------------------------------------------------ tests keep their own state

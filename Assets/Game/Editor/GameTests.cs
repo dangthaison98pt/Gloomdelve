@@ -246,6 +246,8 @@ namespace Gloomdelve.EditorTools
                         case TileType.VentBlock: c = 'f'; break;
                         case TileType.Rubble: c = '%'; break;
                     }
+                    if (c == '.' && g.IsWater(x, y)) c = '~';                // water at low tide (Drowned Grotto)
+                    else if (c == '.' && g.PoolAt(x, y) >= 0) c = ':';       // where the tide reaches
                     chars[x, y] = c;
                 }
             var map = new Dictionary<string, char>
@@ -253,6 +255,7 @@ namespace Gloomdelve.EditorTools
                 ["snake"] = 's', ["bat"] = 'b', ["spider"] = 'x', ["toad"] = 't', ["brute"] = 'r', ["emberbat"] = 'e', ["shopkeeper"] = 'K',
                 ["shopitem"] = 'S', ["rock"] = 'o', ["pot"] = 'u', ["crate"] = 'c', ["gold_small"] = 'g', ["gold_big"] = 'G', ["gem"] = '*',
                 ["idol"] = 'I', ["stalactite"] = 'v', ["crusher"] = 'w', ["heartstone"] = 'Y',
+                ["piranha"] = 'p', ["jelly"] = 'j', ["crab"] = 'k', ["whirlpool"] = 'W',
             };
             foreach (var sp in d.spawns) if (map.TryGetValue(sp.id, out char c) && g.InBounds(sp.cell.x, sp.cell.y)) chars[sp.cell.x, sp.cell.y] = c;
             chars[d.entrance.x, d.entrance.y] = '@';
@@ -493,7 +496,7 @@ namespace Gloomdelve.EditorTools
                     var bm = SaveSystem.BossRecordOf("Broodmother"); var yk = SaveSystem.BossRecordOf("Yeti King");
                     Check("challenge: the times the saves used to keep become one list, the best of each", File.Exists(Path.Combine(scratch, "challenge.json")) && bm != null && bm.bestTime == 40f && bm.noDamage && yk != null && yk.bestTime == 90f && yk.noDamage);
                     var home = RunSession.NewRun(5, false, cfg.player);
-                    Check("challenge: (a run of the save has what the elder made of its bags)", home.BombCap == cfg.player.bombCapacity + 10 && Villagers.Embers == 4);
+                    Check("challenge: (a run of the save has what the elder made of its bags)", home.BombCap == cfg.player.bombCapacity + 2 * Bags.StepOf(Bags.Bombs) && Villagers.Embers == 4);
                     string slotBefore = File.ReadAllText(Path.Combine(scratch, "slot1.json"));
                     var fight = RunSession.NewBossPractice(0, cfg.player);
                     Check("challenge: a fight takes nothing from the save - bags of the first size, no pouch, no embers",
@@ -573,8 +576,8 @@ namespace Gloomdelve.EditorTools
 
                     {
                         // what is open from the start and what wants a blueprint: of each area's pair the lesser piece is open
-                        string[] open = { "compass", "ironcap", "softsoles", "pebblepouch", "warmcoat", "sporemask", "heavyboots", "wardscarab", "truthlens" };
-                        string[] plans = { "ironwhip", "blastpowder", "springboots", "hobnailboots", "spyglass", "iceboots", "lantern", "magnetcharm", "sandstriders", "dampener", "lampoil", FlareGear.OfferId, "vigor", "wisp", "mendingcharm", "antidote", "grapplinghook", "climbgloves", "firecloak" };
+                        string[] open = { "compass", "ironcap", "softsoles", "pebblepouch", "warmcoat", "sporemask", "heavyboots", "wardscarab", "truthlens", "flippers" };
+                        string[] plans = { "ironwhip", "blastpowder", "springboots", "hobnailboots", "spyglass", "iceboots", "lantern", "magnetcharm", "sandstriders", "dampener", "lampoil", FlareGear.OfferId, "vigor", "wisp", "mendingcharm", "antidote", "grapplinghook", "climbgloves", "firecloak", "divinghelm" };
                         bool ok = true; string why = "";
                         foreach (var id in open) if (Blueprints.VillageWares.Contains(id)) { ok = false; why += id + " has a stall; "; }
                         foreach (var id in plans)

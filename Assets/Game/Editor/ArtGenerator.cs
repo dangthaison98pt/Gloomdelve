@@ -399,6 +399,7 @@ namespace Gloomdelve.EditorTools
 
         static void AllTiles()
         {
+            TileSetArt("Grotto", Grotto, 149);
             TileSetArt("Geode", Geode, 131);
             TileSetArt("Sandsunk", Sand, 113);
             TileSetArt("Gearworks", Gear, 97);
@@ -1237,6 +1238,7 @@ namespace Gloomdelve.EditorTools
             GearworksArt(pv18);
             SandsunkArt();
             GeodeArt();
+            GrottoArt();
             BroodArt(pv18);
             TreeArt();
             // Spider

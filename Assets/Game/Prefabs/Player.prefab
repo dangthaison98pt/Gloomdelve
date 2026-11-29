@@ -370,6 +370,8 @@ MonoBehaviour:
   - {fileID: 1972722569, guid: d6bf4eef4dc3d4b40827acafde478721, type: 3}
   - {fileID: -987334964, guid: d6bf4eef4dc3d4b40827acafde478721, type: 3}
   - {fileID: 1781259646, guid: d6bf4eef4dc3d4b40827acafde478721, type: 3}
+  bubbleSprite: {fileID: 21300000, guid: f33206ad2e05c9148acd3c588f9fe3fd, type: 3}
+  bubbleEmptySprite: {fileID: 21300000, guid: 7f457022ba9094a43b4e6541b9975319, type: 3}
   whipBackSprite: {fileID: 21300000, guid: 68efaf0e092247b46bf6b4c4a8617735, type: 3}
   whipFrontSprite: {fileID: 21300000, guid: 705f00e6d379b5f4685d35f5d2ae03fd, type: 3}
 --- !u!1 &6468082832840438109

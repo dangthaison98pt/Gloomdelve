@@ -97,6 +97,7 @@ namespace Gloomdelve
                 Time.timeScale = 3f;
             }
             else Level = LevelFactory.Create(config, Stage, run.seed, run.inVillage ? 998 : run.isTutorial ? 999 : run.stageIndex);
+            WaterView.HoldTide = false;         // (an autotest's bot holds it again when it takes over)
             world.Setup(Level, Stage.area);
             if (sky != null)
             {
@@ -296,6 +297,7 @@ namespace Gloomdelve
             }
             bot = new BotInput(plan);
             Player.bot = bot;
+            WaterView.HoldTide = true;          // (the plan was made at low tide: the water stays there while it is replayed)
             autoDeadline = plan.Count * GameConst.Dt + 6f;
         }
 

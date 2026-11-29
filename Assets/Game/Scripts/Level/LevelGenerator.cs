@@ -458,6 +458,7 @@ namespace Gloomdelve
 
             var markers = new List<Marker>();
             var thornPits = new List<Vector2Int>();
+            var templateWater = new HashSet<Vector2Int>();
             var data = new LevelData
             {
                 name = req.name, kind = LevelKind.Area, seed = req.seed, grid = g, grip = area.groundGrip,
@@ -494,6 +495,7 @@ namespace Gloomdelve
                                 case 'A': case 'f': tt = TileType.Dirt; break;
                                 case '%': tt = TileType.Rubble; break;
                                 case '~': tt = TileType.Spikes; thornPits.Add(new Vector2Int(gx, gy)); break;
+                                case 'w': tt = TileType.Empty; templateWater.Add(new Vector2Int(gx, gy)); break;      // water (Drowned Grotto)
                                 default: if (custom.TryGetValue(ch, out var cmTile)) tt = cmTile.tile; break;
                             }
                             g.SetRaw(gx, gy, tt);
@@ -942,6 +944,11 @@ namespace Gloomdelve
                 foreach (var c in crystals) spawns.Add(new SpawnPoint("crystal", c));
                 foreach (var c in lenses) spawns.Add(new SpawnPoint("lightlens", c));
             }
+
+            // ---------------------------------------------------------------- 9i. Drowned Grotto: water
+            // Basins and pits fill with water, with a tide of their own; fish, jellies and whirlpools go in the larger
+            // pools. The route check measures the level at low tide (WaterPools).
+            WaterPools.Fill(data, area, rng, InShop, scale, templateWater);
 
             // ---------------------------------------------------------------- 10. safety + cleanup
             SafetyPass(data, cfg, area);

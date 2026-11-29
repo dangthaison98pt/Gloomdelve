@@ -1288,3 +1288,65 @@ A...H....#
 ##########
 #######$##
 ##########
+
+# ------------------------------------------------------------------ Drowned Grotto (area 10): rooms with a pool in them
+# w = water: touching cells make one pool; walled by rock at both ends and standing on rock.
+[g1_pond] types=1,0 areas=10 weight=8
+##########
+#??####??#
+#..B...B.#
+..........
+..........
+.#wwwwww#.
+.#wwwwww#.
+##########
+
+[g1_lagoon] types=1,0 areas=10 weight=7
+##########
+#?##..##?#
+#..B..B..#
+..........
+...=..=...
+.##wwww##.
+.#wwwwww#.
+##########
+
+[g1_sump] types=1 areas=10 weight=4
+##########
+#??####??#
+#...##...#
+....##....
+....##....
+.#ww##ww#.
+.#wwwwww#.
+##########
+
+[g1_steps_pool] types=1,0 areas=10 weight=5
+##########
+#????????#
+#..B.....#
+..........
+......E...
+.#wwww#...
+.#wwww####
+##########
+
+[g3_pond] types=3 areas=10 weight=7
+###....###
+#?......?#
+#........#
+..........
+...=..=...
+.#wwwwww#.
+.#wwwwww#.
+##########
+
+[g0_flooded] types=0,1 areas=10 weight=5
+##########
+#??#..#??#
+#........#
+..........
+.T......T.
+.#wwwwww#.
+.#wwTwww#.
+##########

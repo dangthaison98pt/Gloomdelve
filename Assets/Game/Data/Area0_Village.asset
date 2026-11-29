@@ -70,6 +70,13 @@ MonoBehaviour:
   spearChance: 0
   crystalChance: 0
   lensChance: 0
+  poolChance: 0
+  pitChance: 0
+  tideRows: 0
+  tidePeriod: 0
+  piranhaChance: 0
+  jellyChance: 0
+  whirlpoolChance: 0
   perLevelDensityBonus: 0.15
   requiredGear: 
   gatesByLevel: 010000000100000002000000

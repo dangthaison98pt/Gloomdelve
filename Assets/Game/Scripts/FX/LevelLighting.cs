@@ -122,6 +122,7 @@ namespace Gloomdelve
                 {
                     // a wall torch hangs two cells above a floor, with free air around it
                     if (!g.IsSolid(x, y - 1) || !g.IsEmpty(x, y) || !g.IsEmpty(x, y + 1)) continue;
+                    if (g.PoolAt(x, y) >= 0 || g.PoolAt(x, y + 1) >= 0 || g.PoolAt(x, y + 2) >= 0) continue;      // (never where water stands or the tide reaches)
                     if ((Rng.Hash(x * 31 + 7, y * 17 + level.seed) % 1000) / 1000f > area.torchChance) continue;
                     bool near = false;
                     foreach (var p in placed)

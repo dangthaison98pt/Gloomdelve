@@ -39,7 +39,104 @@ namespace Gloomdelve
             var g = new TileGrid(Width, Height);
             Array.Copy(tiles, g.tiles, tiles.Length);
             Array.Copy(ropes, g.ropes, ropes.Length);
+            if (basin != null)
+            {
+                g.basin = (byte[])basin.Clone();
+                g.pools.AddRange(pools);
+            }
             return g;
+        }
+
+        // ------------------------------------------------------------------ water (Drowned Grotto)
+        // A pool is a basin of cells water can stand in (from its floor up to the highest the tide brings it) and the
+        // height of its surface now. A cell is water while it is not solid and lies under that surface. The motor
+        // reads it (PlayerMotor: swimming), so the route check sees the water exactly as the player meets it.
+
+        /// <summary>One body of water: its surface now, how low and how high the tide takes it, and its tide's beat.</summary>
+        public struct Pool
+        {
+            public float level, low, high;
+            /// <summary>Seconds of one tide (low -> high -> low). 0 = it stays where it is (a boss moves it).</summary>
+            public float period;
+            /// <summary>Where in its tide it starts (0..1): pools side by side do not rise together.</summary>
+            public float phase;
+            public int xMin, xMax, yMin, yMax;
+        }
+
+        byte[] basin;           // 0 = no pool here, else the pool's index + 1
+        readonly System.Collections.Generic.List<Pool> pools = new System.Collections.Generic.List<Pool>();
+
+        public int PoolCount => pools.Count;
+        public Pool GetPool(int i) => pools[i];
+        public void SetPool(int i, Pool p) => pools[i] = p;
+
+        /// <summary>A new pool over these basin cells (they must not belong to another), its surface at its low tide.</summary>
+        public int AddPool(System.Collections.Generic.IList<UnityEngine.Vector2Int> cells, float low, float high, float period, float phase)
+        {
+            if (basin == null) basin = new byte[Width * Height];
+            if (pools.Count >= 254 || cells == null || cells.Count == 0) return -1;
+            int idx = pools.Count;
+            var p = new Pool { level = low, low = low, high = Math.Max(low, high), period = period, phase = phase, xMin = int.MaxValue, yMin = int.MaxValue, xMax = int.MinValue, yMax = int.MinValue };
+            foreach (var c in cells)
+            {
+                if (!InBounds(c.x, c.y)) continue;
+                basin[c.y * Width + c.x] = (byte)(idx + 1);
+                p.xMin = Math.Min(p.xMin, c.x); p.xMax = Math.Max(p.xMax, c.x); p.yMin = Math.Min(p.yMin, c.y); p.yMax = Math.Max(p.yMax, c.y);
+            }
+            pools.Add(p);
+            return idx;
+        }
+
+        /// <summary>The pool whose basin holds this cell, or -1.</summary>
+        public int PoolAt(int x, int y) => basin != null && InBounds(x, y) ? basin[y * Width + x] - 1 : -1;
+
+        /// <summary>The height of the water's surface over this cell (its pool's level), or -infinity where no pool is.</summary>
+        public float SurfaceAt(int x, int y)
+        {
+            int p = PoolAt(x, y);
+            return p < 0 ? float.NegativeInfinity : pools[p].level;
+        }
+
+        /// <summary>This cell is (mostly) under water now.</summary>
+        public bool IsWater(int x, int y) => !IsSolid(x, y) && y + 0.5f < SurfaceAt(x, y);
+
+        /// <summary>The point lies under water now.</summary>
+        public bool InWater(float x, float y)
+        {
+            int cx = (int)Math.Floor(x), cy = (int)Math.Floor(y);
+            return !IsSolid(cx, cy) && y < SurfaceAt(cx, cy);
+        }
+
+        /// <summary>The surface of the water at a point: its own cell's pool, or the pool of the cell just below (a point
+        /// a little above the water still knows where the water is). -infinity where none.</summary>
+        public float SurfaceNear(float x, float y)
+        {
+            int cx = (int)Math.Floor(x), cy = (int)Math.Floor(y);
+            float s = SurfaceAt(cx, cy);
+            return float.IsNegativeInfinity(s) ? SurfaceAt(cx, cy - 1) : s;
+        }
+
+        /// <summary>Moves every pool that has a tide to where its tide is at this time (seconds). A pool rises a little
+        /// faster than it falls and rests a moment at both ends.</summary>
+        public void Tide(float time)
+        {
+            for (int i = 0; i < pools.Count; i++)
+            {
+                var p = pools[i];
+                if (p.period <= 0f || p.high <= p.low) continue;
+                float t = (time / p.period + p.phase) % 1f;
+                // 0-.35 low, .35-.5 rising, .5-.8 high, .8-1 falling
+                float k = t < 0.35f ? 0f : t < 0.5f ? (t - 0.35f) / 0.15f : t < 0.8f ? 1f : 1f - (t - 0.8f) / 0.2f;
+                k = k * k * (3f - 2f * k);
+                p.level = p.low + (p.high - p.low) * k;
+                pools[i] = p;
+            }
+        }
+
+        /// <summary>Every pool back at its low tide (where the route check measured it).</summary>
+        public void LowTide()
+        {
+            for (int i = 0; i < pools.Count; i++) { var p = pools[i]; p.level = p.low; pools[i] = p; }
         }
 
         public bool InBounds(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height;

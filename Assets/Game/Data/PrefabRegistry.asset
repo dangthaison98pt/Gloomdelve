@@ -60,6 +60,20 @@ MonoBehaviour:
     prefab: {fileID: 6388976821970391802, guid: 9fa54d4b4f420f84c9b98edaeafba609, type: 3}
   - id: facetfist
     prefab: {fileID: 2166643002632257151, guid: 9b045e3d217f234439f685460880eee6, type: 3}
+  - id: water
+    prefab: {fileID: 4095139361784838358, guid: 705bee9cdba290c4a8eb83699ba3d13c, type: 3}
+  - id: whirlpool
+    prefab: {fileID: 1140825591372261130, guid: 0ed03215730f9834daf2cd11dc4cbd82, type: 3}
+  - id: piranha
+    prefab: {fileID: 6159073276934055074, guid: fdc0110ea6473054f83a416ae7f6de3d, type: 3}
+  - id: jelly
+    prefab: {fileID: 4831718603214345760, guid: 89230d924a744d5469d9ad5cb8d2875e, type: 3}
+  - id: crab
+    prefab: {fileID: 6517267648401933499, guid: f8ce89a888ad515489a898dc080538ff, type: 3}
+  - id: watershot
+    prefab: {fileID: 5252137862338954943, guid: 792b99e1be519eb4bafcc622e9769818, type: 3}
+  - id: deepjaw
+    prefab: {fileID: 7565459106227605423, guid: 2f3b938577275024c94edf8115f83fa5, type: 3}
   - id: quicksand
     prefab: {fileID: 3728869993759036327, guid: 92e2574ae9223cb4aa7f67c0a10de6c9, type: 3}
   - id: sandpillar

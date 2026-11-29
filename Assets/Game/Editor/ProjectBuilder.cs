@@ -384,6 +384,10 @@ namespace Gloomdelve.EditorTools
             Anim("shardlet_walk", F(e + "shardlet_0", e + "shardlet_1"), 9f);
             Anim("glint_hang", F(e + "glint_2"), 1); Anim("glint_fly", F(e + "glint_0", e + "glint_1"), 11f);
             foreach (var mk in ArtGenerator.MimicDisguises) { Anim("mimic_" + mk.key + "_dormant", F(mk.sprite), 1); Anim("mimic_" + mk.key + "_awake", F("Sprites/Mimic/" + mk.key + "_0", "Sprites/Mimic/" + mk.key + "_1"), 7f); }
+            // Drowned Grotto
+            Anim("piranha_swim", F(e + "piranha_0", e + "piranha_1"), 6f); Anim("piranha_bite", F(e + "piranha_2"), 1);
+            Anim("jelly_pulse", F(e + "jelly_0", e + "jelly_1"), 2.5f);
+            Anim("crab_walk", F(e + "crab_0", e + "crab_1"), 8f); Anim("crab_claws", F(e + "crab_2"), 1);
             // Sandsunk Tombs
             Anim("quicksand_flow", F("Sprites/Props/quicksand_0", "Sprites/Props/quicksand_1"), 1.6f);
             Anim("scarab_walk", F(e + "scarab_0", e + "scarab_1"), 12f);
@@ -452,7 +456,7 @@ namespace Gloomdelve.EditorTools
         {
             var result = new Dictionary<string, TileSet>();
             // "Village" is the Frost art used in the open: the snow of Brindlemoor under the night sky
-            foreach (var setName in new[] { "Mossroot", "Emberdeep", "Vault", "Sunfall", "Frost", "Sporegloom", "Gearworks", "Sandsunk", "Geode", "Village" })
+            foreach (var setName in new[] { "Mossroot", "Emberdeep", "Vault", "Sunfall", "Frost", "Sporegloom", "Gearworks", "Sandsunk", "Geode", "Grotto", "Village" })
             {
                 string area = setName == "Village" ? "Frost" : setName;
                 string d = "Tiles/" + area + "/";
@@ -614,6 +618,13 @@ namespace Gloomdelve.EditorTools
             if (shop.Find("wardscarab") == null)
                 shop.offers.Add(new ShopOffer { id = "wardscarab", displayName = "Warding Scarab", price = 550, isUpgrade = true, slot = "charm",
                     description = "a mummy's grab cannot take your gold", modifiers = new StatModifiers { goldWard = 1f } });
+            // Drowned Grotto: the two things worth having there
+            if (shop.Find("flippers") == null)
+                shop.offers.Add(new ShopOffer { id = "flippers", displayName = "Flippers", price = 500, isUpgrade = true, slot = "feet",
+                    description = "webbed fins: you swim much faster", modifiers = new StatModifiers { swimBonus = 0.6f } });
+            if (shop.Find("divinghelm") == null)
+                shop.offers.Add(new ShopOffer { id = "divinghelm", displayName = "Diving Helm", price = 650, isUpgrade = true, slot = "body",
+                    description = "a brass helm: your breath lasts three times as long under water", modifiers = new StatModifiers { breathBonus = 2f } });
             // the villagers' new wares (25/11): Hilde's boots and cap, Tam's soft soles, Oswin's spyglass and letter, Bera's flares
             // shot for the slingshot: one of the three consumables every mountain shelf may carry from the start (Blueprints)
             if (shop.Find("pebbles") == null)
@@ -670,6 +681,7 @@ namespace Gloomdelve.EditorTools
             };
             icons["dampener"] = "Sprites/Items/dampener"; icons["truthlens"] = "Sprites/Items/truthlens";
             icons["sandstriders"] = "Sprites/Items/sandstriders"; icons["wardscarab"] = "Sprites/Items/wardscarab";
+            icons["flippers"] = "Sprites/Items/flippers"; icons["divinghelm"] = "Sprites/Items/divinghelm";
             icons["pebblepouch"] = "Sprites/Items/pebblepouch";
             icons[Story.Paper] = "Sprites/Items/paper";
             icons[MapScreen.ItemId] = "Sprites/Items/map";
@@ -688,6 +700,7 @@ namespace Gloomdelve.EditorTools
                 ["iceboots"] = 2, ["lantern"] = 2, ["magnetcharm"] = 2, ["sandstriders"] = 2, ["dampener"] = 2,
                 ["lampoil"] = 1, [FlareGear.OfferId] = 2, ["vigor"] = 2, ["wisp"] = 4,
                 ["mendingcharm"] = 3, ["antidote"] = 2, ["grapplinghook"] = 3, ["climbgloves"] = 2, ["firecloak"] = 3,
+                ["divinghelm"] = 2,
             };
             foreach (var o in shop.offers) if (o.blueprintPrice <= 0 && plans.TryGetValue(o.id, out var bp)) o.blueprintPrice = bp;
             EditorUtility.SetDirty(shop);
@@ -954,6 +967,37 @@ namespace Gloomdelve.EditorTools
             geode.backdropTint = new Color(0.3f, 0.32f, 0.5f);
             geode.tiles = ts["Geode"];
             EditorUtility.SetDirty(geode);
+
+            // Drowned Grotto: caves the sea comes into. Pools in every hollow of the floor and pits in the long ones, a tide
+            // that rises and falls in each of them; piranhas, jellyfish, crabs on the banks, whirlpools in the deep pools.
+            var grotto = LoadOrCreate<AreaConfig>(G + "Data/Area10_Grotto.asset", out bool newGrotto);
+            if (newGrotto)
+            {
+                grotto.displayName = "Drowned Grotto"; grotto.areaNumber = 10; grotto.musicId = "area4";
+                grotto.cameraBackground = new Color(0.03f, 0.06f, 0.09f);
+                grotto.items = new[] { new WeightedId("rock", 2f), new WeightedId("pot", 2f), new WeightedId("crate", 2f) };
+                grotto.spikes = true; grotto.arrowTraps = true; grotto.stalactites = true; grotto.crushers = false; grotto.flameVents = false;
+                grotto.goldVeinChance = 0.016f; grotto.gemVeinChance = 0.005f; grotto.treasureChancePath = 0.35f; grotto.treasureChanceSide = 0.7f;
+                grotto.requiredGear = ""; grotto.gatesByLevel = new[] { 0, 0, 0 };
+                grotto.shopFeatured = new[] { "flippers", "divinghelm" };
+                grotto.shopChanceByLevel = new[] { 1f, 0.6f, 0.5f };
+                grotto.roomsX = 6; grotto.roomsY = 9;
+                grotto.pathAcross = false; grotto.pathUp = 0f; grotto.pathSide = 3f; grotto.pathDown = 1f; grotto.pathStartBottom = false;
+                grotto.branchDensity = 0.24f; grotto.layoutVersion = 4;
+            }
+            // (tuned in code, not in the inspector: these are set again on every build)
+            grotto.groundEnemies = new[] { new WeightedId("crab", 2f), new WeightedId("snake", 1f) };
+            grotto.ceilingEnemies = new[] { new WeightedId("bat", 2f), new WeightedId("spider", 1f) };
+            grotto.groundEnemyChance = 0.45f; grotto.ceilingEnemyChance = 0.4f; grotto.extraEnemiesPerRoom = 0.25f;
+            grotto.spikeDensity = 0.02f; grotto.arrowTrapDensity = 0.012f; grotto.ceilingHazardChance = 0.4f;
+            grotto.poolChance = 0.7f; grotto.pitChance = 0.85f; grotto.tideRows = 2; grotto.tidePeriod = 16f;
+            grotto.piranhaChance = 0.55f; grotto.jellyChance = 0.4f; grotto.whirlpoolChance = 0.35f;
+            grotto.ambientColor = new Color(0.62f, 0.86f, 0.95f); grotto.ambientIntensity = 0.5f;
+            grotto.torchColor = new Color(0.95f, 0.8f, 0.55f); grotto.torchChance = 0.05f;
+            grotto.ambientParticles = AmbientParticles.Dust; grotto.ambientParticleCount = 20;
+            grotto.backdropTint = new Color(0.26f, 0.38f, 0.46f);
+            grotto.tiles = ts["Grotto"];
+            EditorUtility.SetDirty(grotto);
 
             var vault = LoadOrCreate<AreaConfig>(G + "Data/Area3_Vault.asset", out bool newVault);
             if (newVault)
@@ -1318,6 +1362,21 @@ namespace Gloomdelve.EditorTools
                 list.InsertRange(at, add);
                 cfg.stages = list.ToArray();
             }
+            // Drowned Grotto joins the catalogue the same way: three levels and the Deepjaw's hall.
+            if (!System.Array.Exists(cfg.stages, st => st.area == grotto))
+            {
+                var list = new List<StageDef>(cfg.stages);
+                int at = list.FindIndex(st => st.kind == LevelKind.Rest || st.kind == LevelKind.Final);
+                if (at < 0) at = list.Count;
+                int blocks = 1; AreaConfig prevA = null;
+                foreach (var st in list) if ((st.kind == LevelKind.Area || st.kind == LevelKind.Boss) && st.area != prevA) { blocks++; prevA = st.area; }
+                var add = new List<StageDef>();
+                for (int lv = 1; lv <= 3; lv++) add.Add(new StageDef { displayName = $"{blocks}-{lv}", kind = LevelKind.Area, area = grotto, levelNumber = lv });
+                add.Add(new StageDef { displayName = $"{blocks}-4", kind = LevelKind.Boss, area = grotto, levelNumber = 4,
+                    handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Boss_Grotto.txt") });
+                list.InsertRange(at, add);
+                cfg.stages = list.ToArray();
+            }
             cfg.tutorial = new StageDef { displayName = "TUTORIAL", kind = LevelKind.Tutorial, area = moss, levelNumber = 1, handcrafted = tut };
             cfg.village = new StageDef { displayName = "BRINDLEMOOR", kind = LevelKind.Rest, area = villageArea, levelNumber = 1,
                 handcrafted = AssetDatabase.LoadAssetAtPath<TextAsset>(G + "Data/Levels/Village.txt") };
@@ -1417,6 +1476,9 @@ namespace Gloomdelve.EditorTools
             ["SporeHeart"] = (new Color(0.95f, 0.45f, 1f), 7f, 1.25f, 0.35f, true, true, new Vector2(0f, 0.8f)),
             ["FirePatch"] = (new Color(1f, 0.5f, 0.15f), 3.6f, 1.3f, 0.35f, false, true, new Vector2(0f, 0.4f)),
             ["Flare"] = (new Color(1f, 0.42f, 0.3f), 7.5f, 1.5f, 0.35f, false, true, new Vector2(0f, 0.3f)),
+            // Drowned Grotto: the jellyfish are its lamps under the water
+            ["Jelly"] = (new Color(0.75f, 0.55f, 1f), 3.4f, 0.9f, 0.15f, true, true, new Vector2(0f, 0.5f)),
+            ["Deepjaw"] = (new Color(0.7f, 1f, 0.85f), 5f, 1.1f, 0.15f, true, true, new Vector2(0f, 2.4f)),           // its lantern
         };
 
         /// <summary>The outline round a thing in a house while the player can use it (InReach): a child just in front of it.</summary>
@@ -1595,6 +1657,7 @@ namespace Gloomdelve.EditorTools
                 p.wispRenderer = wspr;
                 p.wispFrames = new[] { ArtGenerator.S("Sprites/Items/wisp_0"), ArtGenerator.S("Sprites/Items/wisp_1"), ArtGenerator.S("Sprites/Items/wisp_2"),
                                        ArtGenerator.S("Sprites/Items/wisp_3"), ArtGenerator.S("Sprites/Items/wisp_4") };
+                p.bubbleSprite = ArtGenerator.S("Sprites/Props/bubble"); p.bubbleEmptySprite = ArtGenerator.S("Sprites/Props/bubble_empty");
                 p.whipBackSprite = ArtGenerator.S("Sprites/Player/whip_back");
                 p.whipFrontSprite = ArtGenerator.S("Sprites/Player/whip_front");
                 reg.player = SavePrefab<PlayerController>(root, "");
@@ -1659,6 +1722,28 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.maxHealth = 40; e.contactDamage = 0; e.stompable = false; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.flipWithFacing = false; e.beamMaterial = unlitMat; e.animIdle = anims["facet_idle"]; e.animStrike = anims["facet_strike"]; e.animCracked = anims["facet_cracked"]; e.bloodColor = new Color(0.6f, 0.9f, 1f); }));
             Reg("facetfist", Make<FacetFist>("FacetFist", "Enemies", "the Facet's fist", new Vector2(2.5f, 1.6f), ArtGenerator.S("Sprites/Bosses/facetfist_0"), null, 15,
                 (e, go, sr) => { e.maxHealth = 1; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.flipWithFacing = false; e.frames = new[] { ArtGenerator.S("Sprites/Bosses/facetfist_0"), ArtGenerator.S("Sprites/Bosses/facetfist_1") }; e.bloodColor = new Color(0.6f, 0.9f, 1f); }));
+            // Drowned Grotto: the water itself, the whirlpool, its creatures, the Deepjaw and its spout
+            Reg(WaterPools.ViewId, Make<WaterView>("Water", "Traps", "water", new Vector2(1f, 1f), ArtGenerator.S("Center/unit_square_foot"), null, 30,
+                (e, go, sr) => { e.flipWithFacing = false; e.square = ArtGenerator.S("Center/unit_square_foot"); }));
+            Reg("whirlpool", Make<Whirlpool>("Whirlpool", "Traps", "a whirlpool", new Vector2(2f, 2f), ArtGenerator.S("Sprites/Traps/whirlpool_0"), null, 29,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = new[] { ArtGenerator.S("Sprites/Traps/whirlpool_0"), ArtGenerator.S("Sprites/Traps/whirlpool_1"), ArtGenerator.S("Sprites/Traps/whirlpool_2"), ArtGenerator.S("Sprites/Traps/whirlpool_3") }; }));
+            Reg("piranha", Make<Piranha>("Piranha", "Enemies", "piranha", new Vector2(0.75f, 0.5f), ArtGenerator.S("Sprites/Enemies/piranha_0"), anims["piranha_swim"], 14,
+                (e, go, sr) => { e.goldDrop = 50; e.goldChance = 0.4f; e.heartDropChance = 0.03f; e.animSwim = anims["piranha_swim"]; e.animBite = anims["piranha_bite"]; e.bloodColor = new Color(0.75f, 0.15f, 0.15f); }));
+            Reg("jelly", Make<Jelly>("Jelly", "Enemies", "jellyfish", new Vector2(0.7f, 0.8f), ArtGenerator.S("Sprites/Enemies/jelly_0"), anims["jelly_pulse"], 14,
+                (e, go, sr) => { e.goldDrop = 50; e.goldChance = 0.3f; e.heartDropChance = 0.04f; e.stompable = false; e.flipWithFacing = false; e.animPulse = anims["jelly_pulse"]; e.bloodColor = new Color(0.8f, 0.65f, 1f); }));
+            Reg("crab", Make<Crab>("Crab", "Enemies", "crab", new Vector2(1f, 0.6f), ArtGenerator.S("Sprites/Enemies/crab_0"), anims["crab_walk"], 14,
+                (e, go, sr) => { e.maxHealth = 2; e.goldDrop = 100; e.animWalk = anims["crab_walk"]; e.animClaws = anims["crab_claws"]; e.bloodColor = new Color(0.95f, 0.6f, 0.45f); }));
+            Reg("watershot", Make<BossShot>("WaterShot", "Enemies", "water", new Vector2(0.4f, 0.4f), ArtGenerator.S("Sprites/Bosses/watershot"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.burstColor = new Color(0.6f, 0.85f, 1f); }));
+            Reg("deepjaw", Make<Deepjaw>("Deepjaw", "Enemies", "Deepjaw", new Vector2(3f, 2.2f), ArtGenerator.S("Sprites/Bosses/deepjaw_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 30; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
+                    e.headFrames = new[] { ArtGenerator.S("Sprites/Bosses/deepjaw_0"), ArtGenerator.S("Sprites/Bosses/deepjaw_1"), ArtGenerator.S("Sprites/Bosses/deepjaw_2") };
+                    e.segments = 0; e.bodySprite = null; e.tailSprite = null; e.finSprite = null;      // (an anglerfish: one body; its own lantern shows where it will leap)
+                    e.animCounter = null; e.counterFx = anims["cfx_bite"]; e.counterMotion = Boss.CounterMotion.Buck; e.counterFxScale = 1.4f;
+                    e.bloodColor = new Color(0.5f, 0.8f, 0.75f);
+                }));
             // Sandsunk Tombs: quicksand, the spear plate, its creatures, the Dune Queen and her spit
             Reg("quicksand", Make<Quicksand>("Quicksand", "Traps", "quicksand", new Vector2(1f, 0.3f), ArtGenerator.S("Sprites/Props/quicksand_0"), anims["quicksand_flow"], 3,
                 (e, go, sr) => { e.flipWithFacing = false; e.animFlow = anims["quicksand_flow"]; }));

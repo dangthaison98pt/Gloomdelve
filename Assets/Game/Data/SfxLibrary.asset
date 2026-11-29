@@ -229,6 +229,42 @@ MonoBehaviour:
     volume: 0.6
     pitchJitter: 0.06
     minInterval: 0.03
+  - id: splash
+    clips:
+    - {fileID: 8300000, guid: 57d06d2d61755ca47b0a8a5edd72b322, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+  - id: gasp
+    clips:
+    - {fileID: 8300000, guid: 2d9c0020c83380747a7e535014d0e00a, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+  - id: zap
+    clips:
+    - {fileID: 8300000, guid: 9536c3fdb7c1239429ce511adaa2403f, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+  - id: swirl
+    clips:
+    - {fileID: 8300000, guid: 18f6fe7bff5f4e3449ac2fd6cd20f655, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+  - id: snap
+    clips:
+    - {fileID: 8300000, guid: 5fb7d87c38444fd44a9434c33800fc5d, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+  - id: eel
+    clips:
+    - {fileID: 8300000, guid: 37907292f1265d24ba5c7a6362c854dc, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
   - id: collapse
     clips:
     - {fileID: 8300000, guid: 4fd6a4d672974ad4dab917b923ee6f5d, type: 3}

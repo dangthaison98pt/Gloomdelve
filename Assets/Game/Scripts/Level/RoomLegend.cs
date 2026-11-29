@@ -39,6 +39,7 @@ namespace Gloomdelve
             E('$', "Mạch vàng", "Đất có vàng bên trong.", "Terrain", new Color(0.85f, 0.7f, 0.15f), true),
             E('%', "Đá vụn", "Đá vụn chắn đường - chỉ bom phá được (chướng ngại bom).", "Terrain", new Color(0.55f, 0.45f, 0.42f), true),
             E('~', "Vực gai", "Ô gai của vực (chướng ngại tàu lượn). Bên dưới tự thành bedrock.", "Hazards", new Color(0.75f, 0.2f, 0.35f)),
+            E('w', "Nước", "Ô nước (Drowned Grotto). Các ô liền nhau thành một hồ; hai bên và bên dưới hồ phải là đất / đá, không thì nước tràn.", "Terrain", new Color(0.25f, 0.55f, 0.85f)),
             E('^', "Chông", "Vị trí CÓ THỂ có chông (theo cấu hình khu). Cần sàn bên dưới.", "Hazards", new Color(0.85f, 0.3f, 0.3f)),
             E('A', "Bẫy tên", "Khối đất CÓ THỂ thành bẫy tên.", "Hazards", new Color(0.7f, 0.35f, 0.15f), true),
             E('v', "Vật rơi", "Vị trí CÓ THỂ có thạch nhũ / khối nghiền. Cần trần ngay phía trên.", "Hazards", new Color(0.6f, 0.6f, 0.75f)),

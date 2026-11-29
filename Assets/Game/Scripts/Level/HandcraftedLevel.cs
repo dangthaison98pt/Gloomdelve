@@ -11,7 +11,8 @@ namespace Gloomdelve
     ///         v stalactite  w crusher  $ gold vein  T gold  * gem  S entrance  G exit  Y Heartstone on altar
     ///         s snake  b bat  x spider  t toad  r brute  e ember bat  o rock  u pot  c crate  k bomb bag  q rope pile
     ///         Z boss (id from the header line "boss: id")  h treasure chest  K shopkeeper  M shop item
-    ///         1-9 signs   + any symbol from GameConfig.customMarkers
+    ///         1-9 signs   a water   : dry basin the water may rise into (header "tide: seconds" gives it a tide)
+    ///         + any symbol from GameConfig.customMarkers
     /// </summary>
     public static class HandcraftedLevel
     {
@@ -48,6 +49,8 @@ namespace Gloomdelve
             var rng = new Rng(seed);
             bool hasEntrance = false, hasExit = false;
             int houses = 0, rooms = 0;      // (the villagers' doors are numbered along the street by StreetOrder)
+            var water = new HashSet<Vector2Int>();
+            var basin = new HashSet<Vector2Int>();
 
             for (int ry = 0; ry < H; ry++)
             {
@@ -103,6 +106,8 @@ namespace Gloomdelve
                         case 'j': d.spawns.Add(new SpawnPoint("crystal", cell)); break;             // a resonant crystal (the Facet's hall)
                         case 'i': d.spawns.Add(new SpawnPoint("sandpillar", cell)); break;          // a stone slab that rises and sinks, in this cell and the next (the Dune Queen's chamber)
                         case '~': d.spawns.Add(new SpawnPoint("quicksand", cell)); break;          // a cell of quicksand in the floor (the Dune Queen's chamber)
+                        case 'a': water.Add(cell); break;                                           // water (Drowned Grotto)
+                        case ':': basin.Add(cell); break;                                           // dry, but water may rise into it
                         case 'C': d.spawns.Add(new SpawnPoint("cocoon", cell)); break;             // a cocoon on its thread (the Broodmother's den)
                         case 'R': d.spawns.Add(new SpawnPoint("pavement", cell)); break;           // the paved street (put it in the second cell of the row)
                         case 'L': d.spawns.Add(new SpawnPoint("streetlamp", cell)); break;         // lamp post, a string of lights running on to the next
@@ -151,6 +156,12 @@ namespace Gloomdelve
                     else if (t == TileType.VentBlock)
                         d.spawns.Add(new SpawnPoint("flamevent", new Vector2Int(x, y), 0, (x * 3 + y) % 7));
                 }
+            if (water.Count > 0)
+            {
+                float tide = 0f;
+                if (header.TryGetValue("tide", out var tv)) float.TryParse(tv, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out tide);
+                WaterPools.FromMarks(d, water, basin, tide);
+            }
             // "entrance: hidden" in the header: the player simply is there (waking up at home), no doorway is drawn
             bool hiddenEntrance = header.TryGetValue("entrance", out var entranceMode) && entranceMode.Trim() == "hidden";
             if (!hiddenEntrance) d.spawns.Insert(0, new SpawnPoint("door_entrance", d.entrance));

@@ -97,6 +97,19 @@ namespace Gloomdelve
         [Tooltip("Chance of a light lens in each suitable ceiling spot over plain floor (they keep apart from each other). 0 = none.")]
         [Range(0, 0.3f)] public float lensChance = 0f;
 
+        [Header("Drowned Grotto")]
+        [Tooltip("Chance that a stretch of floor shut in by rock at both ends fills with water (one to three rows deep). 0 = none.")]
+        [Range(0, 1)] public float poolChance = 0f;
+        [Tooltip("Chance that a long, plain stretch of floor has a flooded pit let into it. 0 = none.")]
+        [Range(0, 1)] public float pitChance = 0f;
+        [Tooltip("How many rows higher the water stands at high tide, at most (where the rock holds it).")]
+        public int tideRows = 0;
+        [Tooltip("Seconds of one tide, low -> high -> low (each pool a little different). 0 = no tide.")]
+        public float tidePeriod = 0f;
+        [Tooltip("Chance of piranhas in a pool of fair size.")] [Range(0, 1)] public float piranhaChance = 0f;
+        [Tooltip("Chance of a jellyfish in a pool of fair size.")] [Range(0, 1)] public float jellyChance = 0f;
+        [Tooltip("Chance of a whirlpool at the bottom of a wide, deep pool.")] [Range(0, 1)] public float whirlpoolChance = 0f;
+
         [Header("Difficulty scaling per level (added per level beyond the first)")]
         public float perLevelDensityBonus = 0.15f;
 

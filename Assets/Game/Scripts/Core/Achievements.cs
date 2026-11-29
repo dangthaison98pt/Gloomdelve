@@ -66,6 +66,7 @@ namespace Gloomdelve
             ("Cogwyrm", "boss_cogwyrm", "gearwyrm", "Stripped Gears"),
             ("Dune Queen", "boss_dune_queen", "dunequeen", "Dethroned"),
             ("The Facet", "boss_the_facet", "facet", "Shattered"),
+            ("Deepjaw", "boss_deepjaw", "deepjaw", "Off the Hook"),
             ("Eclipse King", "boss_eclipse_king", "eclipseking", "Totality"),
         };
 
