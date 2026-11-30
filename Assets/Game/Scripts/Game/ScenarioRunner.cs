@@ -3020,6 +3020,27 @@ namespace Gloomdelve
             var map = c.dir.input.actions.FindActionMap("Player", true);
             InputAction jump = map.FindAction("Jump"), attack = map.FindAction("Attack"), use = map.FindAction("Use"), move = map.FindAction("Move");
             KeyBindings.ResetAll();
+            c.Expect(GameServices.TypingToolOff, "the system's typing tool (a Vietnamese IME) is off for the game's window, so letters reach the game as keys");
+            // Unikey / EVKey in Telex: W never arrives, only the letter ư it was turned into; E pressed again comes as ê,
+            // S after a vowel as an accented one. The game takes each letter back to its key.
+            {
+                bool usedIt = false, spoke = false;
+                System.Action<InputAction.CallbackContext> onUse = _ => usedIt = true, onTalk = _ => spoke = true;
+                use.performed += onUse;
+                var interactA = map.FindAction("Interact");
+                interactA.performed += onTalk;
+                int made0 = TypedLetterKeys.Made;
+                InputSystem.QueueTextEvent(kb, 'ư');      // ư
+                for (int i = 0; i < 6 && !usedIt; i++) yield return null;
+                InputSystem.QueueTextEvent(kb, 'ê');      // ê
+                for (int i = 0; i < 6 && !spoke; i++) yield return null;
+                yield return new WaitForSecondsRealtime(0.1f);
+                use.performed -= onUse; interactA.performed -= onTalk;
+                c.Expect(usedIt && spoke && TypedLetterKeys.Made - made0 == 2 && !kb.wKey.isPressed && !kb.eKey.isPressed,
+                    $"with Unikey / EVKey on, the letter ư is the W key (Use) and ê the E key (Interact), let go again after (use {usedIt}, interact {spoke}, W still down {kb.wKey.isPressed})");
+                c.Expect(TypedLetterKeys.KeyFor('á') == Key.S && TypedLetterKeys.KeyFor('ấ') == Key.S && TypedLetterKeys.KeyFor('ă') == Key.W && TypedLetterKeys.KeyFor('đ') == Key.D && TypedLetterKeys.KeyFor('a') == Key.None,
+                    "á and ấ are S (the sharp accent), ă is W, đ is D; a plain letter is left alone");
+            }
 
             yield return Keys(kb, 0.1f, Key.Space);
             c.Expect(jump.IsPressed(), "default: Space jumps");
@@ -3040,6 +3061,24 @@ namespace Gloomdelve
             yield return Keys(kb, 0.1f, Key.Q);
             c.Expect(jump.IsPressed() && !attack.IsPressed(), "Q jumps now, it does not swing the blade");
             yield return Keys(kb, 0.1f);
+
+            // a mouse button can be given too: the blade on the right button (real presses on a virtual mouse)
+            {
+                var mouse = InputSystem.AddDevice<Mouse>("ScenarioMouse");
+                KeyBindings.Assign("attack", KeyBindings.MousePrefix + "rightButton");
+                InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Right));
+                yield return new WaitForSecondsRealtime(0.1f);
+                bool rightSwings = attack.IsPressed();
+                InputSystem.QueueStateEvent(mouse, new MouseState());
+                yield return Keys(kb, 0.1f, Key.K);
+                bool keyLeft = attack.IsPressed();
+                yield return Keys(kb, 0.1f);
+                KeyBindings.GlyphLabel("whip", out var ml);
+                c.Expect(rightSwings && !keyLeft && ml == "Mouse R",
+                    $"the blade given the right mouse button: the button swings it, its old key K does not, and its picture reads Mouse R (swings {rightSwings}, K {keyLeft}, picture {ml})");
+                InputSystem.RemoveDevice(mouse);
+                KeyBindings.Assign("attack", "k");
+            }
 
             // P is an extra pause key until the player gives it another job
             var pause = map.FindAction("Pause");

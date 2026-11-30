@@ -7,10 +7,10 @@ using UnityEngine.InputSystem.Controls;
 namespace Gloomdelve
 {
     /// <summary>
-    /// The keyboard keys the player chose for each action (Settings > Keys). Only the keyboard can be
-    /// changed: gamepad buttons stay as they are.
-    /// A key is stored by its Input System name ("z", "leftShift", "upArrow"). Only keys that differ from the
-    /// default are saved (settings.json). PlayerInputReader applies them to the action asset as binding overrides,
+    /// The keys the player chose for each action (Settings > Keys): a keyboard key or a mouse button. Gamepad
+    /// buttons stay as they are.
+    /// A key is stored by its Input System name ("z", "leftShift", "upArrow"); a mouse button with "mouse/" before
+    /// it ("mouse/leftButton", "mouse/backButton"). Only keys that differ from the default are saved (settings.json). PlayerInputReader applies them to the action asset as binding overrides,
     /// and the button pictures in UI texts (GlyphText) follow them.
     /// To make another action changeable: add a Slot here whose 'defaultKey' is its keyboard binding in
     /// ProjectBuilder.InputActions, and a row appears on the screen by itself after a rebuild.
@@ -49,6 +49,22 @@ namespace Gloomdelve
         public static event Action Changed;
 
         const string Prefix = "<Keyboard>/";
+        /// <summary>A mouse button among the keys: "mouse/" and the button's name.</summary>
+        public const string MousePrefix = "mouse/";
+        /// <summary>The mouse buttons an action can be given.</summary>
+        public static readonly string[] MouseButtons = { "leftButton", "rightButton", "middleButton", "backButton", "forwardButton" };
+
+        /// <summary>The binding path of a stored key (a keyboard key or a mouse button).</summary>
+        static string PathOf(string key) => key.StartsWith(MousePrefix) ? "<Mouse>/" + key.Substring(MousePrefix.Length) : Prefix + key;
+
+        /// <summary>The button behind a stored key on the keyboard or mouse in use (null when there is none).</summary>
+        public static ButtonControl Control(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            if (key.StartsWith(MousePrefix)) { var m = Mouse.current; return m != null ? m.TryGetChildControl(key.Substring(MousePrefix.Length)) as ButtonControl : null; }
+            var kb = Keyboard.current;
+            return kb != null ? kb.TryGetChildControl(key) as KeyControl : null;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { Busy = false; Changed = null; }
@@ -161,7 +177,7 @@ namespace Gloomdelve
                     {
                         string cur = KeyOf(slot.id);
                         if (cur == key) action.RemoveBindingOverride(i);
-                        else action.ApplyBindingOverride(i, Prefix + cur);
+                        else action.ApplyBindingOverride(i, PathOf(cur));
                     }
                     else if (used.Contains(key)) action.ApplyBindingOverride(i, "");     // an empty path switches the binding off
                     else action.RemoveBindingOverride(i);
@@ -172,9 +188,7 @@ namespace Gloomdelve
         /// <summary>The key of this action went down this frame (screens that read the keyboard directly).</summary>
         public static bool Pressed(string id)
         {
-            var kb = Keyboard.current;
-            if (kb == null) return false;
-            var k = kb.TryGetChildControl(KeyOf(id)) as KeyControl;
+            var k = Control(KeyOf(id));
             return k != null && k.wasPressedThisFrame;
         }
 
@@ -199,6 +213,11 @@ namespace Gloomdelve
             if (string.IsNullOrEmpty(key)) return "?";
             switch (key)
             {
+                case "mouse/leftButton": return "Mouse L";
+                case "mouse/rightButton": return "Mouse R";
+                case "mouse/middleButton": return "Mouse M";
+                case "mouse/backButton": return "Mouse 4";
+                case "mouse/forwardButton": return "Mouse 5";
                 case "upArrow": return "▲";
                 case "downArrow": return "▼";
                 case "leftArrow": return "◄";

@@ -233,9 +233,45 @@ namespace Gloomdelve
             ApplyDisplaySettings();
         }
 
+        // ------------------------------------------------------------------ the typing tool (IME)
+        // A Vietnamese (or Chinese, Japanese...) typing tool turned on in Windows takes the keys for its own words: W,
+        // S, A and the rest go into a word being built instead of reaching the game, and the buttons seem dead. The
+        // game has no place to type, so the tool is switched off for its window - every keyboard told so, and the
+        // window itself let go of its typing context - and again whenever the window comes back to the front (the
+        // tool may have put itself back meanwhile). Windows keeps the tool on for every other program.
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        [DllImport("imm32.dll")] static extern System.IntPtr ImmAssociateContext(System.IntPtr hWnd, System.IntPtr hIMC);
+#endif
+        static bool typingOff;
+
+        /// <summary>The typing tool is off for the game's window (its keys reach the game as keys).</summary>
+        public static bool TypingToolOff => typingOff;
+
+        static void TypingToolOffNow()
+        {
+            foreach (var d in InputSystem.devices) if (d is Keyboard k) k.SetIMEEnabled(false);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            var w = GetActiveWindow();
+            if (w != System.IntPtr.Zero) ImmAssociateContext(w, System.IntPtr.Zero);
+#endif
+            typingOff = true;
+        }
+
+        void OnEnable() { InputSystem.onDeviceChange += OnDevice; }
+        void OnDisable() { InputSystem.onDeviceChange -= OnDevice; }
+        static void OnDevice(InputDevice d, InputDeviceChange c)
+        {
+            if (!(d is Keyboard k)) return;
+            if (c == InputDeviceChange.Added || c == InputDeviceChange.Reconnected) { TypingToolOffNow(); TypedLetterKeys.Hook(k); }
+            else if (c == InputDeviceChange.Removed) TypedLetterKeys.Unhook(k);
+        }
+        void OnApplicationFocus(bool focused) { if (focused) TypingToolOffNow(); }
+        void Start() { TypingToolOffNow(); TypedLetterKeys.Hook(); }      // (and Unikey / EVKey: TypedLetterKeys)
+
         void Update()
         {
             if (TestRun && !ToggleShot) StayOutOfTheWay();
+            TypedLetterKeys.Tick();
             var kb = Keyboard.current;
             if (kb != null && (kb.f11Key.wasPressedThisFrame || kb.f4Key.wasPressedThisFrame))
             {
