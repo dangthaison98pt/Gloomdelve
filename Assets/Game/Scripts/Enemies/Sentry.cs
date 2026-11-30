@@ -80,7 +80,7 @@ namespace Gloomdelve
             if (!Dead && Blocks(d))
             {
                 Fx.Sparks(new Vector2(pos.x + facing * size.x * 0.5f, pos.y + size.y * 0.55f), new Color(1f, 0.9f, 0.6f), 6, 4f);
-                Sfx.Play("crack", pos, 0.7f, 1.8f);
+                Sfx.Play("metal_clank", pos, 0.7f, 1.8f);
                 return false;
             }
             return base.TakeDamage(d);

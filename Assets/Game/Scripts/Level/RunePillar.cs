@@ -31,7 +31,7 @@ namespace Gloomdelve
             var dir = GameDirector.Instance;
             var hud = dir != null ? dir.hud : null;
             var run = RunSession.Current;
-            Sfx.PlayUI("menu_select", 0.8f);
+            Sfx.PlayUI("sign_read", 0.8f);
             // the first pillar looked at is where the task begins
             QuestLog.Start(Story.QuestSigns);
             if (Story.Decoded)
@@ -50,7 +50,7 @@ namespace Gloomdelve
                 run.AddResource(Story.Paper, -1);
                 Villagers.GiveKey(Story.KeyRubbing);
                 Fx.Sparks(Center, new Color(0.6f, 0.9f, 1f), 10, 3f);
-                Sfx.PlayUI("idol");
+                Sfx.PlayUI("item_get");
                 if (hud != null)
                     hud.Gain(Story.KeyRubbing, RubbingName, rubbingIcon, 1,
                         "The signs of the pillar, rubbed onto paper. It is never lost. Elder Aldous has read older things than this: take it to him.", true);

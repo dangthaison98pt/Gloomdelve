@@ -51,7 +51,7 @@ namespace Gloomdelve
                             vel.x = 0f;
                             anim?.Play(animSwell);
                             Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.35f), "!", new Color(0.7f, 1f, 0.5f), 0.45f);
-                            Sfx.Play("toad", pos, 0.6f, 1.5f);
+                            Sfx.Play("shroom_swell", pos, 0.6f, 1.5f);
                         }
                         break;
                     case State.Swell:
@@ -83,7 +83,7 @@ namespace Gloomdelve
             if (w == null) return;
             w.SpawnById(cloudId, Center);
             Fx.Debris(Center, new Color(0.62f, 1f, 0.5f), 10);
-            Sfx.Play("thud", pos, 0.6f, 1.7f);
+            Sfx.Play("spore_puff", pos, 0.6f, 1.7f);
         }
 
         protected override void Die(in DamageInfo d)

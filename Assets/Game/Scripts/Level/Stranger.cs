@@ -37,7 +37,7 @@ namespace Gloomdelve
             if (given) return;
             var dir = GameDirector.Instance;
             var hud = dir != null ? dir.hud : null;
-            Sfx.PlayUI("menu_select", 0.8f);
+            Sfx.PlayUI("talk_open", 0.8f);
             if (hud != null) hud.ShowTalk(Name, Lines, 0f, Give);
             else Give();
         }
@@ -88,7 +88,7 @@ namespace Gloomdelve
                 Fx.Motes(Center, Mote, 22, 0.4f, 0.7f);
                 Fx.Sparks(Center, Pale, 12, 3f);
                 LevelLighting.Flash(Center, Mote, 5f, 1.4f, 0.7f);
-                Sfx.Play("idol", pos, 0.6f, 0.75f);
+                Sfx.Play("item_get", pos, 0.6f, 0.75f);
                 Despawn();
             }
         }

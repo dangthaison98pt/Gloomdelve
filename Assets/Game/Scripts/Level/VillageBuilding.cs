@@ -78,7 +78,7 @@ namespace Gloomdelve
             foreach (var e in World.Entities)
                 if (e is VillageInterior room && !room.Dead && room.Index == Index)
                 {
-                    Sfx.Play("land", pos);
+                    Sfx.Play("door_open", pos);
                     ScreenFade.Through(() => { if (room != null && !room.Dead && p != null) { room.Enter(p); QuestLog.Notify(QuestTrigger.Enter, QuestId); } });
                     return;
                 }
@@ -96,7 +96,7 @@ namespace Gloomdelve
                 Ambience.Instance.gameObject.SetActive(true);
                 if (dir != null && dir.Stage != null) Ambience.Instance.Setup(dir.Stage.area);
             }
-            Sfx.Play("land", pos);
+            Sfx.Play("door_close", pos);
             if (!nameShown && dir != null && dir.hud != null) { nameShown = true; dir.hud.ShowAreaIntro("Brindlemoor"); }
         }
 

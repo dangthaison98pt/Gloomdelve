@@ -125,7 +125,7 @@ namespace Gloomdelve
                 case Kind.GreatLamp: TouchGreatLamp(); break;
                 case Kind.Candles: BlowCandle(); break;
                 case Kind.Cup: Drink(p); break;
-                case Kind.Banner: bannerT = 2f; Sfx.Play("throw", pos, 0.5f, 0.6f); KeeperSays(BannerLines, 0.6f); break;
+                case Kind.Banner: bannerT = 2f; Sfx.Play("cloth_flap", pos, 0.5f, 0.6f); KeeperSays(BannerLines, 0.6f); break;
                 case Kind.Bed: Sleep(p); break;
                 case Kind.Coil: KickCoil(p); break;
             }
@@ -457,7 +457,7 @@ namespace Gloomdelve
         void TouchGreatLamp()
         {
             flashT = FlashTime;
-            Sfx.Play("idol", pos, 0.7f, 0.6f);
+            Sfx.Play("lamp_flare", pos, 0.7f, 0.6f);
             Fx.Shake(0.2f);
             KeeperLine("Not that one! Never that one.");
         }
@@ -474,7 +474,7 @@ namespace Gloomdelve
             int i = System.Array.IndexOf(lit, true);
             if (i < 0) return;
             lit[i] = false;
-            Sfx.Play("throw", pos, 0.4f, 1.6f);
+            Sfx.Play("blow_out", pos, 0.4f, 1.6f);
             if (flames != null) Fx.Smoke((Vector2)flames[i].transform.position + new Vector2(0f, 0.2f), 1);
             if (i == 2) relightT = 1f;          // the last one will not stay out
         }
@@ -487,7 +487,7 @@ namespace Gloomdelve
                 if (relightT <= 0f)
                 {
                     lit[2] = true; restT = 4f;
-                    Sfx.Play("flame", pos, 0.3f, 1.4f);
+                    Sfx.Play("candle_light", pos, 0.3f, 1.4f);
                     if (flames != null) Fx.Embers(flames[2].transform.position, 3);
                     KeeperLine("Some lights will not go out.");
                 }
@@ -531,6 +531,7 @@ namespace Gloomdelve
         void Sleep(PlayerController p)
         {
             napper = p;
+            Sfx.Play("sleep", p.pos);
             p.restingIn = this; p.restAngle = 0f;
             napT = 2.2f;
             Fx.Say(p, "Zzz...", new Color(0.85f, 0.9f, 1f), 1.4f);

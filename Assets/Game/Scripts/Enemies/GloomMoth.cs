@@ -68,7 +68,7 @@ namespace Gloomdelve
         {
             awake = true;
             anim?.Play(animFly);
-            Sfx.Play("bat", pos, 0.5f, 1.6f);
+            Sfx.Play("moth_flutter", pos, 0.5f, 1.6f);
             vel = new Vector2(0f, -1.2f);
         }
 

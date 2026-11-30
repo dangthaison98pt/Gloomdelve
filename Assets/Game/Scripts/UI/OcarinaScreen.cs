@@ -89,6 +89,9 @@ namespace Gloomdelve
             Refresh();
         }
 
+        // the scene going away with the ocarina still at the lips (a fall, a level's end): the music comes back
+        void OnDestroy() { if (open && AudioManager.Instance != null) AudioManager.Instance.HushMusic(false); }
+
         public void Close()
         {
             if (!open) return;

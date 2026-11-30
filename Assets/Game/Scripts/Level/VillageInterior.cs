@@ -315,7 +315,7 @@ namespace Gloomdelve
             foreach (var e in World.Entities)
                 if (e is VillageBuilding b && !b.Dead && b.Index == Index)
                 {
-                    Sfx.Play("land", pos);
+                    Sfx.Play("door_open", pos);
                     ScreenFade.Through(() => { if (b != null && !b.Dead && p != null) { cameraHere = false; b.StepOut(p); } });
                     return;
                 }
@@ -325,7 +325,7 @@ namespace Gloomdelve
         public void Enter(PlayerController p)
         {
             Place(p, new Vector2(pos.x + 1f, pos.y));
-            Sfx.Play("land", pos);
+            Sfx.Play("door_close", pos);
             HoldCamera();
         }
 

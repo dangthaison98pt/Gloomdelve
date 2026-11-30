@@ -53,7 +53,7 @@ namespace Gloomdelve
             {
                 case State.Solid:
                     if (g.Get(cell.x, cell.y) != TileType.Platform) { state = State.Gone; timer = respawnTime; if (sr != null) sr.enabled = false; break; }
-                    if (PlayerOnTop()) { state = State.Shaking; timer = holdTime; Sfx.Play("crack", pos, 0.7f, 1.3f); }
+                    if (PlayerOnTop()) { state = State.Shaking; timer = holdTime; Sfx.Play("creak", pos, 0.7f, 1.3f); }
                     break;
                 case State.Shaking:
                     timer -= dt;

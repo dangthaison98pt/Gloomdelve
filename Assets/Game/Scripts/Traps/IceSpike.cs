@@ -41,7 +41,7 @@ namespace Gloomdelve
                     return;
                 case State.Warn:
                     if (World.Frame % 4 == 0) Fx.Sparks(new Vector2(pos.x + Random.Range(-0.35f, 0.35f), pos.y + 0.1f), new Color(0.75f, 0.92f, 1f), 1, 1.5f);
-                    if (t <= 0f) { state = State.Up; t = 0.08f; Sfx.Play("shatter", pos, 0.5f, 1.6f); Fx.Debris(new Vector2(pos.x, pos.y + 0.2f), new Color(0.8f, 0.95f, 1f), 4); }
+                    if (t <= 0f) { state = State.Up; t = 0.08f; Sfx.Play("ice_spike", pos, 0.5f, 1.6f); Fx.Debris(new Vector2(pos.x, pos.y + 0.2f), new Color(0.8f, 0.95f, 1f), 4); }
                     return;
                 case State.Up:
                     k = Mathf.Clamp01(1f - t / 0.08f);

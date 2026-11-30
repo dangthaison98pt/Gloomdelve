@@ -49,7 +49,8 @@ namespace Gloomdelve
             if (cage != null) cage.enabled = false;
             Fx.Debris(Center, new Color(0.6f, 0.6f, 0.65f), 12);
             Fx.Shake(0.25f);
-            Sfx.PlayUI("buy");
+            Sfx.PlayUI("cage_open");
+            Sfx.PlayUI("rescue_cheer", 0.8f);
             Fx.Text(new Vector2(pos.x, pos.y + size.y + 0.4f), "THANK YOU!", new Color(1f, 0.92f, 0.6f), 1.4f);
             var dir = GameDirector.Instance;
             if (dir != null && dir.hud != null)

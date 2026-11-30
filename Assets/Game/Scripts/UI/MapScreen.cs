@@ -70,7 +70,8 @@ namespace Gloomdelve
             {
                 if (want && root == null) Build();
                 if (root != null) root.SetActive(want);
-                if (want) { nextDraw = 0f; Sfx.PlayUI("menu_select", 0.5f); }
+                if (want) { nextDraw = 0f; Sfx.PlayUI("map_unfold", 0.5f); }
+                else Sfx.PlayUI("map_fold", 0.5f);
             }
             if (IsOpen && Time.unscaledTime >= nextDraw) { nextDraw = Time.unscaledTime + 0.08f; Draw(); }
         }

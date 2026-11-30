@@ -162,7 +162,7 @@ namespace Gloomdelve
             pending = m;
             state = State.Tell; timer = tellTime;
             Tell();
-            Sfx.Play("brute", pos, 0.8f, m == Move.Coffins ? 0.6f : 0.9f);
+            Sfx.Play("tomb_moan", pos, 0.8f, m == Move.Coffins ? 0.6f : 0.9f);
         }
 
         public override void Tick(float dt)
@@ -179,7 +179,7 @@ namespace Gloomdelve
                 Fx.Shake(0.35f);
                 Fx.Sparks(new Vector2(pos.x, pos.y + size.y), GoldC, 16, 5f);
                 Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.6f), "!!", GoldC, 0.8f);
-                Sfx.Play("brute", pos, 1f, 0.5f);
+                Sfx.Play("tomb_moan", pos, 1f, 0.5f);
             }
             switch (state)
             {
@@ -342,7 +342,7 @@ namespace Gloomdelve
             Fx.Shake(0.4f);
             Fx.Debris(new Vector2(pos.x, pos.y + 1f), SandC, 10);
             Fx.Sparks(new Vector2(pos.x + facing * 1.2f, pos.y + 1.2f), GoldC, 8, 5f);
-            Sfx.Play("whip", pos, 1f, 0.7f);
+            Sfx.Play("heavy_swing", pos, 1f, 0.7f);
             if (p != null && !p.IsDead && SweepRect.Overlaps(p.Bounds))
             {
                 hitsOnPlayer++;
@@ -375,7 +375,7 @@ namespace Gloomdelve
             var e = World.SpawnById(mummyId, new Vector2(best.pos.x, best.pos.y));
             if (e is Enemy en) { en.summoned = true; en.facing = px > best.pos.x ? 1 : -1; }
             Fx.Debris(new Vector2(best.pos.x, best.pos.y + 1f), SandC, 8);
-            Sfx.Play("brute", pos, 0.7f, 1.3f);
+            Sfx.Play("stone_lid_grind", pos, 0.7f, 1.3f);
         }
 
         /// <summary>Stomped again and again: he lashes the player off with his wrappings - it stings.</summary>
@@ -386,7 +386,7 @@ namespace Gloomdelve
                 p.Shove(throwOff, 0.2f);
             Fx.Debris(new Vector2(pos.x, pos.y + size.y), SandC, 8);
             Fx.Shake(0.3f);
-            Sfx.Play("whip", pos, 1f, 0.9f);
+            Sfx.Play("heavy_swing", pos, 1f, 0.9f);
         }
 
         protected override void Die(in DamageInfo d)

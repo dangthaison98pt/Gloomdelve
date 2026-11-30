@@ -44,7 +44,7 @@ namespace Gloomdelve
             int before = Phase;
             t += dt;
             int now = Phase;
-            if (now == 2 && before != 2) Sfx.Play("arrow", pos, 0.6f, 0.7f);
+            if (now == 2 && before != 2) Sfx.Play("spear_thrust", pos, 0.6f, 0.7f);
             if (now != 2) return;
             var p = World.Player;
             if (p != null && !p.IsDead && Overlaps(p))

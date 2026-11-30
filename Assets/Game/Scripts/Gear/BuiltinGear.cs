@@ -121,7 +121,7 @@ namespace Gloomdelve
             }
             readyAt = Time.time + Cooldown;
             var dest = new Vector2(lvl.entrance.x + 0.5f, lvl.entrance.y);
-            Sfx.PlayUI("pickup", 0.9f);
+            Sfx.PlayUI("warp", 0.9f);
             Fx.Sparks(p.Center, new Color(0.5f, 0.95f, 1f), 14, 5f);
             ScreenFade.Through(() =>
             {
@@ -175,7 +175,7 @@ namespace Gloomdelve
             }
             drawn = true;
             lastHeldFrame = w.Frame;
-            Sfx.Play("rope_throw", p.pos, 0.5f, 1.7f);
+            Sfx.Play("sling_draw", p.pos, 0.5f, 1.7f);
         }
 
         /// <summary>Held: the band stays drawn. Let go: the pebble flies.</summary>
@@ -209,7 +209,7 @@ namespace Gloomdelve
             shot.Fire(p, dir, p.cfg.slingSpeed);
             readyFrame = w.Frame + Mathf.CeilToInt(p.cfg.slingCooldown / GameConst.Dt);
             if (!p.Crouching) p.PlayThrowAnim(0.15f);
-            Sfx.Play("throw", p.pos, 0.8f, 1.5f);
+            Sfx.Play("sling_snap", p.pos, 0.8f, 1.5f);
         }
     }
 }

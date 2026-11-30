@@ -57,7 +57,7 @@ namespace Gloomdelve
             if (ScreenFade.Busy || GetPrompt(p) == null) return;
             var kennel = Kennel.Find(World);
             if (kennel == null) return;
-            Sfx.Play("land", pos, 0.35f, 1.2f);
+            Sfx.Play("crawl", pos, 0.35f, 1.2f);
             ScreenFade.Through(() =>
             {
                 if (p == null || p.IsDead) return;

@@ -100,7 +100,7 @@ namespace Gloomdelve
             BuildSlots(run);
             root.SetActive(true);
             Refresh();
-            Sfx.PlayUI("menu_select");
+            Sfx.PlayUI("wheel_open");
         }
 
         public void Step(int dir)
@@ -141,6 +141,7 @@ namespace Gloomdelve
         void Close()
         {
             open = false;
+            Sfx.PlayUI("wheel_close");
             if (root != null) root.SetActive(false);
             Time.timeScale = director != null && director.Paused ? 0f : savedScale;
             input?.ClearLatches();
@@ -151,7 +152,7 @@ namespace Gloomdelve
             var run = RunSession.Current;
             var def = director != null ? director.config.FindGear(run.EquippedId) : null;
             if (def == null) return;
-            Sfx.PlayUI("pickup", 0.8f);
+            Sfx.PlayUI("equip", 0.8f);
             if (director.Player != null)
                 Fx.Text(director.Player.Center + Vector2.up * 0.9f, def.displayName.ToUpperInvariant(), new Color(0.75f, 1f, 0.8f), 0.9f);
         }

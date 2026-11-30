@@ -89,10 +89,10 @@ namespace Gloomdelve
                         // its moves, in random order: dive (twice as often), feathers, rocks, sweep
                         switch (NextMove(0, 1, 0, 2, 3))
                         {
-                            case 1: fanTimer = featherTell; timer = Rest(hoverTime * 0.8f); Tell(); Sfx.Play("bat", pos, 1f, 0.7f); break;
-                            case 3: rocksLeft = 3; rockTimer = 0.2f; timer = Rest(hoverTime); Sfx.Play("bat", pos, 1f, 0.5f); break;
-                            case 4: sweepNext = true; state = State.Windup; timer = windupTime; Tell(); Sfx.Play("bat", pos, 1f, 0.35f); break;
-                            default: state = State.Windup; timer = windupTime; Sfx.Play("bat", pos, 1f, 0.45f); break;
+                            case 1: fanTimer = featherTell; timer = Rest(hoverTime * 0.8f); Tell(); Sfx.Play("hawk_screech", pos, 1f, 0.7f); break;
+                            case 3: rocksLeft = 3; rockTimer = 0.2f; timer = Rest(hoverTime); Sfx.Play("hawk_screech", pos, 1f, 0.5f); break;
+                            case 4: sweepNext = true; state = State.Windup; timer = windupTime; Tell(); Sfx.Play("hawk_screech", pos, 1f, 0.35f); break;
+                            default: state = State.Windup; timer = windupTime; Sfx.Play("hawk_screech", pos, 1f, 0.45f); break;
                         }
                     }
                     break;
@@ -127,7 +127,7 @@ namespace Gloomdelve
                     facing = -sweepDir;         // flies out to the side nose first, then turns for the run back
                     float px = p != null ? p.pos.x : pos.x;
                     bool far = Mathf.Abs(pos.x - px) > 8f || pos.x < 2.5f || pos.x > World.Grid.Width - 2.5f;
-                    if ((far && pos.y < low + 0.6f) || timer <= 0f) { state = State.Sweep; timer = 2.6f; anim?.Play(animDive); Sfx.Play("bat", pos, 1f, 0.6f); }
+                    if ((far && pos.y < low + 0.6f) || timer <= 0f) { state = State.Sweep; timer = 2.6f; anim?.Play(animDive); Sfx.Play("hawk_screech", pos, 1f, 0.6f); }
                     break;
                 }
                 case State.Sweep:
@@ -207,7 +207,7 @@ namespace Gloomdelve
             FanAt(from, from + new Vector2(away * 2.5f, 6f), 3, 22f, 6.5f, "feathershot");
             if (state == State.Grounded) state = State.Climb;
             Fx.Dust(pos, 10);
-            Sfx.Play("bat", pos, 1f, 0.45f);
+            Sfx.Play("wing_flap", pos, 1f, 0.45f);
         }
 
         void DropRock()

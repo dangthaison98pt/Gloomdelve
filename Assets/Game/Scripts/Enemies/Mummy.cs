@@ -81,7 +81,7 @@ namespace Gloomdelve
                         var wrap = World.SpawnById(wrapId, new Vector2(pos.x + facing * 0.5f, pos.y + size.y * 0.5f)) as MummyWrap;
                         if (wrap != null) { wrap.vel = new Vector2(facing * castSpeed, 0f); wrap.owner = this; }
                         Casts++;
-                        Sfx.Play("rope_throw", pos, 0.9f, 0.7f);
+                        Sfx.Play("cloth_whip", pos, 0.9f, 0.7f);
                     }
                 }
                 else if (melee == MeleePhase.None && !near && sees && castWait <= 0f && dx >= castMin && dx <= castMax && Mathf.Abs(p.pos.y - pos.y) < 0.9f)
@@ -89,7 +89,7 @@ namespace Gloomdelve
                     casting = true; castT = castTell;
                     vel.x = 0f;
                     Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.35f), "!", new Color(1f, 0.85f, 0.3f), 0.5f);
-                    Sfx.Play("toad", pos, 0.7f, 0.5f);
+                    Sfx.Play("mummy_groan", pos, 0.7f, 0.5f);
                 }
                 else if (Melee(dt, near, grabWindup, grabTime, grabRecover))
                 {

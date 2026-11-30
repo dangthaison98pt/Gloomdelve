@@ -75,10 +75,10 @@ namespace Gloomdelve
             {
                 // the lid comes up; the scrap inside is read at once
                 opened.Add(label);
-                Sfx.Play("door", pos, 0.6f, 0.8f);
+                Sfx.Play("chest_open", pos, 0.6f, 0.8f);
                 Fx.Dust(new Vector2(pos.x, pos.y + lift / 16f + 0.8f), 4);
             }
-            else Sfx.PlayUI("pickup", 0.6f);          // a page turned
+            else Sfx.PlayUI("page_turn", 0.6f);          // a page turned
             if (dir == null || dir.hud == null) return;
             dir.hud.ShowNote(text, HUD.ReadTime(text));      // read the way a sign is read
         }

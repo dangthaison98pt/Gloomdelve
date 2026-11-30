@@ -97,7 +97,7 @@ namespace Gloomdelve
         {
             var run = RunSession.Current;
             if (!open || run == null || i < 0 || i >= slotIds.Length || string.IsNullOrEmpty(slotIds[i])) return;
-            Sfx.PlayUI(run.TakeOff(slotIds[i]) ? "pickup" : "error", 0.8f);
+            Sfx.PlayUI(run.TakeOff(slotIds[i]) ? "equip" : "error", 0.8f);
             Refresh();
         }
 
@@ -127,13 +127,14 @@ namespace Gloomdelve
             sel = 0;
             onTabs = false;
             Refresh();
-            Sfx.PlayUI("menu_select");
+            Sfx.PlayUI("bag_open");
         }
 
         public void Close()
         {
             if (!open) return;
             open = false;
+            Sfx.PlayUI("bag_close");
             if (root != null) root.SetActive(false);
             Time.timeScale = savedScale;
             input?.ClearLatches();
@@ -161,7 +162,7 @@ namespace Gloomdelve
             tab = t;
             sel = 0;
             Refresh();
-            Sfx.PlayUI("menu_select", 0.7f);
+            Sfx.PlayUI("ui_tab", 0.7f);
         }
 
         /// <summary>Along the row (and on over its end into the next one).</summary>
@@ -207,7 +208,7 @@ namespace Gloomdelve
                         name = o.displayName + (w ? "   -   Worn" : "   -   In the bag"),
                         desc = o.description,
                         act = fixedOn ? null : (w ? "Take off" : "Wear"),
-                        run = fixedOn ? (Action)null : () => { Sfx.PlayUI(run.ToggleWorn(uid) ? "pickup" : "error", 0.8f); },
+                        run = fixedOn ? (Action)null : () => { Sfx.PlayUI(run.ToggleWorn(uid) ? "equip" : "error", 0.8f); },
                     });
                 }
             }
@@ -225,7 +226,7 @@ namespace Gloomdelve
                         name = def.displayName + (inHand ? "   -   In hand" : ""),
                         desc = def.description,
                         act = inHand ? null : "Take in hand",
-                        run = inHand ? (Action)null : () => { run.SetEquipped(idx); Sfx.PlayUI("pickup", 0.8f); },
+                        run = inHand ? (Action)null : () => { run.SetEquipped(idx); Sfx.PlayUI("equip", 0.8f); },
                     });
                 }
             }

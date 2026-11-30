@@ -49,7 +49,7 @@ namespace Gloomdelve
         void Burst()
         {
             Fx.Debris(Center, new Color(0.92f, 0.97f, 1f), 7);
-            Sfx.Play("thud", pos, 0.5f, 1.6f);
+            Sfx.Play("snow_burst", pos, 0.5f, 1.6f);
             Despawn();
         }
 

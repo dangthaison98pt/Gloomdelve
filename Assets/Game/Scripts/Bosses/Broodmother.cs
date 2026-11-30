@@ -96,7 +96,7 @@ namespace Gloomdelve
                         if (pending == Move.Eggs && CountAlive<Spider>() + CountAlive<EggSac>() >= maxBrood) pending = Move.Web;
                         state = State.Tell; timer = tellTime;
                         Tell();
-                        Sfx.Play("bat", pos, 0.8f, 0.5f);
+                        Sfx.Play("spider_hiss", pos, 0.8f, 0.5f);
                     }
                     StepPhysics(dt, gravity);
                     break;
@@ -108,7 +108,7 @@ namespace Gloomdelve
                         if (pending == Move.Drop || pending == Move.Spit)
                         {
                             spitting = pending == Move.Spit;
-                            state = State.Climb; grounded = false; anim?.Play(animJump); Sfx.Play("toad", pos, 1f, 0.6f);
+                            state = State.Climb; grounded = false; anim?.Play(animJump); Sfx.Play("spider_skitter", pos, 1f, 0.6f);
                         }
                         else
                         {
@@ -166,7 +166,7 @@ namespace Gloomdelve
                     anim?.Play(Mathf.Abs(want) > 0.3f && animWalk != null ? animWalk : animIdle);      // her legs step while she crawls
                     dripT -= dt;
                     if (dripT <= 0f) { dripT = 0.12f; Fx.Dust(new Vector2(pos.x, pos.y - 0.1f), 1); }      // grit falls where she is
-                    if (aiming && timer <= 0f) { state = State.Drop; vel = new Vector2(0f, -dropSpeed); anim?.Play(animFall); Sfx.Play("toad", pos, 1f, 0.45f); }
+                    if (aiming && timer <= 0f) { state = State.Drop; vel = new Vector2(0f, -dropSpeed); anim?.Play(animFall); Sfx.Play("spider_skitter", pos, 1f, 0.45f); }
                     break;
                 }
                 case State.Drop:
@@ -238,7 +238,7 @@ namespace Gloomdelve
                 room--;
             }
             Fx.Debris(Center, new Color(0.85f, 0.9f, 0.75f), 8);
-            Sfx.Play("toad", pos, 1f, 1.4f);
+            Sfx.Play("egg_hatch", pos, 1f, 1.4f);
         }
 
         // On the ceiling she hangs upside down: the picture is turned over and hung from the top of her body.
@@ -266,7 +266,7 @@ namespace Gloomdelve
                 p.Shove(throwOff, 0.2f);
             Fx.Debris(new Vector2(pos.x, pos.y + size.y), Venom, 8);
             Fx.Shake(0.3f);
-            Sfx.Play("bat", pos, 1f, 0.5f);
+            Sfx.Play("spider_hiss", pos, 1f, 0.5f);
         }
     }
 }

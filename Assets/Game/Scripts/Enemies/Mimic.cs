@@ -54,7 +54,7 @@ namespace Gloomdelve
             state = State.Tell; timer = tellTime;
             anim?.Play(animAwake);
             Fx.Text(new Vector2(pos.x, pos.y + size.y + 0.4f), "!", new Color(1f, 0.4f, 0.4f), 0.4f);
-            Sfx.Play("toad", pos, 0.9f, 1.7f);
+            Sfx.Play("mimic_snarl", pos, 0.9f, 1.7f);
         }
 
         void Leap(PlayerController p, float sx, float sy)
@@ -81,7 +81,7 @@ namespace Gloomdelve
                     break;
                 case State.Tell:
                     vel.x = 0f;
-                    if (timer <= 0f) { state = State.Awake; Leap(p, leapSpeedX, leapSpeedY); timer = hopInterval; Sfx.Play("jump", pos, 0.7f, 1.4f); }
+                    if (timer <= 0f) { state = State.Awake; Leap(p, leapSpeedX, leapSpeedY); timer = hopInterval; Sfx.Play("lid_chomp", pos, 0.7f, 1.4f); }
                     break;
                 case State.Awake:
                     if (grounded && stunTimer <= 0f)

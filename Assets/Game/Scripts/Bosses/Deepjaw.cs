@@ -409,7 +409,7 @@ namespace Gloomdelve
             vel = new Vector2(leapVx, vy);
             state = State.Leap;
             Splash();
-            Sfx.Play("brute", pos, 1f, 0.8f);
+            Sfx.Play("boss_roar_big", pos, 1f, 0.8f);
         }
 
         void Splash()

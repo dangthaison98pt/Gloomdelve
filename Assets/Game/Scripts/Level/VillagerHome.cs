@@ -87,7 +87,7 @@ namespace Gloomdelve
             // (a quest may have something for them to say instead of their usual line)
             if (QuestLog.TalkStep(QuestId, out var step)) dir.hud.ShowTalk($"{who.name} {who.role}", step.lines, 0f, () => QuestLog.Notify(QuestTrigger.Talk, QuestId));
             else dir.hud.ShowTalk($"{who.name} {who.role}", who.homeLine, 0f, () => QuestLog.Notify(QuestTrigger.Talk, QuestId));
-            Sfx.PlayUI("menu_select", 0.8f);
+            Sfx.PlayUI("talk_open", 0.8f);
         }
         /// <summary>A word with them, or their shop - unless a quest has something for them to say: then that comes first.</summary>
         public string[] Choices(PlayerController p)
@@ -105,7 +105,7 @@ namespace Gloomdelve
             var dir = GameDirector.Instance;
             if (index == 1 && dir != null && dir.villageShop != null)
             {
-                Sfx.PlayUI("menu_select", 0.8f);
+                Sfx.PlayUI("talk_open", 0.8f);
                 var wares = VillageShopPanel.WaresOf(who, World.config, RunSession.Current);
                 bool anyPlan = wares.Exists(w => w.blueprint), anySpark = wares.Exists(w => !w.lasting);
                 // what the stall is: blueprints for the mountain's shelves (embers), and what is bought as it is

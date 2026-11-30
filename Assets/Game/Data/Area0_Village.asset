@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Brindlemoor
   areaNumber: 0
   tiles: {fileID: 11400000, guid: 883c0dd4f40988e40803c1082d0a5a6f, type: 2}
-  musicId: area4
+  musicId: village
   cameraBackground: {r: 0.04, g: 0.05, b: 0.12, a: 1}
   roomsX: 2
   roomsY: 2

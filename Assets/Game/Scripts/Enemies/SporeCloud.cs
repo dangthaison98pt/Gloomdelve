@@ -22,6 +22,7 @@ namespace Gloomdelve
         public override void OnSpawn()
         {
             base.OnSpawn();
+            Sfx.Play("spore_puff", pos, 0.6f);
             life = lifetime;
             // centred on the spot it was spawned at
             pos = new Vector2(pos.x, pos.y - size.y * 0.5f);

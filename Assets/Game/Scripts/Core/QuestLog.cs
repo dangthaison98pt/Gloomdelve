@@ -114,6 +114,7 @@ namespace Gloomdelve
         {
             States.Add(new QuestState { id = q.id });
             Say($"New task:  {q.title}");
+            Sfx.PlayUI("quest_start", 0.8f);
         }
 
         static void Say(string text)
@@ -177,6 +178,7 @@ namespace Gloomdelve
                 if (s.progress < Mathf.Max(1, st.count)) continue;
                 s.step++; s.progress = 0;
                 if (s.step >= q.steps.Length) Finish(q, s);
+                else Sfx.PlayUI("quest_tick", 0.7f);
             }
             if (!any) return;
             Refresh();
@@ -188,6 +190,7 @@ namespace Gloomdelve
         {
             s.done = true;
             Say($"Task done:  {q.title}");
+            Sfx.PlayUI("quest_done", 0.8f);
             if (q.rewards == null) return;
             var d = GameDirector.Instance;
             var hud = d != null ? d.hud : null;

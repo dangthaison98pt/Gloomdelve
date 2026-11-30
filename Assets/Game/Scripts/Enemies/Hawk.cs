@@ -64,7 +64,7 @@ namespace Gloomdelve
                         state = State.Windup;
                         windupTimer = windup;
                         facing = p.pos.x >= pos.x ? 1 : -1;
-                        Sfx.Play("bat", pos, 0.8f, 0.6f);
+                        Sfx.Play("hawk_screech", pos, 0.8f, 0.6f);
                     }
                     break;
                 }

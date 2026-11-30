@@ -43,7 +43,7 @@ namespace Gloomdelve
                     p.Shove(new Vector2(toward * speed, 5f), 0.3f);
                     p.Slow(slow, slowTime);
                     Fx.Text(p.Center + Vector2.up * 0.9f, "CAUGHT", new Color(0.95f, 0.9f, 0.7f), 0.7f);
-                    Sfx.Play("grab", pos, 1f, 0.7f);
+                    Sfx.Play("cloth_wrap", pos, 1f, 0.7f);
                 }
                 Burst();
                 return;
@@ -63,7 +63,7 @@ namespace Gloomdelve
             Despawn();
         }
 
-        public override void OnWhipped(PlayerController p, int damage, int dir) { Sfx.Play("hit", pos); Burst(); }
+        public override void OnWhipped(PlayerController p, int damage, int dir) { Sfx.Play("cloth_tear", pos); Burst(); }
         public override void OnExplosion(Vector2 center, float radius, Entity source, int generation, int damage) { Burst(); }
     }
 }

@@ -140,11 +140,11 @@ namespace Gloomdelve
             {
                 case Move.Song:
                     state = State.Gather; timer = songTell; ringFx = 0f;
-                    Sfx.Play("gem", pos, 1f, 0.5f);
+                    Sfx.Play("crystal_hum", pos, 1f, 0.5f);
                     break;
                 case Move.Topple:
                     state = State.Lean; timer = toppleTell;
-                    Sfx.Play("brute", pos, 0.9f, 0.55f);
+                    Sfx.Play("crystal_groan", pos, 0.9f, 0.55f);
                     break;
                 case Move.Hurl:
                     state = State.Tell; timer = hurlTell;
@@ -153,7 +153,7 @@ namespace Gloomdelve
                     break;
                 default:
                     state = State.Tell; timer = tellTime;
-                    Sfx.Play("brute", pos, 0.8f, 0.7f);
+                    Sfx.Play("crystal_groan", pos, 0.8f, 0.7f);
                     break;
             }
             Tell();
@@ -184,7 +184,7 @@ namespace Gloomdelve
                 Fx.Shake(0.35f);
                 Fx.Sparks(new Vector2(pos.x, pos.y + size.y * 0.6f), AmethystC, 18, 6f);
                 Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.6f), "!!", AmethystC, 0.8f);
-                Sfx.Play("gem", pos, 1f, 0.4f);
+                Sfx.Play("crystal_hum", pos, 1f, 0.4f);
             }
             switch (state)
             {
@@ -243,7 +243,7 @@ namespace Gloomdelve
                 case State.Down:
                     vel.x = 0f;
                     StepPhysics(dt, gravity);
-                    if (timer <= 0f) { state = State.Rise; timer = riseTime; Fx.Dust(pos, 6); Sfx.Play("brute", pos, 0.7f, 0.6f); }
+                    if (timer <= 0f) { state = State.Rise; timer = riseTime; Fx.Dust(pos, 6); Sfx.Play("crystal_groan", pos, 0.7f, 0.6f); }
                     break;
                 case State.Rise:
                 case State.Stamp:
@@ -321,7 +321,7 @@ namespace Gloomdelve
                 Fx.Debris(new Vector2(x, fy + 0.3f), AmethystC, 8);
                 Fx.Sparks(new Vector2(x, fy + 0.5f), AmethystC, 6, 3f);
             }
-            Sfx.Play("gem", pos, 0.8f, 0.9f);
+            Sfx.Play("crystal_ring", pos, 0.8f, 0.9f);
         }
 
         // ---- the song
@@ -332,7 +332,7 @@ namespace Gloomdelve
             foreach (var e in World.Entities)
                 if (e is ResonantCrystal c && !c.Dead && c.Whole) c.Ring();
             Fx.Shake(0.3f);
-            Sfx.Play("gem", pos, 1f, 0.35f);
+            Sfx.Play("crystal_ring", pos, 1f, 0.35f);
             LevelLighting.Flash(new Vector2(pos.x, pos.y + size.y * 0.55f), AmethystC, 5f, 0.6f, 0.3f);
         }
 

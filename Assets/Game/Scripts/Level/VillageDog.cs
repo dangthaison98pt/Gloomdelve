@@ -39,7 +39,7 @@ namespace Gloomdelve
             lastGrumble = i;
             LastGrumble = Grumbles[i];
             grumbleCool = 1.2f; zT = 2.4f;
-            Sfx.Play("rustle", pos, 0.5f, 0.8f);
+            Sfx.Play("dog_grumble", pos, 0.5f, 0.8f);
             Fx.Say(this, LastGrumble, new Color(1f, 0.92f, 0.8f), 2f);
         }
         /// <summary>Asleep in its basket in the room inside the kennel.</summary>

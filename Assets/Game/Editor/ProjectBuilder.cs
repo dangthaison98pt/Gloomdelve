@@ -512,6 +512,17 @@ namespace Gloomdelve.EditorTools
                 ["fuse"] = 0.35f, ["coin"] = 0.6f, ["land"] = 0.5f, ["jump"] = 0.45f, ["grab"] = 0.5f, ["climb"] = 0.4f,
                 ["explosion"] = 1.2f, ["menu_select"] = 0.5f, ["rumble"] = 0.6f, ["warning"] = 0.9f, ["wraith"] = 1f,
             };
+            // what is heard further than the usual reach (AudioManager.HearRange, about the screen): a blast, the
+            // ground shaking, a boss across its hall
+            var reach = new Dictionary<string, float>
+            {
+                ["explosion"] = 24f, ["collapse"] = 22f, ["rumble"] = 20f, ["crusher_slam"] = 16f, ["crusher_warn"] = 14f,
+                ["boss_roar_big"] = 20f, ["boss_hurt"] = 20f, ["boss_death"] = 24f, ["boss_leap"] = 18f,
+                ["yeti_roar"] = 20f, ["bull_bellow"] = 20f, ["eclipse_roar"] = 20f, ["eclipse_tell"] = 20f, ["kraken_bellow"] = 20f,
+                ["steam_horn"] = 20f, ["gear_grind"] = 18f, ["crystal_groan"] = 20f, ["queen_screech"] = 20f, ["tomb_moan"] = 20f,
+                ["shroom_groan"] = 20f, ["heart_throb"] = 18f, ["warden_wail"] = 18f, ["spider_hiss"] = 18f, ["hawk_screech"] = 16f,
+                ["wraith"] = 24f,
+            };
             var old = new Dictionary<string, SfxLibrary.Entry>();
             foreach (var e in lib.sounds) if (e != null && e.id != null) old[e.id] = e;
             lib.sounds.Clear();
@@ -520,11 +531,16 @@ namespace Gloomdelve.EditorTools
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioGenerator.Root}Sfx/{id}.wav");
                 var e = old.TryGetValue(id, out var o) ? o : new SfxLibrary.Entry { id = id, volume = vol.TryGetValue(id, out var v) ? v : 0.8f };
                 e.clips = new[] { clip };
+                if (e.hearRange <= 0f && reach.TryGetValue(id, out var r)) e.hearRange = r;
                 lib.sounds.Add(e);
             }
             lib.music.Clear();
             foreach (var id in AudioGenerator.MusicIds)
                 lib.music.Add(new SfxLibrary.Music { id = id, clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioGenerator.Root}Music/{id}.wav"), volume = id == "menu" ? 0.6f : 0.55f });
+            // a sound the code plays that has no file would be silence: said loudly here
+            foreach (var f in System.IO.Directory.GetFiles(G + "Scripts", "*.cs", System.IO.SearchOption.AllDirectories))
+                foreach (System.Text.RegularExpressions.Match mm in System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(f), "(?:Sfx\\.Play(?:UI)?|Instance\\.Play|[sS]fx =)\\(?\\s*\"([a-z_0-9]+)\""))
+                    if (!AudioGenerator.SfxIds.Contains(mm.Groups[1].Value)) Debug.LogError($"[Audio] {System.IO.Path.GetFileName(f)} plays \"{mm.Groups[1].Value}\", which has no sound");
             EditorUtility.SetDirty(lib);
             return lib;
         }
@@ -820,7 +836,7 @@ namespace Gloomdelve.EditorTools
             var villageArea = LoadOrCreate<AreaConfig>(G + "Data/Area0_Village.asset", out bool newVillage);
             if (newVillage)
             {
-                villageArea.displayName = "Brindlemoor"; villageArea.areaNumber = 0; villageArea.musicId = "area4";
+                villageArea.displayName = "Brindlemoor"; villageArea.areaNumber = 0; villageArea.musicId = "village";
                 villageArea.outdoor = true; villageArea.skyRows = 0; villageArea.treeChance = 0f;
                 villageArea.roomsX = 2; villageArea.roomsY = 2;
                 villageArea.cameraBackground = new Color(0.04f, 0.05f, 0.12f);
@@ -2112,7 +2128,7 @@ namespace Gloomdelve.EditorTools
             }));
             Reg("ember", Make<Pickup>("Ember", "Items", "ember", new Vector2(0.4f, 0.4f), ArtGenerator.S("Sprites/Items/ember"), null, 11, (e, g, s) =>
             { e.itemId = "ember";
-                e.resource = "ember"; e.value = 1; e.sfx = "gem"; e.textColor = new Color(1f, 0.62f, 0.3f); e.flipWithFacing = false;
+                e.resource = "ember"; e.value = 1; e.sfx = "ember_get"; e.textColor = new Color(1f, 0.62f, 0.3f); e.flipWithFacing = false;
                 s.sharedMaterial = unlitMat;                                    // it burns: seen in the dark
                 var gl = g.AddComponent<GlowLight>();
                 gl.color = new Color(1f, 0.6f, 0.3f); gl.radius = 2.4f; gl.intensity = 0.7f; gl.flicker = 0.3f;
@@ -2126,9 +2142,9 @@ namespace Gloomdelve.EditorTools
             Reg("pebbleshot", Make<PebbleShot>("PebbleShot", "Items", "pebble", new Vector2(0.2f, 0.2f), ArtGenerator.S(I("pebble")), null, 12,
                 (e, g, s) => { e.flipWithFacing = false; e.throwDamage = 1; e.damageSpeed = 4f; e.bounce = 0f; e.canPickUp = false; }));
             Reg("heart", Make<Pickup>("Heart", "Items", "heart", new Vector2(0.5f, 0.45f), ArtGenerator.S(I("heart")), null, 11,
-                (e, g, s) => { e.itemId = "heart_pickup"; e.resource = Res.Health; e.label = "HP"; e.value = 1; e.sfx = "buy"; e.textColor = new Color(1f, 0.45f, 0.5f); e.flipWithFacing = false; }));
+                (e, g, s) => { e.itemId = "heart_pickup"; e.resource = Res.Health; e.label = "HP"; e.value = 1; e.sfx = "heal"; e.textColor = new Color(1f, 0.45f, 0.5f); e.flipWithFacing = false; }));
             Reg("heartvessel", Make<Pickup>("HeartVessel", "Items", "heart vessel", new Vector2(0.6f, 0.55f), ArtGenerator.S(I("heartvessel")), null, 11,
-                (e, g, s) => { e.itemId = "heartvessel"; e.resource = Res.MaxHealth; e.label = "MAX HEALTH"; e.value = 1; e.sfx = "idol"; e.textColor = new Color(1f, 0.85f, 0.35f); e.flipWithFacing = false; }));
+                (e, g, s) => { e.itemId = "heartvessel"; e.resource = Res.MaxHealth; e.label = "MAX HEALTH"; e.value = 1; e.sfx = "heart_vessel"; e.textColor = new Color(1f, 0.85f, 0.35f); e.flipWithFacing = false; }));
             Reg("rope", Make<RopeProjectile>("Rope", "Items", "rope", new Vector2(0.4f, 0.4f), ArtGenerator.S("Center/rope_hook"), null, 5,
                 (e, g, s) =>
                 {

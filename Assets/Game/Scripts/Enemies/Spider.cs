@@ -60,6 +60,7 @@ namespace Gloomdelve
 
         void Drop()
         {
+            Sfx.Play("spider_drop", pos, 0.7f);
             hanging = false;
             hopTimer = 0.5f;
             vel = Vector2.zero;

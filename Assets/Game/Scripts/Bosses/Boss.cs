@@ -228,10 +228,11 @@ namespace Gloomdelve
             return base.TakeDamage(new DamageInfo(1, d.type, d.source, Vector2.zero, d.cause));
         }
 
-        protected override void OnHurt(in DamageInfo d) { }
+        protected override void OnHurt(in DamageInfo d) { Sfx.Play("boss_hurt", pos, 0.8f, Random.Range(0.9f, 1.1f)); }
 
         protected override void Die(in DamageInfo d)
         {
+            Sfx.Play("boss_death", pos);
             var dir = GameDirector.Instance;
             var w = World;
             Vector2 at = Center;

@@ -94,8 +94,8 @@ namespace Gloomdelve
             pending = m;
             state = State.Tell; timer = m == Move.Slam ? slamTell : tellTime;
             Tell();
-            if (m == Move.Slam) Sfx.Play("brute", pos, 0.9f, 0.7f);
-            else Sfx.Play("toad", pos, 0.8f, 0.6f);
+            if (m == Move.Slam) Sfx.Play("shroom_groan", pos, 0.9f, 0.7f);
+            else Sfx.Play("shroom_groan", pos, 0.8f, 0.6f);
         }
 
         public override void Tick(float dt)
@@ -111,7 +111,7 @@ namespace Gloomdelve
                 Fx.Shake(0.35f);
                 Fx.Debris(new Vector2(pos.x, pos.y + size.y), SporeC, 14);
                 Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.6f), "!!", SporeC, 0.8f);
-                Sfx.Play("toad", pos, 1f, 0.45f);
+                Sfx.Play("shroom_groan", pos, 1f, 0.45f);
             }
             switch (state)
             {
@@ -218,7 +218,7 @@ namespace Gloomdelve
                 FireShot(from, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * sporeLaunch, sporeId);
             }
             Fx.Debris(from, SporeC, 6);
-            Sfx.Play("toad", pos, 0.9f, 1.3f);
+            Sfx.Play("spore_puff", pos, 0.9f, 1.3f);
         }
 
         /// <summary>Stomped again and again: it shrugs the player off its cap - it stings.</summary>
@@ -229,7 +229,7 @@ namespace Gloomdelve
                 p.Shove(throwOff, 0.2f);
             Fx.Debris(new Vector2(pos.x, pos.y + size.y), SporeC, 10);
             Fx.Shake(0.3f);
-            Sfx.Play("toad", pos, 1f, 0.8f);
+            Sfx.Play("shroom_groan", pos, 1f, 0.8f);
         }
 
         protected override void LateUpdate()

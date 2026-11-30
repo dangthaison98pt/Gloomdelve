@@ -22,6 +22,12 @@ namespace Gloomdelve
             anim?.Play(animWalk);
         }
 
+        // it hisses as it rears back, and its jaws snap on the lunge
+        protected virtual string RearSound => "hiss";
+        protected virtual string BiteSound => "snap";
+        protected override void OnMeleeWindup() { base.OnMeleeWindup(); Sfx.Play(RearSound, pos, 0.5f, 1.4f); }
+        protected override void OnMeleeStrike() { Sfx.Play(BiteSound, pos, 0.6f, 1.2f); }
+
         public override void Tick(float dt)
         {
             base.Tick(dt);

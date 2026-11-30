@@ -52,7 +52,7 @@ namespace Gloomdelve
         {
             owner = by; dir = direction; phase = Phase.Lash; timer = lashTime; struck = false;
             if (sr != null) { sr.flipX = dir < 0; sr.color = Color.white; }
-            Sfx.Play("whip", pos, 1f, 0.5f);
+            Sfx.Play("tentacle_lash", pos, 1f, 0.5f);
         }
 
         /// <summary>How far out the lash has reached (0..1 of its length).</summary>

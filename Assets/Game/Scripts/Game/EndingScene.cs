@@ -140,7 +140,7 @@ namespace Gloomdelve
             var warm = new Color(1f, 0.9f, 0.6f);
             if (stone != null && !stone.Dead) stone.Despawn();
             Fx.Sparks(at, warm, 40, 7f);
-            Sfx.PlayUI("victory");
+            Sfx.PlayUI("sunstone_shatter");
             // cracks of light first, a little at a time; then the whole hall, slowly
             const float fill = 3.2f;
             float next = 0f;
@@ -285,7 +285,7 @@ namespace Gloomdelve
             stone.transform.position = Carried();
 
             // 2. the elder speaks, and the stone is set down between them
-            if (!b.skip) { ui.Say(Lines[1]); Sfx.PlayUI("menu_select"); }
+            if (!b.skip) { ui.Say(Lines[1]); Sfx.PlayUI("talk_open"); }
             Vector2 from0 = stone.transform.position, to = new Vector2((p.pos.x + (elder != null ? elder.pos.x : p.pos.x - 2.6f)) * 0.5f, ground + mid.y);
             yield return Hold(d, b, 1.2f);
             yield return Hold(d, b, 1.1f, k => stone.transform.position = Vector2.Lerp(from0, to, k * k * (3f - 2f * k)));
@@ -296,7 +296,7 @@ namespace Gloomdelve
             // itself: the view turns and closes in on it while the dark winds in from the edges in a spiral
             if (!b.skip) ui.Say(Lines[2]);
             yield return Hold(d, b, 1.8f);
-            if (!b.skip) Sfx.PlayUI("idol");
+            if (!b.skip) Sfx.PlayUI("time_rewind");
             var cam = Camera.main;
             if (d.cameraFollow != null) d.cameraFollow.enabled = false;
             Vector3 camFrom = cam != null ? cam.transform.position : Vector3.zero;
@@ -482,7 +482,7 @@ namespace Gloomdelve
             yield return Scene(5.6f);
             // the elder, who remembers nothing
             hops = false; cheers = false;
-            if (!b.skip) { ui.Say(TrueLines[3]); Sfx.PlayUI("menu_select"); }
+            if (!b.skip) { ui.Say(TrueLines[3]); Sfx.PlayUI("talk_open"); }
             if (elder != null) Fx.Text(new Vector2(elder.pos.x, elder.pos.y + elder.size.y + 0.6f), "Brann?", new Color(1f, 0.95f, 0.75f), 1.6f);
             yield return Scene(5f);
             // the sliver: it comes down out of the light onto Brann's chest, and stays there
@@ -497,7 +497,7 @@ namespace Gloomdelve
                 if (body != null) { ssr.sortingLayerID = body.sortingLayerID; ssr.sortingOrder = body.sortingOrder + 3; }
                 sliver.transform.localScale = Vector3.one * 0.5f;
                 var glow = LevelLighting.MakeLight(sliver.transform, "Glow", Light2D.LightType.Point, new Color(0.7f, 0.95f, 1f), 1.2f, 0.3f, 2.6f);
-                Sfx.PlayUI("idol");
+                Sfx.PlayUI("glim_appear");
                 Vector2 chest() => new Vector2(p.pos.x, p.pos.y + 0.42f);
                 for (float t = 0f; t < 2.2f && !b.skip; t += Time.deltaTime)
                 {

@@ -110,7 +110,7 @@ namespace Gloomdelve
             pending = m;
             tell = tellTime;
             Tell();
-            Sfx.Play("toad", pos, 0.9f, 0.5f);
+            Sfx.Play("heart_throb", pos, 0.9f, 0.5f);
             if (m == Move.LashLow || m == Move.LashHigh)
             {
                 // the tendril comes out of a wall, the other one each time: a mark shows where and how high
@@ -173,7 +173,7 @@ namespace Gloomdelve
             var e = World.SpawnById(minionId, new Vector2(x + 0.5f, y));
             if (e is Enemy en) en.summoned = true;
             Tell();
-            Sfx.Play("toad", pos, 1f, 1.5f);
+            Sfx.Play("spore_puff", pos, 1f, 1.5f);
         }
 
         public override bool TakeDamage(in DamageInfo d)

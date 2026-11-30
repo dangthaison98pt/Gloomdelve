@@ -42,7 +42,7 @@ namespace Gloomdelve
             if (sunkBomb == null) return;
             Fx.Dust(sunkBomb.pos, 8);
             Fx.Text(sunkBomb.Center + Vector2.up * 0.6f, "SWALLOWED", new Color(1f, 0.85f, 0.5f), 0.8f);
-            Sfx.Play("land", pos, 0.8f, 0.6f);
+            Sfx.Play("sand_sink", pos, 0.8f, 0.6f);
             sunkBomb.Despawn();
         }
 
@@ -70,7 +70,7 @@ namespace Gloomdelve
             // pulled under: it costs health, and the sand spits the player back out
             p.TakeDamage(new DamageInfo(damage, DamageType.Generic, this, new Vector2(0f, 11f), "quicksand"));
             Fx.Dust(p.pos, 10);
-            Sfx.Play("thud", pos, 0.8f, 0.7f);
+            Sfx.Play("sand_sink", pos, 0.8f, 0.7f);
         }
 
         public override void OnWhipped(PlayerController p, int damage, int dir) { }

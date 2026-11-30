@@ -146,7 +146,7 @@ MonoBehaviour:
   resource: ember
   value: 1
   label: 
-  sfx: gem
+  sfx: ember_get
   textColor: {r: 1, g: 0.62, b: 0.3, a: 1}
   gravity: 30
 --- !u!114 &249728233954885686

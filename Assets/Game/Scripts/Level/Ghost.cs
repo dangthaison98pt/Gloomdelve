@@ -43,7 +43,7 @@ namespace Gloomdelve
             }
             if (chain != null) chain.enabled = false;
             Fx.Sparks(Center, Pale, 14, 4f);
-            Sfx.PlayUI("buy");
+            Sfx.PlayUI("ghost_release");
             Fx.Text(new Vector2(pos.x, pos.y + size.y + 0.4f), Thanks[0], Pale, 1.6f);
             var dir = GameDirector.Instance;
             if (count >= 3 && dir != null) dir.StartCoroutine(Gift(dir, sr != null ? sr.sprite : null));

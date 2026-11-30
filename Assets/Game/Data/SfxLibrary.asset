@@ -19,384 +19,1358 @@ MonoBehaviour:
     volume: 0.45
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: land
     clips:
     - {fileID: 8300000, guid: 402eae9a011a00546bcc78e8a13ae9d8, type: 3}
     volume: 0.5
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: whip
     clips:
     - {fileID: 8300000, guid: 7fefe3b5305119246a3316187c3c1517, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: hit
     clips:
     - {fileID: 8300000, guid: f4f6efc0bd064124a927807a6c71fc6a, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: enemy_die
     clips:
     - {fileID: 8300000, guid: c8fb662ed96b1314a98fb6e733e519cf, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: hurt
     clips:
     - {fileID: 8300000, guid: 781a70d1b782911449022a1823e85053, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: death
     clips:
     - {fileID: 8300000, guid: 2654cb8172569ac45beef8491a2ece6b, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: coin
     clips:
     - {fileID: 8300000, guid: 1fe6710826a2b194f93a5b867dbac72f, type: 3}
     volume: 0.6
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: gem
     clips:
     - {fileID: 8300000, guid: e172dc9888170e74baa4f129f5fe3c1e, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: pickup
     clips:
     - {fileID: 8300000, guid: 6fc4f6840cdde5e44b5333a63cf8fd9c, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: throw
     clips:
     - {fileID: 8300000, guid: e4a60e731a14b4e46a67f8b8024e3ed0, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: thud
     clips:
     - {fileID: 8300000, guid: 7a7645356942e464e86aa3e50321148c, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: bomb_place
     clips:
     - {fileID: 8300000, guid: f59aa0cbcf0c42e4aaaeea70060393f9, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: fuse
     clips:
     - {fileID: 8300000, guid: 77cdbf2dfa771574986c26cacd4f18bc, type: 3}
     volume: 0.35
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: explosion
     clips:
     - {fileID: 8300000, guid: 11db78b1f79b22b479343494fd30a243, type: 3}
     volume: 1.2
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 24
   - id: rope_throw
     clips:
     - {fileID: 8300000, guid: 8fd14b29682f09547a76528e292c956e, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: rope_deploy
     clips:
     - {fileID: 8300000, guid: 6cf3eab348bbce94bac9c734a05cc6d3, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: arrow
     clips:
     - {fileID: 8300000, guid: 36fd4203a964794479e04b0a6d258c90, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: crack
     clips:
     - {fileID: 8300000, guid: b69ab9bdcd4754b42b3bb60c7249a081, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: shatter
     clips:
     - {fileID: 8300000, guid: 08285b2f437cd0b4dac2841d45c0b5bf, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: crusher_warn
     clips:
     - {fileID: 8300000, guid: 1c939473bcc41364ca1bb89d57f7d54c, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 14
   - id: crusher_slam
     clips:
     - {fileID: 8300000, guid: dfcfcf741bcc61d42b1b4385846a2461, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 16
   - id: flame
     clips:
     - {fileID: 8300000, guid: 9f668dc16f86d0043a31ecfa6106b1a0, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: door
     clips:
     - {fileID: 8300000, guid: bc501e97c10ed284c8c3cf9fc2bc3544, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: buy
     clips:
     - {fileID: 8300000, guid: c6c0b4e38626a7e42a2a14b0f4958d2f, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: error
     clips:
     - {fileID: 8300000, guid: 8a9e1e7e66f522c4387d7afce0503dde, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: grab
     clips:
     - {fileID: 8300000, guid: e7ae27674bc643f428347cc655879dbd, type: 3}
     volume: 0.5
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: climb
     clips:
     - {fileID: 8300000, guid: 4130ee148f7a06d41a922306cb658ce8, type: 3}
     volume: 0.4
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: stomp
     clips:
     - {fileID: 8300000, guid: b55957eb312696f48823035d0fa4ec6b, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: bat
     clips:
     - {fileID: 8300000, guid: 9ede4b4245fd4f84e945bbc33e6859a6, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: toad
     clips:
     - {fileID: 8300000, guid: 6d02a230e9dd4f74f8b6c9415e7dca73, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: brute
     clips:
     - {fileID: 8300000, guid: 5284043bd2018fa43bed1a12958075e1, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: shopkeeper_angry
     clips:
     - {fileID: 8300000, guid: bcf9b395becfbd64081db8f2fce7a3ef, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: warning
     clips:
     - {fileID: 8300000, guid: dd786c7a645da9e49932b14efb7121f9, type: 3}
     volume: 0.9
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: wraith
     clips:
     - {fileID: 8300000, guid: 8a1b8627e5401c740b2606fda0bf4fc5, type: 3}
     volume: 1
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 24
   - id: rumble
     clips:
     - {fileID: 8300000, guid: 546ff6dcd5d02f444bbc42990cc7ce20, type: 3}
     volume: 0.6
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 20
   - id: splash
     clips:
     - {fileID: 8300000, guid: 57d06d2d61755ca47b0a8a5edd72b322, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: gasp
     clips:
     - {fileID: 8300000, guid: 2d9c0020c83380747a7e535014d0e00a, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: zap
     clips:
     - {fileID: 8300000, guid: 9536c3fdb7c1239429ce511adaa2403f, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: swirl
     clips:
     - {fileID: 8300000, guid: 18f6fe7bff5f4e3449ac2fd6cd20f655, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: snap
     clips:
     - {fileID: 8300000, guid: 5fb7d87c38444fd44a9434c33800fc5d, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: hiss
     clips:
     - {fileID: 8300000, guid: ef4bdd39863f0924b8e5c86e654994f0, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: eel
     clips:
     - {fileID: 8300000, guid: 37907292f1265d24ba5c7a6362c854dc, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: collapse
     clips:
     - {fileID: 8300000, guid: 4fd6a4d672974ad4dab917b923ee6f5d, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 22
   - id: victory
     clips:
     - {fileID: 8300000, guid: ef648b69c9a090342902781ce6d12531, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: menu_select
     clips:
     - {fileID: 8300000, guid: 7abdeba0a0fedf24e90f2777a41d5d9f, type: 3}
     volume: 0.5
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: idol
     clips:
     - {fileID: 8300000, guid: 9cf41c9b576a8454fbea5e82a360e64a, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: meow
     clips:
     - {fileID: 8300000, guid: 73a4e342ed1796a4988ca1c7378821b0, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: bubble
     clips:
     - {fileID: 8300000, guid: ebed4d3f3ac2dab4890394e43bf95122, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: creak
     clips:
     - {fileID: 8300000, guid: 6ac9ed129a5632646be5cef4a48709dc, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: switch
     clips:
     - {fileID: 8300000, guid: d645edc1a76f41b48bf454bc388f57a1, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: bellows
     clips:
     - {fileID: 8300000, guid: 10dc8c587934ac54c89ddd43f3fb50a7, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: clang
     clips:
     - {fileID: 8300000, guid: 8713dfc5c863e4041af88d7900f1fdc4, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: hoo
     clips:
     - {fileID: 8300000, guid: 479694f51e8c84d468274f8fb395ed6e, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: chirp
     clips:
     - {fileID: 8300000, guid: 7cd152234afd07244922081f88851210, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: gulp
     clips:
     - {fileID: 8300000, guid: 3d9f4a040d9a3d3409c7ebcaa045eae5, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: tick
     clips:
     - {fileID: 8300000, guid: 54a0f1faf09c1fa42908d0d49b7af185, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: rustle
     clips:
     - {fileID: 8300000, guid: 6c7ed6707d6a3fa42aeb1ea34166b5b7, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: ocarina
     clips:
     - {fileID: 8300000, guid: 65278e0a4c45fdf46a7f3e2aa5c5430c, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: ocarina_note
     clips:
     - {fileID: 8300000, guid: 8a1c397eefd17f84b9d3d13bd922df56, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: ocarina_chiff
     clips:
     - {fileID: 8300000, guid: 6358eb169e5ac994096eb739171b9374, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: achievement
     clips:
     - {fileID: 8300000, guid: 72a6fbaa3df9ab9479f030cebf0e2537, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: pot_break
     clips:
     - {fileID: 8300000, guid: 0b28b56f3740f83468165074586aaeb2, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
   - id: crate_break
     clips:
     - {fileID: 8300000, guid: d8f6ad90ef8ccb74693cc7e0c2440e33, type: 3}
     volume: 0.8
     pitchJitter: 0.06
     minInterval: 0.03
+    hearRange: 0
+  - id: dash
+    clips:
+    - {fileID: 8300000, guid: 1f1714e3a2ca3bc43baaa74000d00f01, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: step
+    clips:
+    - {fileID: 8300000, guid: 4f4e5c5237869a24fa59ce0ecb23f359, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: ladder_grab
+    clips:
+    - {fileID: 8300000, guid: 09365cc3180b82f4886cd2d37555fca5, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: ladder_step
+    clips:
+    - {fileID: 8300000, guid: c778d5b4f27e10e4eba5c6b1b990a049, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: swim_stroke
+    clips:
+    - {fileID: 8300000, guid: d104835596534c74ba34c6041a91a335, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: water_exit
+    clips:
+    - {fileID: 8300000, guid: cb4ece06822a3e44aa1053ac22a7b954, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: glider_open
+    clips:
+    - {fileID: 8300000, guid: e3613c66bdbc6a443a9307e42ecc326b, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: fizzle
+    clips:
+    - {fileID: 8300000, guid: 0fd720b15ce6c9c49a6d714d39ace3ac, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: metal_clank
+    clips:
+    - {fileID: 8300000, guid: ecb927d410e7f434aa7b828c9e27ae02, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: dizzy
+    clips:
+    - {fileID: 8300000, guid: 0c6dab9e950b93f47a8fce95ba2c5c80, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: sticky
+    clips:
+    - {fileID: 8300000, guid: 439e697146b87a94d98f2630b1e283eb, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: freeze
+    clips:
+    - {fileID: 8300000, guid: 6f1ca41d86ea3a64fb900be62e4c97c2, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: revive
+    clips:
+    - {fileID: 8300000, guid: 437047f9b18fabf45ac956fb83e90cf0, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: heal
+    clips:
+    - {fileID: 8300000, guid: 7930119681cf2524d9f5a8fcc104c193, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: heart_vessel
+    clips:
+    - {fileID: 8300000, guid: 1aeb67a5845d206488a7fe709f76ca8a, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: ember_get
+    clips:
+    - {fileID: 8300000, guid: 5af7ab2e8783b134c80550de0d025c46, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: item_get
+    clips:
+    - {fileID: 8300000, guid: 21f080066fd4eb642812ea696c50efad, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: warp
+    clips:
+    - {fileID: 8300000, guid: ba11ba56569521f49b66c18b2f58e260, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: sling_draw
+    clips:
+    - {fileID: 8300000, guid: b3daf0fa5f206f44e9137c1fbebe4f9d, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: sling_snap
+    clips:
+    - {fileID: 8300000, guid: 831ec77ef94e47945a9bf4b9471c9243, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: heavy_swing
+    clips:
+    - {fileID: 8300000, guid: a5db7188848c3a049b948ca82b6c1877, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: bag_open
+    clips:
+    - {fileID: 8300000, guid: fab757e196aeccb40968b2e502c800c2, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: bag_close
+    clips:
+    - {fileID: 8300000, guid: 3c949b9e972f01943a8d02f10063661c, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: ui_tab
+    clips:
+    - {fileID: 8300000, guid: 93ecc4ced5a59d242b2fb5bc79cf0e17, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: ui_move
+    clips:
+    - {fileID: 8300000, guid: 9e2da20bc6652ca4fb9c078aa80aee5c, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: ui_back
+    clips:
+    - {fileID: 8300000, guid: 4e0d7b309e329984290d6f9831e6d6e1, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: ui_tick
+    clips:
+    - {fileID: 8300000, guid: 40c96d30df0b6d34d8f95499253cf1ed, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: equip
+    clips:
+    - {fileID: 8300000, guid: f48e08d92569cdc4fb27a490c423f049, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: book_open
+    clips:
+    - {fileID: 8300000, guid: b5d4f2df31b27af47bf9fa0dc20a7629, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: book_close
+    clips:
+    - {fileID: 8300000, guid: 777d010a2fb3ab94db60b132317ab0c6, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: page_turn
+    clips:
+    - {fileID: 8300000, guid: 5b31913ce2137c043aed1dc04351dafd, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: map_unfold
+    clips:
+    - {fileID: 8300000, guid: 799e4fcdc41c02941bf0f51d338d447d, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: map_fold
+    clips:
+    - {fileID: 8300000, guid: d46fd189e14941844961712f6525d9a1, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: wheel_open
+    clips:
+    - {fileID: 8300000, guid: 502a0590c78b32b4ea6c79066a37d21a, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: wheel_close
+    clips:
+    - {fileID: 8300000, guid: 43aef59ef4171d040a8e4ec7f36f529e, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: talk_open
+    clips:
+    - {fileID: 8300000, guid: 4eadebdc38f22d040abd8900c362bfa8, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: talk_next
+    clips:
+    - {fileID: 8300000, guid: af7ca805c12f0bc42abf1c14b8d1b0ab, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: talk_close
+    clips:
+    - {fileID: 8300000, guid: fc53fc78c2644f947b4c5be88c48471d, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: talk_blip
+    clips:
+    - {fileID: 8300000, guid: a718ad6a46b95aa48b7db53626fbc4a5, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: sign_read
+    clips:
+    - {fileID: 8300000, guid: 298ba2e0266239d40998742b3eea04db, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: shop_open
+    clips:
+    - {fileID: 8300000, guid: 14b2ef587f8fe1c43adb85e14866e67d, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: quest_start
+    clips:
+    - {fileID: 8300000, guid: 109908e16300d514da7e31242ee80b86, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: quest_tick
+    clips:
+    - {fileID: 8300000, guid: 3a322c19f6feaf148a320acac6aefae3, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: quest_done
+    clips:
+    - {fileID: 8300000, guid: 017d2adedd4c17747b50a44e62efd9c4, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: checkpoint
+    clips:
+    - {fileID: 8300000, guid: fb67c0e9fb465f54fb7fe080603fb156, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: lesson_done
+    clips:
+    - {fileID: 8300000, guid: b346619cddf33254597b8f1827805cfe, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: glim_appear
+    clips:
+    - {fileID: 8300000, guid: 2ec85fbe96cf6fd4cb0f37ac94d314c0, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: glim_vanish
+    clips:
+    - {fileID: 8300000, guid: c3c6dbc4a2df18a44b5e524f6863fb2d, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: glim_voice
+    clips:
+    - {fileID: 8300000, guid: f7ccaf398b33cd24a8c803dd6d6aa3c5, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: sunstone_lift
+    clips:
+    - {fileID: 8300000, guid: 845bf897f2183e6419a4675abe53d126, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: sunstone_shatter
+    clips:
+    - {fileID: 8300000, guid: 54331f2ff41438b478e7934321001683, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: time_rewind
+    clips:
+    - {fileID: 8300000, guid: f4e492bbd25519143857f604584b386e, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: gate_open
+    clips:
+    - {fileID: 8300000, guid: 50ce5ff0a2120644c95b3456ec820e73, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: door_open
+    clips:
+    - {fileID: 8300000, guid: 62dcd68417f79a5418fd4c229cae8be1, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: door_close
+    clips:
+    - {fileID: 8300000, guid: d123071f74e6be74180ec411d9b79dad, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: crawl
+    clips:
+    - {fileID: 8300000, guid: b821984a7bba7ea4ab82156371595a6d, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: cage_open
+    clips:
+    - {fileID: 8300000, guid: 0af1c467b3bb19347b22bbaebd75cf20, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: rescue_cheer
+    clips:
+    - {fileID: 8300000, guid: 06e5aca9929e4e74c895bb1fd35e1c79, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: ghost_release
+    clips:
+    - {fileID: 8300000, guid: b9d15dc47fa3fc24c8e9be94f38c36ff, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: chest_open
+    clips:
+    - {fileID: 8300000, guid: eff72f10a2eab8541bff89b6238af4ef, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: dog_grumble
+    clips:
+    - {fileID: 8300000, guid: f7d6a9e2c7fc0a046a3e6bb51d203639, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: paw_hop
+    clips:
+    - {fileID: 8300000, guid: 92cedc32c76a36640bf0ca40976668e6, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: cloth_flap
+    clips:
+    - {fileID: 8300000, guid: 3377f0910eb3d7a48a102fe637a4223d, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: blow_out
+    clips:
+    - {fileID: 8300000, guid: d26545d0137113b41bd3f3f4b26c5f8a, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: candle_light
+    clips:
+    - {fileID: 8300000, guid: a25e40e90b1bf414084b52aaafb749a2, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: lamp_flare
+    clips:
+    - {fileID: 8300000, guid: 05ba4ead3a3900b42876ea703b655e52, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: sleep
+    clips:
+    - {fileID: 8300000, guid: b9ca545b81ebc1347a8c634c0d35ad59, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: boing
+    clips:
+    - {fileID: 8300000, guid: 2775591dc58ca88428f30c4e04d68058, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: spear_thrust
+    clips:
+    - {fileID: 8300000, guid: 2fa847f061c0dc64885f5a2246041b44, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: sand_sink
+    clips:
+    - {fileID: 8300000, guid: 0280f31db9a3e0244a4166a168980e8c, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: ice_spike
+    clips:
+    - {fileID: 8300000, guid: 4ae96880973ea004295510905f1f29d4, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: light_beam
+    clips:
+    - {fileID: 8300000, guid: 8f252941400a4c9478b8a288e56c5242, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: beam_charge
+    clips:
+    - {fileID: 8300000, guid: 6b4351feb051d974fa56f0218cb34172, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: light_burst
+    clips:
+    - {fileID: 8300000, guid: 456e6cb604f57b84795f2b956e1ea673, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: metal_break
+    clips:
+    - {fileID: 8300000, guid: 9532755111218c84daba52776f35ce9d, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: acid_sizzle
+    clips:
+    - {fileID: 8300000, guid: 69315777f2394e84b88de19bade7e1eb, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: penguin_squawk
+    clips:
+    - {fileID: 8300000, guid: f0509ad7ad2289d4f96f1b745e4569fc, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: mummy_groan
+    clips:
+    - {fileID: 8300000, guid: 57fe986ff18743b4da9d3ee78551ad3d, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: cloth_whip
+    clips:
+    - {fileID: 8300000, guid: 2e708da213c01e74ebbabc90f24a89dd, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: cloth_tear
+    clips:
+    - {fileID: 8300000, guid: 49c8899249cfee24fa6d41480bbf00be, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: cloth_wrap
+    clips:
+    - {fileID: 8300000, guid: e4c6797038cb19b4db5808cf47f075f0, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: mimic_snarl
+    clips:
+    - {fileID: 8300000, guid: 00a3d2965a85542468094a6c2cbdfda7, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: lid_chomp
+    clips:
+    - {fileID: 8300000, guid: 2df4544c9614f42409130b53f85c77c9, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: worm_rumble
+    clips:
+    - {fileID: 8300000, guid: 12ee07e97feb9384fb388c076363eeb3, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: sand_burst
+    clips:
+    - {fileID: 8300000, guid: 028fe8c8dfd08a9419444ce0f28643d9, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: sand_dive
+    clips:
+    - {fileID: 8300000, guid: 7e481e28e0a848c469a26ea6f1966a15, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: spit
+    clips:
+    - {fileID: 8300000, guid: e4ea39567053d85418947ae122af2938, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: shroom_wake
+    clips:
+    - {fileID: 8300000, guid: 1fe1a7aeabcbc3a468b970340159bf6b, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: shroom_swell
+    clips:
+    - {fileID: 8300000, guid: 9ccfb51349035f647991e0d783f34f45, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: spore_puff
+    clips:
+    - {fileID: 8300000, guid: d7ee57032cc435f4fa7977f7598dbfde, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: egg_hatch
+    clips:
+    - {fileID: 8300000, guid: 7a45ebcc3b6f9f44a8cdfc089f1fb8ae, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: hawk_screech
+    clips:
+    - {fileID: 8300000, guid: be5b883b2efe1d5479b7292c0532c962, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 16
+  - id: wing_flap
+    clips:
+    - {fileID: 8300000, guid: acf4dd9aa9e39a943abf4cd7b8dde2bf, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: moth_flutter
+    clips:
+    - {fileID: 8300000, guid: 748222d8a82219a4bb0a59012417f6c4, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: glint_wake
+    clips:
+    - {fileID: 8300000, guid: 21a8d785a90c04e4095d7c65f2ce41db, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: drone_lock
+    clips:
+    - {fileID: 8300000, guid: e90feff16f043ec4c8d10c7289d3de19, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: laser_bolt
+    clips:
+    - {fileID: 8300000, guid: 8ad1cbdae4e44c240b7dd50eb3602d6f, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: snow_burst
+    clips:
+    - {fileID: 8300000, guid: 9b5409842d4f35b4fa89c670e8115d73, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: snow_crunch
+    clips:
+    - {fileID: 8300000, guid: 4d7a58a854b83af4fbf9368a559ca779, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: beetle_click
+    clips:
+    - {fileID: 8300000, guid: 949cfb15192405f43b291311b4d13b6c, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: spider_drop
+    clips:
+    - {fileID: 8300000, guid: 6499ba47149825a42b21f741e9c11f10, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: crystal_skitter
+    clips:
+    - {fileID: 8300000, guid: dfed68f27da5abe49895d646b225fa26, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: crystal_split
+    clips:
+    - {fileID: 8300000, guid: bac064ffc1b098b4180aee68bfffc39d, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: boss_roar_big
+    clips:
+    - {fileID: 8300000, guid: 93701157d23172b4a92b34a50e573ae6, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 20
+  - id: boss_leap
+    clips:
+    - {fileID: 8300000, guid: 57a3b297a5b461b45a37f11caa6df8cf, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 18
+  - id: boss_hurt
+    clips:
+    - {fileID: 8300000, guid: a253dff568a798e478c9565aee98ffd3, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 20
+  - id: boss_death
+    clips:
+    - {fileID: 8300000, guid: 252aaad767dda774a9cf612fc430dd04, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 24
+  - id: yeti_roar
+    clips:
+    - {fileID: 8300000, guid: 262ffaaf463a851428c0be11c35b850d, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 20
+  - id: bull_bellow
+    clips:
+    - {fileID: 8300000, guid: 60fdd4bf1fd7b5149bde24ed0532c9a1, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 20
+  - id: spider_hiss
+    clips:
+    - {fileID: 8300000, guid: d1f6c009cb761b14caefaf2bb4852081, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 18
+  - id: spider_skitter
+    clips:
+    - {fileID: 8300000, guid: ec2f336169b3ab8479503a1b944a3030, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: crystal_groan
+    clips:
+    - {fileID: 8300000, guid: 485195fed7f9bb94b9047086f75eb2e2, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 20
+  - id: crystal_hum
+    clips:
+    - {fileID: 8300000, guid: 1b8746a98029a124eb1fbfde7ca22886, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: crystal_ring
+    clips:
+    - {fileID: 8300000, guid: 659e140c2aee81743a4691230deb91b1, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: queen_screech
+    clips:
+    - {fileID: 8300000, guid: 9cd6f3e213dd12b4a847ccc143fd26eb, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 20
+  - id: eclipse_tell
+    clips:
+    - {fileID: 8300000, guid: 4418c5e18be87a34ca79731187e800bd, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 20
+  - id: eclipse_roar
+    clips:
+    - {fileID: 8300000, guid: bfa49d76967503c44aca8cc9a4f2d869, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 20
+  - id: teleport_blink
+    clips:
+    - {fileID: 8300000, guid: 9f84218b9fde4484abcc8e65a99dbe48, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: stone_grind
+    clips:
+    - {fileID: 8300000, guid: 00134cec3af16f842aad81a5b9f99823, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: stone_lid_grind
+    clips:
+    - {fileID: 8300000, guid: cb847d7801a9e1b4f937215ec12222bc, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: steam_horn
+    clips:
+    - {fileID: 8300000, guid: c802dce33f5a90a448a5336d806eb872, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 20
+  - id: steam_vent
+    clips:
+    - {fileID: 8300000, guid: f7c9593b60f89c449a8cd95a3fd0f303, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: gear_grind
+    clips:
+    - {fileID: 8300000, guid: 1b8cea57b406e8444b4088be7ba6cb91, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 18
+  - id: kraken_bellow
+    clips:
+    - {fileID: 8300000, guid: 04840c9a7d7b35246b2425699a3571a2, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 20
+  - id: ink_squirt
+    clips:
+    - {fileID: 8300000, guid: a23e4abfd605cb2488b28988ebe29af9, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: tentacle_lash
+    clips:
+    - {fileID: 8300000, guid: 69a51e4396312c34b9fedd98ba028f1c, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 0
+  - id: shroom_groan
+    clips:
+    - {fileID: 8300000, guid: 9eba70e79243578449e8baaf4afb4aa8, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 20
+  - id: heart_throb
+    clips:
+    - {fileID: 8300000, guid: 0bac872c1657abf47af71d8bac02640a, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 18
+  - id: tomb_moan
+    clips:
+    - {fileID: 8300000, guid: 801ef242cdc35004184df950be303968, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 20
+  - id: warden_wail
+    clips:
+    - {fileID: 8300000, guid: b9631fd29ea04194ea36314f52f2817e, type: 3}
+    volume: 0.8
+    pitchJitter: 0.06
+    minInterval: 0.03
+    hearRange: 18
   music:
   - id: menu
     clip: {fileID: 8300000, guid: 1c25c2c5fd4c79744899318f9a02262e, type: 3}
@@ -415,4 +1389,7 @@ MonoBehaviour:
     volume: 0.55
   - id: final
     clip: {fileID: 8300000, guid: c25a8c4285310f8408db7ed87fc8ad98, type: 3}
+    volume: 0.55
+  - id: village
+    clip: {fileID: 8300000, guid: 961b5bc56b7c07449b14886e11abf90d, type: 3}
     volume: 0.55

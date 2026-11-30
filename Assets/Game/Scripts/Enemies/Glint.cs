@@ -73,7 +73,7 @@ namespace Gloomdelve
             timer -= dt;
             if (state == State.Asleep)
             {
-                if (SeesPlayer(wakeRange) && p.Center.y <= Center.y + 1f) { state = State.Fly; anim?.Play(animFly); Sfx.Play("bat", pos, 0.7f, 1.6f); }
+                if (SeesPlayer(wakeRange) && p.Center.y <= Center.y + 1f) { state = State.Fly; anim?.Play(animFly); Sfx.Play("glint_wake", pos, 0.7f, 1.6f); }
                 return;
             }
             if (stunTimer > 0f) { state = State.Fly; }
@@ -97,7 +97,7 @@ namespace Gloomdelve
                         {
                             state = State.Aim; timer = aimTime;
                             aimDir = dir;
-                            Sfx.Play("gem", pos, 0.6f, 1.8f);
+                            Sfx.Play("beam_charge", pos, 0.6f, 1.8f);
                         }
                     }
                     else desired = new Vector2(0f, Mathf.Sin(bobT));
@@ -115,7 +115,7 @@ namespace Gloomdelve
                         state = State.Fire; timer = fireTime;
                         hitPlayer = false;
                         Beams++;
-                        Sfx.Play("flame", pos, 0.8f, 1.8f);
+                        Sfx.Play("light_beam", pos, 0.8f, 1.8f);
                     }
                     break;
                 case State.Fire:

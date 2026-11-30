@@ -22,6 +22,10 @@ namespace Gloomdelve
 
         public bool Primed => primed;
 
+        // a beetle, not a snake: its shell clicks as it gathers, and its mandibles clank shut
+        protected override string RearSound => "beetle_click";
+        protected override string BiteSound => "metal_clank";
+
         Bomb NearestBomb()
         {
             Bomb best = null; float bd = smellRange * smellRange;

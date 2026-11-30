@@ -84,6 +84,8 @@ namespace Gloomdelve
         public bool gliding;
         /// <summary>In the water (most of the body under its surface): swimming, not walking. splashed: came in this step.</summary>
         public bool swimming, splashed;
+        /// <summary>A swimming stroke was taken this step (jump in the water).</summary>
+        public bool stroked;
         public float landImpact, fallDistance;
 
         public static MotorState At(Vector2 p) =>
@@ -98,7 +100,7 @@ namespace Gloomdelve
     {
         public static void Step(ref MotorState s, in MotorInput i, TileGrid g, MotorStats st, float dt)
         {
-            s.landed = s.jumpedThisStep = s.grabbedThisStep = s.hitSpikes = s.hitWall = false;
+            s.landed = s.jumpedThisStep = s.grabbedThisStep = s.hitSpikes = s.hitWall = s.stroked = false;
             s.landImpact = 0f; s.fallDistance = 0f;
 
             s.jumpBuffer = Mathf.Max(0f, s.jumpBuffer - dt);
@@ -321,7 +323,7 @@ namespace Gloomdelve
             }
             else
             {
-                if (!stunned && s.jumpBuffer > 0f) { s.jumpBuffer = 0f; s.vel.y = Mathf.Max(s.vel.y, st.swimUpSpeed * mult * 1.2f); s.grounded = false; }      // a stroke
+                if (!stunned && s.jumpBuffer > 0f) { s.jumpBuffer = 0f; s.vel.y = Mathf.Max(s.vel.y, st.swimUpSpeed * mult * 1.2f); s.grounded = false; s.stroked = true; }      // a stroke
                 if (s.jumping && s.vel.y <= st.swimUpSpeed) s.jumping = false;
                 if (!s.jumping)
                 {

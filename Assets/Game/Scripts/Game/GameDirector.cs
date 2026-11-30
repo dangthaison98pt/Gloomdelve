@@ -231,14 +231,14 @@ namespace Gloomdelve
             }
             // Oswin's lost letter: the level that holds a caged villager says so as it begins (the map marks the cage)
             { string note = LetterNote(); if (note != null) hud.ShowMessage(note, 7f); }
-            if (mended) hud.ShowMessage($"Your Mending Charm: +{run.stats.mend} health.", 3f);
+            if (mended) { hud.ShowMessage($"Your Mending Charm: +{run.stats.mend} health.", 3f); Sfx.PlayUI("heal"); }
             if (chestGear != null)
                 hud.ShowMessage("A chest stands by the gate. This place asks for what is in it: open it before you go on.", 7f);
             if (grantedGear)
             {
                 var g = config.FindGear(Stage.area.grantGear);
                 hud.ShowMessage($"New gear: {g.displayName.ToUpperInvariant()}!  Hold [gear] to equip it.  {g.description}", 7f);
-                Sfx.PlayUI("idol");
+                Sfx.PlayUI("item_get");
             }
             string line = $"seed {run.seed} stage {Stage.displayName} levelSeed {Level.seed} attempts {Level.attempts} ok={Level.validation?.ok}";
             Debug.Log("[Game] " + line);
@@ -526,7 +526,7 @@ namespace Gloomdelve
             {
                 // the last hall has no way out: the stone in hand, the run is won and the way home is the ending itself
                 hud.ShowBanner("THE SUNSTONE IS YOURS", "", 2.5f);
-                Sfx.PlayUI("idol");
+                Sfx.PlayUI("sunstone_lift");
                 if (Stage != null && Stage.kind == LevelKind.Final) StartCoroutine(VictoryAfter(1.4f));
                 return;
             }
@@ -670,7 +670,7 @@ namespace Gloomdelve
                 // the first time through the gate a new climber learns the way first: the tutorial (the village's run
                 // waits meanwhile, and is taken up again after it)
                 if (ScreenFade.Busy) return;
-                Sfx.Play("land", p.pos);
+                Sfx.Play("gate_open", p.pos);
                 ScreenFade.Through(() => GoToTutorial(run), 0.22f, 0.18f, 0.35f);
                 return;
             }
@@ -680,7 +680,7 @@ namespace Gloomdelve
                 // out of the village gate: the night on the mountain begins (the first level was built meanwhile)
                 // ... through the same short fade as a house door, not a hard cut
                 if (ScreenFade.Busy) return;
-                Sfx.Play("land", p.pos);
+                Sfx.Play("gate_open", p.pos);
                 ScreenFade.Through(() =>
                 {
                     run.inVillage = false;
@@ -842,7 +842,7 @@ namespace Gloomdelve
                 Run.ropes = Mathf.Max(Run.ropes, 3);
                 TutorialRespawns++;
                 Fx.Sparks(Player.Center, new Color(0.8f, 0.92f, 1f), 20, 4f);
-                Sfx.Play("idol", Player.pos);
+                Sfx.Play("revive", Player.pos);
                 if (spirit != null) spirit.AfterFall();
                 yield break;
             }
@@ -895,7 +895,7 @@ namespace Gloomdelve
             Paused = p;
             Time.timeScale = p ? 0f : 1f;
             if (p) { pauseMenu.Show(Run); Sfx.PlayUI("menu_select"); }
-            else pauseMenu.Hide();
+            else { pauseMenu.Hide(); Sfx.PlayUI("ui_back"); }
             input?.ClearLatches();
         }
 

@@ -177,9 +177,9 @@ namespace Gloomdelve
                         // her moves, in random order: breach (twice as often), spit, brood
                         int k = NextMove(0, 1, 0, 2);
                         if (k == 3 && (summonTimer > 0f || CountAlive<Scarab>() >= maxMinions)) k = 1;
-                        if (k == 1) { state = State.Spit; timer = spitTell; Tell(); anim?.Play(animRear); Sfx.Play("brute", pos, 1f, 1.3f); }
+                        if (k == 1) { state = State.Spit; timer = spitTell; Tell(); anim?.Play(animRear); Sfx.Play("queen_screech", pos, 1f, 1.3f); }
                         else if (k == 3) { Brood(p); summonTimer = summonCooldown; timer = Rest(actionGap); }
-                        else { state = State.Dive; timer = diveTime; Tell(); Sfx.Play("toad", pos, 1f, 0.5f); Fx.Dust(pos, 8); }
+                        else { state = State.Dive; timer = diveTime; Tell(); Sfx.Play("sand_dive", pos, 1f, 0.5f); Fx.Dust(pos, 8); }
                     }
                     break;
                 case State.Dive:
@@ -223,7 +223,7 @@ namespace Gloomdelve
                         BreakSlabs();
                         Fx.Shake(0.5f);
                         Fx.Debris(new Vector2(pos.x, floorY + 0.3f), Sand, 14);
-                        Sfx.Play("brute", pos, 1f, 0.7f);
+                        Sfx.Play("sand_burst", pos, 1f, 0.7f);
                     }
                     break;
                 case State.Breach:
@@ -275,7 +275,7 @@ namespace Gloomdelve
                 if (e != null) e.facing = p.pos.x > e.pos.x ? 1 : -1;
                 if (e is Enemy en) en.summoned = true;
             }
-            Sfx.Play("toad", pos, 1f, 1.5f);
+            Sfx.Play("queen_screech", pos, 1f, 1.5f);
         }
 
         public override bool TakeDamage(in DamageInfo d)
@@ -289,7 +289,7 @@ namespace Gloomdelve
             p.Shove(new Vector2(away * 9f, 10f), 0.35f);
             Fx.Shake(0.4f);
             Fx.Debris(new Vector2(pos.x, pos.y + size.y), Sand, 10);
-            Sfx.Play("brute", pos, 1f, 0.9f);
+            Sfx.Play("queen_screech", pos, 1f, 0.9f);
         }
     }
 }

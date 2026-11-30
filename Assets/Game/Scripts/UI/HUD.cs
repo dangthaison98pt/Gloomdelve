@@ -154,6 +154,7 @@ namespace Gloomdelve
             if (card == null && cards.Count > 0 && !covered && introT < 0f && bannerT <= 0f)
             {
                 card = cards.Dequeue();
+                Sfx.PlayUI("item_get", 0.7f);
                 card.t = ReadTime(card.text) + 0.5f;
                 // A new thing is worth reading, and there is no reading in the middle of a fight: the game stands
                 // still until the card is put away with a button. (The test bots press nothing: for them it passes.)
@@ -281,6 +282,7 @@ namespace Gloomdelve
         /// or until the player walks away.</summary>
         public void ShowNote(string text, float seconds)
         {
+            if (heldNoteT <= 0f || heldNote != text) Sfx.PlayUI("sign_read", 0.6f);
             heldNote = text; heldNoteT = seconds; heldTalkT = 0f;
             if (dir != null && dir.Player != null) heldAt = dir.Player.pos;
             promptPop = 0f;
@@ -355,6 +357,16 @@ namespace Gloomdelve
         public bool TalkLocked => heldTalkT > 0f && talkLocked;
         /// <summary>The words up are a companion's (the tutorial's spirit): they go along with the player.</summary>
         public bool TalkFollows => heldTalkT > 0f && talkFollows;
+        /// <summary>One blip of a speaker's voice (Glim has a bell of its own; everyone else a pitch from their name).</summary>
+        static void Voice(string speaker)
+        {
+            if (AudioManager.Instance == null) return;
+            if (speaker == "Glim") { AudioManager.Instance.Play("glim_voice", null, 0.5f, 1f); return; }
+            int h = 0;
+            if (!string.IsNullOrEmpty(speaker)) foreach (char c in speaker) h = h * 31 + c;
+            AudioManager.Instance.Play("talk_blip", null, 0.5f, 0.8f + (Mathf.Abs(h) % 9) * 0.06f);
+        }
+
         public bool TalkTyping => heldTalkT > 0f && heldSpeech != null && talkShown < heldSpeech.Length;
         public int TalkPage => talkPage;
         public int TalkPages => talkPages.Count;
@@ -364,8 +376,9 @@ namespace Gloomdelve
         {
             if (heldTalkT <= 0f || talkLocked) return;
             if (TalkTyping) { talkShown = heldSpeech.Length; return; }
-            if (talkPage + 1 < talkPages.Count) { talkPage++; heldSpeech = talkPages[talkPage]; talkShown = 0f; Sfx.PlayUI("menu_select", 0.5f); return; }
+            if (talkPage + 1 < talkPages.Count) { talkPage++; heldSpeech = talkPages[talkPage]; talkShown = 0f; Sfx.PlayUI("talk_next", 0.5f); return; }
             heldTalkT = 0f;
+            Sfx.PlayUI("talk_close", 0.5f);
             var done = talkHeardOut; talkHeardOut = null;
             done?.Invoke();
         }
@@ -674,11 +687,20 @@ namespace Gloomdelve
             QuestUpdate(covered);
             heldTalkT = heldTalkT > 0f ? 1f : 0f;      // (somebody's words wait to be read: only the button or walking off ends them)
             if (hiddenSign != null && hiddenSign != prompt) hiddenSign = null;       // left the sign: next time it shows again
+            bool signWas = SignUp;
             SignUp = note != null && hiddenSign == null;
+            if (SignUp && !signWas && heldNoteT <= 0f) Sfx.PlayUI("sign_read", 0.6f);
             if (note != null && hiddenSign != null) note = null;
             bool written = false;
             if (heldNoteT > 0f) { note = heldNote; said = null; who = null; }
-            else if (heldTalkT > 0f) { said = heldSpeech; who = heldSpeaker; note = null; written = true; talkShown += dt * talkSpeed; }
+            else if (heldTalkT > 0f)
+            {
+                said = heldSpeech; who = heldSpeaker; note = null; written = true;
+                int before = (int)talkShown;
+                talkShown += dt * talkSpeed;
+                int now = Mathf.Min((int)talkShown, heldSpeech != null ? heldSpeech.Length : 0);
+                if (now > before && now % 2 == 0 && char.IsLetterOrDigit(heldSpeech[now - 1])) Voice(heldSpeaker);
+            }
             if (keepTalk && covered && !talkAside) said = null;        // (waits under the pause screen)
             TalkAside(talkAside);
             if (prompt != shownPrompt) { shownPrompt = prompt; promptPop = 0f; }

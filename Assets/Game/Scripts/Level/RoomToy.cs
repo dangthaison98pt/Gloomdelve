@@ -239,7 +239,7 @@ namespace Gloomdelve
                     if (sr != null) sr.flipX = to.x > pos.x;
                     if (hop)
                     {
-                        if (hopT < 0f) { hopT = 0f; hopFrom = pos; Sfx.Play("jump", pos, 0.25f, 1.8f); }
+                        if (hopT < 0f) { hopT = 0f; hopFrom = pos; Sfx.Play("paw_hop", pos, 0.25f, 1.8f); }
                         hopT += dt / 0.4f;
                         float k = Mathf.Clamp01(hopT);
                         pos = Vector2.Lerp(hopFrom, to, k) + new Vector2(0f, Mathf.Sin(k * Mathf.PI) * 0.55f);

@@ -104,7 +104,7 @@ namespace Gloomdelve
                         vel = new Vector2(facing * pounceSpeedX * haste, pounceSpeedY);
                         grounded = false;
                         pounceT = pounceCooldown / haste;
-                        Sfx.Play("jump", pos, 0.6f, 1.6f);
+                        Sfx.Play("beetle_click", pos, 0.6f, 1.6f);
                     }
                 }
                 else if (Melee(dt, near, biteWindup, biteTime, biteRecover))

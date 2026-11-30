@@ -24,7 +24,7 @@ namespace Gloomdelve
             if (p == null || p.World == null || Time.time < readyAt) return;
             readyAt = Time.time + Rest;
             p.PlayThrowAnim(0.3f);
-            Sfx.Play("whip", p.pos, 0.9f, 0.6f);
+            Sfx.Play("heavy_swing", p.pos, 0.9f, 0.6f);
             var def = p.World.config != null ? p.World.config.FindGear(Story.HammerGear) : null;
             HammerSwing.Begin(p, def != null ? (def.inHand != null ? def.inHand : def.icon) : null);
         }

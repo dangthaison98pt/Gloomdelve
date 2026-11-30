@@ -227,7 +227,7 @@ namespace Gloomdelve
             var dir = GameDirector.Instance;
             var hud = dir != null ? dir.hud : null;
             if (hud != null) hud.Gain(part, name, Icon(cfg, part), 1, $"{about}\n\n{have} of 3.", true);
-            Sfx.PlayUI("idol");
+            Sfx.PlayUI("item_get");
             QuestLog.Notify(QuestTrigger.Obtain, part);
             if (have < 3 || run.gear.Contains(HammerGear)) return;
             run.gear.Add(HammerGear);

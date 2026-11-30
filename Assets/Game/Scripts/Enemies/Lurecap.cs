@@ -66,7 +66,7 @@ namespace Gloomdelve
             anim?.Play(animIdle);
             if (glow != null) glow.SetColor(awakeGlow);
             Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.35f), "!", new Color(1f, 0.5f, 0.4f), 0.45f);
-            Sfx.Play("toad", pos, 0.8f, 1.3f);
+            Sfx.Play("shroom_wake", pos, 0.8f, 1.3f);
         }
 
         public override bool TakeDamage(in DamageInfo d)

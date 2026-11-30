@@ -228,7 +228,7 @@ namespace Gloomdelve
                     {
                         act = Act.Charge; timer = 4f;
                         size = new Vector2(size.x, chargeHeight);
-                        Sfx.Play("brute", pos, 1f, 0.8f);
+                        Sfx.Play("eclipse_roar", pos, 1f, 0.8f);
                     }
                     break;
                 case Act.Charge:
@@ -316,11 +316,11 @@ namespace Gloomdelve
             {
                 case MoveSweep:
                     act = Act.SweepTell; timer = sweepTell * (Cracked ? 0.8f : 1f);
-                    Tell(); Sfx.Play("toad", pos, 1f, 0.6f);
+                    Tell(); Sfx.Play("eclipse_tell", pos, 1f, 0.6f);
                     break;
                 case MoveCharge:
                     act = Act.ChargeTell; timer = chargeTell;
-                    Tell(); Sfx.Play("toad", pos, 1f, 0.45f);
+                    Tell(); Sfx.Play("eclipse_tell", pos, 1f, 0.45f);
                     break;
                 default:
                 {
@@ -328,7 +328,7 @@ namespace Gloomdelve
                     vel = new Vector2(Mathf.Clamp(p.pos.x - pos.x, -leapReach, leapReach) / air, leapVelocity);
                     grounded = false;
                     act = Act.Leap;
-                    Sfx.Play("brute", pos, 1f, 1.1f);
+                    Sfx.Play("eclipse_roar", pos, 1f, 1.1f);
                     break;
                 }
             }
@@ -347,7 +347,7 @@ namespace Gloomdelve
             Fx.Sparks(Chest, Gold, 12, 6f);
             LevelLighting.Flash(Chest, Gold, 4f, 1.1f, 0.15f);
             Fx.Shake(0.25f);
-            Sfx.Play("whip", pos, 1f, 0.5f);
+            Sfx.Play("heavy_swing", pos, 1f, 0.5f);
         }
 
         void SweepHit(PlayerController p)
@@ -387,7 +387,7 @@ namespace Gloomdelve
             Tell();
             Fx.Shake(0.6f);
             Sfx.Play("crack", pos);
-            Sfx.Play("brute", pos, 1f, 0.5f);
+            Sfx.Play("eclipse_roar", pos, 1f, 0.5f);
         }
 
         /// <summary>Burning (the charge): its picture is drawn at full brightness whatever the light of the hall, and back.</summary>
@@ -410,7 +410,7 @@ namespace Gloomdelve
             Fx.Shake(0.9f);
             LevelLighting.Flash(Chest, Gold, 14f, 2.2f, 0.8f);
             Sfx.Play("explosion", pos, 0.9f, 0.7f);
-            Sfx.Play("wraith", pos, 0.9f, 0.7f);
+            Sfx.Play("eclipse_roar", pos, 0.9f, 0.7f);
             Fx.Text(new Vector2(pos.x, pos.y + coreSize.y + 1f), "ECLIPSE", Gold, 1.8f);
 
             form = 2;
@@ -554,7 +554,7 @@ namespace Gloomdelve
                     bool a = MoveHand(0, new Vector2(leftX + handSize.x * 0.5f, floorY), 24f, dt);
                     bool b = MoveHand(1, new Vector2(rightX - handSize.x * 0.5f, floorY), 24f, dt);
                     if (!(a && b) && capT > 0f) timer = Mathf.Max(timer, clapTell);       // the warning runs once both are in place
-                    if (timer <= 0f) { act = Act.Clap; handLive[0] = handLive[1] = true; handHit = false; Sfx.Play("brute", pos, 1f, 1.4f); }
+                    if (timer <= 0f) { act = Act.Clap; handLive[0] = handLive[1] = true; handHit = false; Sfx.Play("eclipse_roar", pos, 1f, 1.4f); }
                     break;
                 }
                 case Act.Clap:
@@ -613,7 +613,7 @@ namespace Gloomdelve
                         Show(true);
                         hand[0] = handPrev[0] = HandRest(0); hand[1] = handPrev[1] = HandRest(1);
                         Fx.Sparks(Chest, Gold, 16, 5f);
-                        Sfx.Play("wraith", pos, 0.8f, 1.5f);
+                        Sfx.Play("teleport_blink", pos, 0.8f, 1.5f);
                         BeginSlam(p, slamTell * 0.7f);          // it comes back with a hand already raised
                     }
                     break;
@@ -659,17 +659,17 @@ namespace Gloomdelve
                     break;
                 case MoveClap:
                     act = Act.ClapTell; timer = clapTell; capT = 2.2f;
-                    Tell(); Sfx.Play("toad", pos, 1f, 0.5f);
+                    Tell(); Sfx.Play("eclipse_tell", pos, 1f, 0.5f);
                     break;
                 case MoveNova:
                     act = Act.NovaTell; timer = novaTell; markT = 0f;
-                    Tell(); Sfx.Play("toad", pos, 1f, 0.35f);
+                    Tell(); Sfx.Play("eclipse_tell", pos, 1f, 0.35f);
                     break;
                 default:
                 {
                     Blinks++;
                     Fx.Sparks(Chest, Gold, 16, 5f);
-                    Sfx.Play("wraith", pos, 0.8f, 1.2f);
+                    Sfx.Play("teleport_blink", pos, 0.8f, 1.2f);
                     // it will be over the player, a little to the side they are not looking
                     float x = Mathf.Clamp(p.pos.x - p.facing * 2.5f, leftX + HalfW + 0.2f, rightX - HalfW - 0.2f);
                     pos = prevPos = new Vector2(x, HoverY);
@@ -685,7 +685,7 @@ namespace Gloomdelve
             // the hand on the player's side
             slamHand = p != null && p.pos.x < pos.x ? 0 : 1;
             act = Act.SlamTell; timer = tell; capT = 1.4f; markT = 0f;
-            Sfx.Play("toad", pos, 1f, 0.7f);
+            Sfx.Play("eclipse_tell", pos, 1f, 0.7f);
         }
 
         void Show(bool on)
@@ -727,7 +727,7 @@ namespace Gloomdelve
                 beamLegSr.enabled = false;
             }
             Fx.Text(new Vector2(beamX, floorY + 2.2f), "!", Gold, beamTell + 0.2f);
-            Sfx.Play("wraith", pos, 0.7f, 1.7f);
+            Sfx.Play("beam_charge", pos, 0.7f, 1.7f);
             PlantStakes();
         }
 
@@ -777,7 +777,7 @@ namespace Gloomdelve
             Fx.Sparks(at, new Color(1f, 0.97f, 0.8f), 26, 10f);
             LevelLighting.Flash(at, new Color(1f, 0.95f, 0.75f), stakeBlastRadius * 3f, 2.4f, 0.35f);
             Fx.Shake(0.4f);
-            Sfx.Play("wraith", at, 0.9f, 1.9f);
+            Sfx.Play("light_burst", at, 0.9f, 1.9f);
             Sfx.Play("crack", at, 0.8f, 1.3f);
             if (p == null || p.IsDead) return;
             Vector2 away = p.Center - at;

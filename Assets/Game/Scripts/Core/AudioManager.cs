@@ -62,27 +62,55 @@ namespace Gloomdelve
             if (e == null || e.clips == null || e.clips.Length == 0) return;
             float now = Time.unscaledTime;
             if (lastPlayed.TryGetValue(id, out var t) && now - t < e.minInterval) return;
-            lastPlayed[id] = now;
 
-            float vol = e.volume * volume;
-            if (worldPos.HasValue)
+            float vol = e.volume * volume, pan = 0f;
+            if (worldPos.HasValue && Ear(out var ear))
             {
-                var cam = Camera.main;
-                if (cam != null)
-                {
-                    float d = Vector2.Distance(cam.transform.position, worldPos.Value);
-                    vol *= Mathf.Clamp01(1f - (d - 10f) / 14f);
-                    if (vol <= 0.01f) return;
-                }
+                // heard from where the player is: full near them, fading to nothing at the edge of its reach (most
+                // things go quiet about where the screen ends), and a little to the side it comes from
+                vol *= Falloff(e, Vector2.Distance(ear, worldPos.Value));
+                if (vol <= 0.01f) return;
+                pan = Mathf.Clamp((worldPos.Value.x - ear.x) / Range(e), -1f, 1f) * 0.5f;
             }
+            lastPlayed[id] = now;
             var s = SaveSystem.Settings;
             var src = pool[next];
             next = (next + 1) % pool.Length;
+            src.panStereo = pan;
             src.clip = e.clips[Random.Range(0, e.clips.Length)];
             src.volume = Mathf.Clamp01(vol * s.masterVolume * s.sfxVolume);
             src.pitch = pitch * (1f + Random.Range(-e.pitchJitter, e.pitchJitter));
             src.Play();
         }
+
+        /// <summary>How far from the player a sound is heard, in cells, unless its library entry says otherwise
+        /// (about to the edge of the screen: a creature out of sight is not heard).</summary>
+        public const float HearRange = 11f;
+
+        /// <summary>Where sounds are heard from: the player, or the camera when there is none.</summary>
+        static bool Ear(out Vector2 at)
+        {
+            var d = GameDirector.Instance;
+            if (d != null && d.Player != null) { at = d.Player.Center; return true; }
+            var cam = Camera.main;
+            at = cam != null ? (Vector2)cam.transform.position : Vector2.zero;
+            return cam != null;
+        }
+
+        /// <summary>How loud a sound of this library entry is at this distance from the player (0 - 1).</summary>
+        public float Reach(string id, float distance) => Falloff(library != null ? library.Get(id) : null, distance);
+
+        static float Range(SfxLibrary.Entry e) => e != null && e.hearRange > 0f ? e.hearRange : HearRange;
+
+        static float Falloff(SfxLibrary.Entry e, float distance)
+        {
+            float range = Range(e), near = range * 0.35f;
+            float k = Mathf.Clamp01(1f - (distance - near) / (range - near));
+            return k * k;
+        }
+
+        /// <summary>When the sound was last started (unscaled seconds; -1 = never).</summary>
+        public float LastPlayed(string id) => lastPlayed.TryGetValue(id, out var t) ? t : -1f;
 
         public void PlayMusic(string id)
         {

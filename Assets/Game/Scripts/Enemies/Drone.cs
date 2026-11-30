@@ -67,7 +67,7 @@ namespace Gloomdelve
                 aim = aimTime;
                 anim?.Play(animAim);
                 Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.3f), "!", new Color(1f, 0.4f, 0.3f), 0.45f);
-                Sfx.Play("warning", pos, 0.4f, 1.6f);
+                Sfx.Play("drone_lock", pos, 0.4f, 1.6f);
             }
         }
 
@@ -78,7 +78,7 @@ namespace Gloomdelve
             Vector2 to = p.Center - Center;
             shot.vel = (to.sqrMagnitude > 0.0001f ? to.normalized : Vector2.down) * boltSpeed;
             shot.owner = this;
-            Sfx.Play("throw", pos, 0.7f, 1.7f);
+            Sfx.Play("laser_bolt", pos, 0.7f, 1.7f);
         }
     }
 }

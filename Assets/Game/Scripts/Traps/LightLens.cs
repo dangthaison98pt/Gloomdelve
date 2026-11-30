@@ -66,7 +66,7 @@ namespace Gloomdelve
                 lastPhase = ph;
                 floorY = FloorBelow();
                 hitPlayer = false;
-                if (ph == 2) Sfx.Play("flame", pos, 0.7f, 1.6f);
+                if (ph == 2) Sfx.Play("light_beam", pos, 0.7f, 1.6f);
             }
             if (ph != 2) return;
             var column = new Rect(pos.x - beamWidth * 0.5f, floorY, beamWidth, pos.y - floorY);

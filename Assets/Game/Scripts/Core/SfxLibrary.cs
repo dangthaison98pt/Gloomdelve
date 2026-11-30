@@ -15,6 +15,7 @@ namespace Gloomdelve
             [Range(0, 2)] public float volume = 1f;
             [Range(0, 0.5f)] public float pitchJitter = 0.06f;
             [Tooltip("Minimum seconds between two plays of this sound.")] public float minInterval = 0.03f;
+            [Tooltip("How far from the player it is heard, in cells (0 = the usual reach, AudioManager.HearRange). Full volume within the nearest third, nothing beyond. A blast or a boss reaches further than a bat.")] public float hearRange;
         }
 
         [Serializable]

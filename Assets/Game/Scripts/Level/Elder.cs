@@ -47,7 +47,7 @@ namespace Gloomdelve
             if (!Villagers.Enabled) return;
             var dir = GameDirector.Instance;
             var hud = dir != null ? dir.hud : null;
-            Sfx.PlayUI("menu_select", 0.8f);
+            Sfx.PlayUI("talk_open", 0.8f);
             // a quest has something for him to say: it is done with this step once he has been heard to the end
             if (QuestLog.TalkStep(QuestId, out var step))
             {
@@ -85,7 +85,7 @@ namespace Gloomdelve
             var dir = GameDirector.Instance;
             if (index == 1 && dir != null && dir.villageShop != null)
             {
-                Sfx.PlayUI("menu_select", 0.8f);
+                Sfx.PlayUI("talk_open", 0.8f);
                 dir.villageShop.Open(ElderName, BagLine, VillageShopPanel.BagWork(World.config));
                 return;
             }

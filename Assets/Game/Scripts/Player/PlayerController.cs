@@ -353,6 +353,27 @@ namespace Gloomdelve
                 runDustTimer -= GameConst.Dt;
                 if (runDustTimer <= 0f) { runDustTimer = 0.2f; Fx.Dust(pos - new Vector2(facing * 0.2f, 0f), 1); }
             }
+            // footsteps: quicker when running; the first one comes soon after setting off
+            if (grounded && !motor.swimming && motor.mode == MotorMode.Normal && Mathf.Abs(vel.x) > 1.5f)
+            {
+                stepTimer -= GameConst.Dt;
+                if (stepTimer <= 0f) { stepTimer = Mathf.Abs(vel.x) > 4f ? 0.27f : 0.36f; Sfx.Play("step", pos, 0.55f); }
+            }
+            else stepTimer = 0.08f;
+            // on a ladder or a rope: the grip, then a creak for each rung while moving along it
+            if (motor.mode == MotorMode.Climb)
+            {
+                if (prevMode != MotorMode.Climb) { Sfx.Play("ladder_grab", pos); climbStepTimer = 0.25f; }
+                else if (Mathf.Abs(motor.vel.y) > 0.5f) { climbStepTimer -= GameConst.Dt; if (climbStepTimer <= 0f) { climbStepTimer = 0.28f; Sfx.Play("ladder_step", pos, 0.6f); } }
+            }
+            // water: a stroke, and coming up out of it
+            if (motor.stroked) Sfx.Play("swim_stroke", pos, 0.7f);
+            bool wetNow = World.Grid.InWater(pos.x, pos.y + 0.2f);
+            if (wasWet && !wetNow && vel.y > 0f) Sfx.Play("water_exit", pos, 0.6f);
+            wasWet = wetNow;
+            // the glider catching the air
+            if (motor.gliding && !wasGliding) Sfx.Play("glider_open", pos, 0.7f);
+            wasGliding = motor.gliding;
             if (motor.landed)
             {
                 float hard = Mathf.Clamp01(-motor.landImpact / 16f);
@@ -396,7 +417,7 @@ namespace Gloomdelve
             Dashes++;
             squash = new Vector2(1.35f, 0.72f);
             Fx.Dust(pos, 4);
-            Sfx.Play("throw", pos, 0.8f, 1.7f);
+            Sfx.Play("dash", pos, 0.8f, 1.7f);
         }
 
         void EndDash()
@@ -764,13 +785,14 @@ namespace Gloomdelve
             if (d.type == DamageType.Fire && Run.stats.fireGuard > 0f && (d.source is FlameVent || d.source is FirePatch))
             {
                 Fx.Smoke(Center, 2);
+                if (World.Frame % 20 == 0) Sfx.Play("fizzle", pos, 0.6f);
                 return false;
             }
             // an Antidote Vial: venom does one less
             if (Run.stats.venomGuard > 0f && d.source is BossShot vs && vs.displayName == "venom" && amount < 99)
             {
                 amount--;
-                if (amount <= 0) { Fx.Sparks(Center, new Color(0.6f, 1f, 0.5f), 6, 3f); invuln = Mathf.Max(invuln, 0.4f); return false; }
+                if (amount <= 0) { Fx.Sparks(Center, new Color(0.6f, 1f, 0.5f), 6, 3f); Sfx.Play("fizzle", pos, 0.6f, 1.4f); invuln = Mathf.Max(invuln, 0.4f); return false; }
             }
             // an Iron Cap: something falling on the head does one less (a blow it takes all of glances off with a clank)
             if (d.type == DamageType.Falling && Run.stats.headGuard > 0f && amount < 99)
@@ -778,7 +800,7 @@ namespace Gloomdelve
                 amount--;
                 if (amount <= 0)
                 {
-                    Sfx.Play("hit", pos, 0.8f, 1.6f);       // (high: metal)
+                    Sfx.Play("metal_clank", pos, 0.8f, 1.6f);       // (high: metal)
                     Fx.Sparks(Center + Vector2.up * 0.5f, new Color(0.85f, 0.85f, 0.9f), 6, 3f);
                     invuln = Mathf.Max(invuln, 0.4f);
                     return false;
@@ -868,7 +890,7 @@ namespace Gloomdelve
             if (confused <= 0f)
             {
                 Fx.Text(Center + Vector2.up * 0.9f, "DIZZY", new Color(0.7f, 1f, 0.5f), 0.9f);
-                Sfx.Play("shatter", pos, 0.35f, 0.6f);
+                Sfx.Play("dizzy", pos, 0.35f, 0.6f);
             }
             confused = Mathf.Max(confused, seconds);
         }
@@ -882,7 +904,7 @@ namespace Gloomdelve
             slowTimer = Mathf.Max(slowTimer, seconds);
             if (already) return;
             Fx.Text(Center + Vector2.up * 0.9f, "SLOWED", new Color(0.7f, 0.9f, 1f), 0.8f);
-            Sfx.Play("shatter", pos, 0.4f, 1.7f);
+            Sfx.Play("sticky", pos, 0.4f, 1.7f);
         }
 
         /// <summary>Frozen solid for a moment: no damage, but no control either.</summary>
@@ -892,7 +914,7 @@ namespace Gloomdelve
             frozen = Mathf.Max(frozen, seconds);
             stunTimer = Mathf.Max(stunTimer, seconds);
             Fx.Text(Center + Vector2.up * 0.9f, "FROZEN", new Color(0.7f, 0.9f, 1f), 1f);
-            Sfx.Play("shatter", pos, 0.6f, 1.4f);
+            Sfx.Play("freeze", pos, 0.6f, 1.4f);
         }
 
         public override void OnExplosion(Vector2 center, float radius, Entity source, int generation, int damage)
@@ -959,7 +981,7 @@ namespace Gloomdelve
             Fx.Sparks(at, new Color(1f, 0.86f, 0.55f), 24, 6f);
             Fx.Sparks(Center, new Color(1f, 0.95f, 0.8f), 18, 4f);
             LevelLighting.Flash(Center, new Color(1f, 0.85f, 0.55f), 7f, 2f, 0.7f);
-            Sfx.Play("idol", pos);
+            Sfx.Play("revive", pos);
             var gd = GameDirector.Instance;
             if (gd != null) gd.ShowMessage("Your Hearth Wisp gave its light for you. You rise again.");
             Revived++;
@@ -1039,7 +1061,8 @@ namespace Gloomdelve
 
         // squash & stretch of the sprite on jump / landing (visual only)
         Vector2 squash = Vector2.one;
-        float runDustTimer;
+        float runDustTimer, stepTimer, climbStepTimer;
+        bool wasWet, wasGliding;
 
         protected override void LateUpdate()
         {

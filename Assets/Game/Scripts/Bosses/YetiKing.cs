@@ -89,7 +89,7 @@ namespace Gloomdelve
             vel = new Vector2(Mathf.Clamp((p.pos.x - pos.x) * 1.1f, -6f, 6f), leapVelocity);
             grounded = false;
             leaping = true;
-            Sfx.Play("brute", pos, 1f, 1.2f);
+            Sfx.Play("yeti_roar", pos, 1f, 1.2f);
         }
 
         void EndSlide()
@@ -110,7 +110,7 @@ namespace Gloomdelve
                 Tell();
                 Fx.Text(new Vector2(Center.x, pos.y + fullHeight + 0.9f), "RAAAH!", Ice, 1f);
                 Fx.Shake(0.5f);
-                Sfx.Play("brute", pos, 1f, 0.6f);
+                Sfx.Play("yeti_roar", pos, 1f, 0.6f);
             }
             if (grounded && !sliding && punchT <= 0f) vel.x = Mathf.MoveTowards(vel.x, 0f, 14f * dt);
             // A frozen player is an invitation: whatever he was about to do, he drops it, runs in and punches.
@@ -122,7 +122,7 @@ namespace Gloomdelve
                 punchT = punchTime;
                 windup = 0f; icicleTell = 0f; boulderT = 0f;
                 Tell();
-                Sfx.Play("brute", pos, 1f, 1.3f);
+                Sfx.Play("yeti_roar", pos, 1f, 1.3f);
             }
             if (daze > 0f) { daze -= dt; anim?.Play(animIdle); }                 // hit the wall: open to attack
             else if (punchT > 0f)
@@ -160,7 +160,7 @@ namespace Gloomdelve
                 {
                     sliding = true; slideT = 3.5f; rebounded = false;
                     size = new Vector2(size.x, slideHeight);       // flat on his belly: low enough to jump
-                    Sfx.Play("brute", pos, 1f, 1.1f);
+                    Sfx.Play("yeti_roar", pos, 1f, 1.1f);
                 }
             }
             else if (icicleTell > 0f)
@@ -200,9 +200,9 @@ namespace Gloomdelve
                     timer = Rest(actionGap) * (Enraged ? enragedGap : 1f);
                     // his moves, in random order: snowballs, belly slide, snow boulder, penguin (or snowballs), leap, icicles
                     int kind = NextMove(0, 1, 2, 3, 4, 5);
-                    if (kind == 1) { slideTell = slideTellTime; Tell(); Sfx.Play("toad", pos, 1f, 0.5f); }
-                    else if (kind == 2) { boulderT = boulderTell; Tell(); Sfx.Play("toad", pos, 1f, 0.7f); timer = Rest(actionGap * 1.3f); }
-                    else if (kind == 5) { icicleTell = icicleTellTime; icicleX = Mathf.FloorToInt(p.pos.x); Tell(); Sfx.Play("brute", pos, 1f, 0.5f); }
+                    if (kind == 1) { slideTell = slideTellTime; Tell(); Sfx.Play("yeti_roar", pos, 1f, 0.5f); }
+                    else if (kind == 2) { boulderT = boulderTell; Tell(); Sfx.Play("yeti_roar", pos, 1f, 0.7f); timer = Rest(actionGap * 1.3f); }
+                    else if (kind == 5) { icicleTell = icicleTellTime; icicleX = Mathf.FloorToInt(p.pos.x); Tell(); Sfx.Play("yeti_roar", pos, 1f, 0.5f); }
                     else if (kind == 3 && summonTimer <= 0f && CountAlive<Penguin>() < maxPenguins) { Summon(p); summonTimer = summonCooldown; }
                     else if (kind == 4) Leap(p);
                     else { windup = windupTime; aim = p.Center; anim?.Play(animThrow); }
@@ -278,7 +278,7 @@ namespace Gloomdelve
             var e = World.SpawnById(minionId, new Vector2(x + 0.5f, y));
             if (e != null) e.facing = p.pos.x > e.pos.x ? 1 : -1;
             if (e is Enemy en) en.summoned = true;
-            Sfx.Play("toad", pos, 1f, 1.5f);
+            Sfx.Play("penguin_squawk", pos, 1f, 1.5f);
         }
     }
 }

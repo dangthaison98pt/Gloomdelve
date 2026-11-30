@@ -55,7 +55,7 @@ namespace Gloomdelve
             outToX = p.pos.x >= pos.x ? pos.x + 0.8f : pos.x - 0.8f;      // (they come back out on the side they went in)
             p.restingIn = this; p.restAngle = 0f; p.restCrawl = true;
             p.facing = p.motor.facing = pos.x >= p.pos.x ? 1 : -1;
-            Sfx.Play("land", pos, 0.35f, 1.4f);
+            Sfx.Play("crawl", pos, 0.35f, 1.4f);
         }
 
         public string HeldPrompt(PlayerController p) => null;

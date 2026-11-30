@@ -69,7 +69,7 @@ namespace Gloomdelve
             hitsLeft--;
             scale = Mathf.Max(startScale * 0.8f, scale - chipPerHit);
             Fx.Debris(Center, new Color(0.92f, 0.97f, 1f), 6);
-            Sfx.Play("hit", pos, 0.7f, 1.5f);
+            Sfx.Play("snow_crunch", pos, 0.7f, 1.5f);
             if (hitsLeft <= 0) Burst();
         }
 

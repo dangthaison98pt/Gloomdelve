@@ -272,7 +272,7 @@ namespace Gloomdelve
                     if (SeekS(targetS, seekSpeed * fast, dt))
                     {
                         Go(State.RunTell, runTell); Tell(); anim?.Play(animOpen);
-                        Sfx.Play("brute", pos, 1f, 1.3f);
+                        Sfx.Play("gear_grind", pos, 1f, 1.3f);
                         runDir = Mathf.Approximately(targetS, uA) ? -1 : 1;      // off the end of the track: down the wall, along the floor
                         runPasses = Enraged ? 2 : 1;
                         runLeft = 2f * uA + W;
@@ -301,7 +301,7 @@ namespace Gloomdelve
 
                 // ---- dive
                 case State.DiveSeek:
-                    if (SeekS(targetS, seekSpeed * fast, dt)) { Go(State.DiveTell, diveTell); Tell(); anim?.Play(animOpen); Sfx.Play("brute", pos, 1f, 0.8f); }
+                    if (SeekS(targetS, seekSpeed * fast, dt)) { Go(State.DiveTell, diveTell); Tell(); anim?.Play(animOpen); Sfx.Play("gear_grind", pos, 1f, 0.8f); }
                     break;
                 case State.DiveTell:
                     timer -= dt;
@@ -372,7 +372,7 @@ namespace Gloomdelve
                         moveTo = new Vector2(left ? L + 0.3f : R - 0.3f, floorY + wheelRadius);
                         wheelDir = left ? 1 : -1; wheelPasses = 2; travelled = 0f;
                         Go(State.WheelCurl, 0.6f); Tell();
-                        Sfx.Play("brute", pos, 1f, 0.6f);
+                        Sfx.Play("gear_grind", pos, 1f, 0.6f);
                     }
                     break;
                 case State.WheelCurl:

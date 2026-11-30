@@ -139,7 +139,7 @@ namespace Gloomdelve
             if (title != null) title.text = who ?? "";
             if (line != null) line.text = say ?? "";
             if (note != null) note.text = "";
-            if (!open) { savedScale = Time.timeScale > 0f ? Time.timeScale : 1f; Time.timeScale = 0f; openedAt = Time.unscaledTime; }
+            if (!open) { savedScale = Time.timeScale > 0f ? Time.timeScale : 1f; Time.timeScale = 0f; openedAt = Time.unscaledTime; Sfx.PlayUI("shop_open", 0.7f); }
             open = true;
             root.SetActive(true);
             var hudUp = GameDirector.Instance != null ? GameDirector.Instance.hud : null;

@@ -55,7 +55,7 @@ namespace Gloomdelve
             p.Shove(new Vector2(away * 12f, 8.5f), 0.45f);
             Fx.Shake(0.45f);
             Fx.Dust(pos, 8);
-            Sfx.Play("brute", pos, 1f, 0.9f);
+            Sfx.Play("boss_roar_big", pos, 1f, 0.9f);
         }
 
         /// <summary>Breaks the breakable tiles right in front of the charging brute (its whole height). True if any broke.</summary>
@@ -110,8 +110,8 @@ namespace Gloomdelve
                     {
                         // its moves, in random order: charge (twice as often), stomp that brings fire up, leap and slam
                         int k = NextMove(0, 1, 0, 2);
-                        if (k == 1) { state = State.Stomp; timer = stompTell; Tell(); Sfx.Play("brute", pos, 1f, 0.5f); }
-                        else { leapNext = k == 3; state = State.Windup; timer = leapNext ? windupTime * 0.8f : windupTime; if (leapNext) Tell(); Sfx.Play("brute", pos, 1f, 0.7f); }
+                        if (k == 1) { state = State.Stomp; timer = stompTell; Tell(); Sfx.Play("boss_roar_big", pos, 1f, 0.5f); }
+                        else { leapNext = k == 3; state = State.Windup; timer = leapNext ? windupTime * 0.8f : windupTime; if (leapNext) Tell(); Sfx.Play("boss_roar_big", pos, 1f, 0.7f); }
                     }
                     break;
                 case State.Windup:

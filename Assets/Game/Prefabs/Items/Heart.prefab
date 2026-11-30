@@ -147,7 +147,7 @@ MonoBehaviour:
   resource: health
   value: 1
   label: HP
-  sfx: buy
+  sfx: heal
   textColor: {r: 1, g: 0.45, b: 0.5, a: 1}
   gravity: 30
 --- !u!114 &8127252259231976080

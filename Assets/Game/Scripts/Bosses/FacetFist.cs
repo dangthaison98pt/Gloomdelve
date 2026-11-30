@@ -67,7 +67,7 @@ namespace Gloomdelve
                         // it stops where the player is now: the warning
                         mode = Mode.Hang; t = boss.hangTime;
                         Fx.Text(new Vector2(pos.x, pos.y + size.y + 0.4f), "!", new Color(1f, 0.85f, 0.3f), 0.45f);
-                        Sfx.Play("brute", pos, 0.9f, 1.3f);
+                        Sfx.Play("stone_grind", pos, 0.9f, 1.3f);
                     }
                     break;
                 }
@@ -98,7 +98,7 @@ namespace Gloomdelve
                             told = true; t = boss.sweepTell;
                             Fx.Text(new Vector2(pos.x, pos.y + size.y + 0.4f), "!", new Color(1f, 0.85f, 0.3f), 0.55f);
                             Fx.Shake(0.2f);
-                            Sfx.Play("brute", pos, 0.9f, 0.8f);
+                            Sfx.Play("stone_grind", pos, 0.9f, 0.8f);
                         }
                     }
                     else if (t <= 0f) { mode = Mode.Sweep; Sfx.Play("rumble", pos, 0.8f, 1.2f); }

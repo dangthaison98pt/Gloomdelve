@@ -293,7 +293,7 @@ namespace Gloomdelve
             grounded = false; landedHurt = false;
             state = State.Leap;
             Fx.Dust(pos, 6);
-            Sfx.Play("jump", pos, 1f, 0.5f);
+            Sfx.Play("boss_leap", pos, 1f, 0.5f);
         }
 
         void Land()

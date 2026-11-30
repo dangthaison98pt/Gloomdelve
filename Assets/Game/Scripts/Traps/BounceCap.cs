@@ -37,7 +37,7 @@ namespace Gloomdelve
             if (sr != null && squashSprite != null) sr.sprite = squashSprite;
             Fx.Debris(new Vector2(pos.x, pos.y + size.y), sporeColor, 8);
             LevelLighting.Flash(Center, sporeColor, 4.5f, 1.2f, 0.3f);
-            Sfx.Play("toad", pos, 0.8f, 0.7f);
+            Sfx.Play("boing", pos, 0.8f, 0.7f);
         }
     }
 }

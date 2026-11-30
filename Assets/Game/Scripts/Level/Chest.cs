@@ -101,7 +101,7 @@ namespace Gloomdelve
             if (Opened) return;
             Opened = true;
             if (sr != null && openSprite != null) sr.sprite = openSprite;
-            Sfx.Play("idol", pos);
+            Sfx.Play("chest_open", pos);
             Fx.Sparks(Center, new Color(1f, 0.9f, 0.4f), 16, 5f);
             if (gearId == Codex.Key)
             {

@@ -93,7 +93,7 @@ namespace Gloomdelve
             if (t < 0 || t >= Codex.Pages.Count || t == sel) return;
             sel = t;
             Refresh();
-            Sfx.PlayUI("menu_select", 0.6f);
+            Sfx.PlayUI("page_turn", 0.6f);
         }
 
         float wheel;
@@ -108,13 +108,14 @@ namespace Gloomdelve
             lastY = input != null ? input.MoveY : 0;
             root.SetActive(true);
             Refresh();
-            Sfx.PlayUI("menu_select");
+            Sfx.PlayUI("book_open");
         }
 
         public void Close()
         {
             if (!open) return;
             open = false;
+            Sfx.PlayUI("book_close");
             if (root != null) root.SetActive(false);
             Time.timeScale = savedScale;
             input?.ClearLatches();
@@ -144,7 +145,7 @@ namespace Gloomdelve
             if (t == sel) return;
             sel = t;
             Refresh();
-            Sfx.PlayUI("menu_select", 0.6f);
+            Sfx.PlayUI("page_turn", 0.6f);
         }
 
         /// <summary>To the next place (+1) or the one before (-1).</summary>
@@ -156,7 +157,7 @@ namespace Gloomdelve
             if (t == sel) return;
             sel = t;
             Refresh();
-            Sfx.PlayUI("menu_select", 0.6f);
+            Sfx.PlayUI("page_turn", 0.6f);
         }
 
         void Refresh()

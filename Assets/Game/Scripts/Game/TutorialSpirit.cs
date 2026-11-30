@@ -72,6 +72,7 @@ namespace Gloomdelve
             go.transform.position = s.at;
             Instance = s;
             Fx.Sparks(s.at, new Color(0.8f, 0.92f, 1f), 16, 3f);
+            Sfx.Play("glim_appear", s.at);
             return s;
         }
 
@@ -190,7 +191,7 @@ namespace Gloomdelve
         {
             // (said as somebody speaks: the player stands and listens, and the buttons read on)
             var h = Hud;
-            if (h != null) h.ShowTalk(SpiritName, text, 0f, () => { leaving = true; onGone = gone; });
+            if (h != null) h.ShowTalk(SpiritName, text, 0f, () => { leaving = true; onGone = gone; Sfx.Play("glim_vanish", at); });
             else { leaving = true; onGone = gone; }
         }
         Action onGone;
@@ -212,6 +213,7 @@ namespace Gloomdelve
                 if (reached >= 0 && !busy)
                 {
                     next = reached + 1;
+                    if (HasCheckpoint) Sfx.Play("checkpoint", p.pos, 0.7f);      // (a new place to come back to after a fall)
                     Checkpoint = lessons[reached].at; HasCheckpoint = true;
                     lesson = reached; step = 0;
                     StartStep(p);
@@ -226,7 +228,7 @@ namespace Gloomdelve
                         // done: a chime and a little shower of light, and the next step with a word of praise in front
                         // of it - the words change once, because of what the player did
                         StepsDone++;
-                        Sfx.PlayUI("menu_select", 0.9f);
+                        Sfx.PlayUI("lesson_done", 0.9f);
                         Fx.Sparks(at, new Color(0.8f, 0.92f, 1f), 12, 3f);
                         step++;
                         string praise = Praise[praised++ % Praise.Length];

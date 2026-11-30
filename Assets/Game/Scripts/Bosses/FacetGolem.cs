@@ -157,7 +157,7 @@ namespace Gloomdelve
                         Fx.Shake(0.4f);
                         Sfx.Play("rumble", pos, 0.8f, 1.3f);
                     }
-                    else { state = State.Aim; timer = beamAim; Sfx.Play("gem", Gem, 0.9f, 0.7f); }
+                    else { state = State.Aim; timer = beamAim; Sfx.Play("beam_charge", Gem, 0.9f, 0.7f); }
                     break;
                 case State.Aim:
                     // the lines follow the player, then lock: that is where the beams will burn
@@ -175,7 +175,7 @@ namespace Gloomdelve
                         Bounces += TraceAll();
                         LevelLighting.Flash(Gem, Light, 7f, 1.6f, beamBurn);
                         Fx.Shake(0.2f);
-                        Sfx.Play("flame", Gem, 1f, 1.5f);
+                        Sfx.Play("light_beam", Gem, 1f, 1.5f);
                     }
                     break;
                 case State.Burn:
@@ -189,7 +189,7 @@ namespace Gloomdelve
                             if (p.TakeDamage(new DamageInfo(beamDamage, DamageType.Fire, this, new Vector2(Mathf.Sign(path[i + 1].x - path[i].x) * 5f, 5f), "the Facet's light"))) BeamHits++;
                         }
                     if (timer > 0f) break;
-                    if (--volleysLeft > 0) { state = State.Aim; timer = beamAim * 0.75f; Sfx.Play("gem", Gem, 0.9f, 0.7f); }
+                    if (--volleysLeft > 0) { state = State.Aim; timer = beamAim * 0.75f; Sfx.Play("beam_charge", Gem, 0.9f, 0.7f); }
                     else { state = State.Idle; timer = Rest(actionGap); }
                     break;
                 case State.Fists:
@@ -250,7 +250,7 @@ namespace Gloomdelve
                     volleysLeft = HealthFraction < 0.5f ? 2 : 1;
                     state = State.Tell; timer = tellTime;
                     Tell();
-                    Sfx.Play("brute", pos, 1f, pending == 2 ? 0.7f : 1.2f);
+                    Sfx.Play("stone_grind", pos, 1f, pending == 2 ? 0.7f : 1.2f);
                     break;
             }
         }

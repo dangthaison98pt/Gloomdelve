@@ -145,6 +145,6 @@ MonoBehaviour:
   resource: maxhealth
   value: 1
   label: MAX HEALTH
-  sfx: idol
+  sfx: heart_vessel
   textColor: {r: 1, g: 0.85, b: 0.35, a: 1}
   gravity: 30

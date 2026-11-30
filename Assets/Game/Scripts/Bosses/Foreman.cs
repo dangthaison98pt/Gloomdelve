@@ -104,7 +104,7 @@ namespace Gloomdelve
             Tell();
             if (m == Move.Presses) Sfx.Play("switch", pos, 1f, 0.6f);
             else if (m == Move.Magnet) Sfx.Play("zap", pos, 0.6f, 0.4f);
-            else Sfx.Play("brute", pos, 0.8f, 1.2f);
+            else Sfx.Play("steam_horn", pos, 0.8f, 1.2f);
             if (m == Move.Presses) SetBelts(stop: true);
         }
 
@@ -121,7 +121,7 @@ namespace Gloomdelve
                 Fx.Shake(0.35f);
                 Fx.Sparks(new Vector2(pos.x, pos.y + size.y * 0.6f), FurnaceC, 16, 6f);
                 Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.6f), "!!", FurnaceC, 0.8f);
-                Sfx.Play("brute", pos, 1f, 0.5f);
+                Sfx.Play("steam_horn", pos, 1f, 0.5f);
             }
             switch (state)
             {
@@ -163,7 +163,7 @@ namespace Gloomdelve
                         // the presses are up again: the belts start - the other way - and it lets off steam
                         SetBelts(stop: false, reverse: true);
                         state = State.Vent; timer = ventTime;
-                        Sfx.Play("whip", pos, 0.6f, 0.4f);
+                        Sfx.Play("steam_vent", pos, 0.6f, 0.4f);
                     }
                     break;
                 case State.Vent:
@@ -186,7 +186,7 @@ namespace Gloomdelve
                         }
                     }
                     if (World.Frame % 2 == 0) Fx.Sparks(new Vector2(pos.x + facing * 0.7f, pos.y + size.y * 0.55f), new Color(0.6f, 0.8f, 1f), 1, 3f);
-                    if (timer <= 0f) { state = State.HammerTell; timer = hammerTell; Sfx.Play("brute", pos, 0.9f, 0.7f); }
+                    if (timer <= 0f) { state = State.HammerTell; timer = hammerTell; Sfx.Play("steam_horn", pos, 0.9f, 0.7f); }
                     break;
                 case State.HammerTell:
                     vel.x = Mathf.MoveTowards(vel.x, 0f, 40f * dt);
@@ -333,7 +333,7 @@ namespace Gloomdelve
                 p.Shove(throwOff, 0.2f);
             Fx.Dust(new Vector2(pos.x, pos.y + size.y), 8);
             Fx.Shake(0.3f);
-            Sfx.Play("whip", pos, 1f, 0.5f);
+            Sfx.Play("steam_vent", pos, 1f, 0.5f);
         }
 
         protected override void LateUpdate()

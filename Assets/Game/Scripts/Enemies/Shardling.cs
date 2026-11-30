@@ -53,8 +53,12 @@ namespace Gloomdelve
             if (anim != null) anim.speed = stunTimer > 0f || (grounded && Mathf.Abs(vel.x) < 0.01f && melee == MeleePhase.None) ? 0f : 1f;
         }
 
+        // the crystal legs clatter as it gathers for the rush
+        protected override void OnMeleeWindup() { base.OnMeleeWindup(); Sfx.Play("crystal_skitter", pos, 0.7f); }
+
         protected override void Die(in DamageInfo d)
         {
+            Sfx.Play("crystal_split", pos, 0.8f);
             var w = World;
             if (w != null && !string.IsNullOrEmpty(splitId) && d.type != DamageType.Spikes)
                 for (int i = 0; i < splitInto; i++)

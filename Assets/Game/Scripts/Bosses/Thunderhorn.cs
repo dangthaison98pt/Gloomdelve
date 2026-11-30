@@ -93,13 +93,13 @@ namespace Gloomdelve
             {
                 state = State.TossTell; timer = tossTell; tossHit = false;
                 Tell();
-                Sfx.Play("brute", pos, 0.8f, 1.4f);
+                Sfx.Play("bull_bellow", pos, 0.8f, 1.4f);
                 return;
             }
             state = State.Tell; timer = tellTime;
             Tell();
             if (m == Move.Lightning) Sfx.Play("zap", pos, 0.6f, 0.5f);
-            else Sfx.Play("brute", pos, 0.8f, 1.1f);
+            else Sfx.Play("bull_bellow", pos, 0.8f, 1.1f);
         }
 
         public override void Tick(float dt)
@@ -176,7 +176,7 @@ namespace Gloomdelve
                 case State.TossTell:
                     vel.x = Mathf.MoveTowards(vel.x, 0f, 40f * dt);
                     StepPhysics(dt, gravity);
-                    if (timer <= 0f) { state = State.Toss; timer = 0.25f; Sfx.Play("whip", pos, 1f, 0.6f); Fx.Dust(new Vector2(pos.x + facing * size.x * 0.6f, pos.y), 6); }
+                    if (timer <= 0f) { state = State.Toss; timer = 0.25f; Sfx.Play("heavy_swing", pos, 1f, 0.6f); Fx.Dust(new Vector2(pos.x + facing * size.x * 0.6f, pos.y), 6); }
                     break;
                 case State.Toss:
                     StepPhysics(dt, gravity);
@@ -212,7 +212,7 @@ namespace Gloomdelve
             grounded = false; boundHit = false;
             state = State.Bound; boundsLeapt++;
             Fx.Dust(pos, 5);
-            Sfx.Play("jump", pos, 0.9f, 0.6f);
+            Sfx.Play("boss_leap", pos, 0.9f, 0.6f);
         }
 
         void CallLightning(PlayerController p)

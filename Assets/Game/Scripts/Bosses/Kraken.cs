@@ -103,7 +103,7 @@ namespace Gloomdelve
                 float w = warn > 0f ? warn : armWarn;
                 state = State.ArmTell; timer = w; secondArm = false;
                 LayArm(w);
-                Sfx.Play("brute", pos, 0.8f, 0.6f);
+                Sfx.Play("kraken_bellow", pos, 0.8f, 0.6f);
             }
             else if (m == Move.Lash)
             {
@@ -114,7 +114,7 @@ namespace Gloomdelve
             else
             {
                 state = State.Tell; timer = tellTime;
-                Sfx.Play(m == Move.Bubble ? "splash" : "toad", pos, 0.8f, m == Move.Bubble ? 0.6f : 0.5f);
+                Sfx.Play(m == Move.Bubble ? "splash" : "ink_squirt", pos, 0.8f, m == Move.Bubble ? 0.6f : 0.5f);
             }
             Tell();
         }
@@ -132,7 +132,7 @@ namespace Gloomdelve
                 Fx.Shake(0.35f);
                 Fx.Blood(new Vector2(pos.x, pos.y + size.y), CoralC, 10);
                 Fx.Text(new Vector2(Center.x, pos.y + size.y + 0.6f), "!!", CoralC, 0.8f);
-                Sfx.Play("brute", pos, 1f, 0.5f);
+                Sfx.Play("kraken_bellow", pos, 1f, 0.5f);
             }
             switch (state)
             {

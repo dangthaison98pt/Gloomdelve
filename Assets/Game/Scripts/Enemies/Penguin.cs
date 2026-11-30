@@ -55,7 +55,7 @@ namespace Gloomdelve
                     {
                         state = State.Windup; timer = windupTime;
                         vel = new Vector2(0f, 5f); grounded = false;       // a little hop: the tell
-                        Sfx.Play("toad", pos, 1f, 1.5f);
+                        Sfx.Play("penguin_squawk", pos, 1f, 1.5f);
                     }
                     break;
                 case State.Windup:

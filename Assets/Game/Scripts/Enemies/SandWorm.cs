@@ -72,7 +72,7 @@ namespace Gloomdelve
                         biting = Mathf.Abs(p.pos.x - pos.x) < biteRange && Mathf.Abs(p.pos.y - pos.y) < 2.2f;
                         state = State.Tell; timer = tellTime;
                         Fx.Text(new Vector2(pos.x, pos.y + 0.9f), "!", new Color(1f, 0.85f, 0.3f), 0.5f);
-                        Sfx.Play("toad", pos, 0.8f, 0.6f);
+                        Sfx.Play("worm_rumble", pos, 0.8f, 0.6f);
                     }
                     break;
                 case State.Tell:
@@ -82,7 +82,7 @@ namespace Gloomdelve
                         if (p != null && Mathf.Abs(p.pos.x - pos.x) > 0.2f) facing = p.pos.x > pos.x ? 1 : -1;
                         anim?.Play(animOut);
                         Fx.Dust(pos, 8);
-                        Sfx.Play("throw", pos, 1f, 0.6f);
+                        Sfx.Play("sand_burst", pos, 1f, 0.6f);
                         if (biting) { state = State.Strike; timer = strikeTime; }
                         else { state = State.Aim; timer = aimTime; }
                     }
@@ -115,7 +115,7 @@ namespace Gloomdelve
             s.vel = (to.sqrMagnitude > 0.001f ? to.normalized : new Vector2(facing, 0f)) * shotSpeed;
             s.owner = this;
             Shots++;
-            Sfx.Play("throw", pos, 0.9f, 0.8f);
+            Sfx.Play("spit", pos, 0.9f, 0.8f);
         }
 
         public override bool TakeDamage(in DamageInfo d)

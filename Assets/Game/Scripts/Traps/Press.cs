@@ -58,7 +58,7 @@ namespace Gloomdelve
                         phase = Phase.Hold; timer = holdTime;
                         Fx.Shake(0.3f);
                         Fx.Dust(new Vector2(pos.x, floorY), 5);
-                        Sfx.Play("thud", pos, 0.9f, 0.8f);
+                        Sfx.Play("crusher_slam", pos, 0.9f, 0.8f);
                     }
                     break;
                 case Phase.Hold:

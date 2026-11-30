@@ -321,6 +321,9 @@ namespace Gloomdelve
             new Scenario { name = "audio: the listener makes the whole mix louder (about +13 dB: 75% on the sliders is the old 2.5 times at 100%), and the limiter keeps the loudest sounds under full scale",
                 map = m => { Set(m, 3, 1, 'S'); },
                 run = c => AudioBoostCase(c) },
+            new Scenario { name = "audio: every sound has its file; the village has its own tune; walking is heard step by step; words are voiced as they are written (Glim with a bell of its own) and the talk closes with a sound",
+                map = m => { Set(m, 3, 1, 'S'); },
+                run = c => SoundsCase(c) },
             new Scenario { width = RoomsWidth, name = "kennel: standing at its door, nothing; crouched there, Crawl in leads into the warm room inside, the dog asleep in its basket (petted, it grumbles), a little chest holds two dolls that earn It Takes Two; at its little door, Crawl out",
                 map = m => { Set(m, RoomsStart, 1, 'S'); },
                 run = c => KennelCase(c) },
@@ -7026,6 +7029,57 @@ namespace Gloomdelve
             c.Expect(Mathf.Abs(at75 - 0.25f) < 0.005f, $"a quiet sound at 75% master and 75% sound comes out as the old 2.5 times at 100% ({at75:0.000})");
             float loud = LoudnessBoost.Shape(1f, gain, 0.7f), neg = LoudnessBoost.Shape(-1f, gain, 0.7f);
             c.Expect(loud <= 1f && loud > 0.9f && neg >= -1f && neg < -0.9f && LoudnessBoost.Shape(3f, gain, 0.7f) <= 1f, $"the loudest never goes past full scale ({loud:0.000}, {neg:0.000})");
+        }
+
+        static IEnumerator SoundsCase(Ctx c)
+        {
+            var am = AudioManager.Instance;
+            if (am == null || am.library == null) { c.Expect(false, "the sound player and its library are there"); yield break; }
+            var empty = new List<string>();
+            foreach (var e in am.library.sounds) if (e == null || e.clips == null || e.clips.Length == 0 || e.clips[0] == null) empty.Add(e != null ? e.id : "?");
+            c.Expect(empty.Count == 0 && am.library.sounds.Count > 150, $"every sound in the library has its file ({am.library.sounds.Count} sounds; without: {string.Join(", ", empty)})");
+            var village = c.world.config.village;
+            string tune = village != null && village.area != null ? village.area.musicId : null;
+            var m = tune != null ? am.library.GetMusic(tune) : null;
+            c.Expect(tune == "village" && m != null && m.clip != null, $"the village plays a tune of its own, not a cave's ({tune})");
+            c.Expect(m != null && m.clip != null && m.clip.loadType == AudioClipLoadType.Streaming, "the music is played from its file as it goes, never unpacked whole into memory");
+
+            // heard from where the player is: a creature by them at full voice, one out of sight not at all; a blast further
+            c.Expect(am.Reach("bat", 2f) > 0.99f && am.Reach("bat", 8f) < 0.5f && am.Reach("bat", 14f) == 0f && am.Reach("explosion", 14f) > 0.2f,
+                $"near is loud, off screen is silent, a blast carries (bat at 2/8/14: {am.Reach("bat", 2f):0.00}/{am.Reach("bat", 8f):0.00}/{am.Reach("bat", 14f):0.00}; blast at 14: {am.Reach("explosion", 14f):0.00})");
+            float tf = Time.unscaledTime;
+            yield return new WaitForSecondsRealtime(0.1f);
+            Sfx.Play("toad", c.p.Center + new Vector2(16f, 0f));
+            c.Expect(am.LastPlayed("toad") < tf, "a toad croaking far off screen is not heard");
+            Sfx.Play("toad", c.p.Center + new Vector2(1f, 0f));
+            c.Expect(am.LastPlayed("toad") >= tf, "one croaking beside the player is");
+
+            // walking: footsteps
+            var prevBg = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            var kb = InputSystem.AddDevice<Keyboard>("ScenarioKeys");
+            float t0 = Time.unscaledTime;
+            yield return Keys(kb, 1.0f, Key.RightArrow);
+            yield return Keys(kb, 0.2f);
+            c.Expect(am.LastPlayed("step") > t0, "walking makes footsteps");
+            InputSystem.RemoveDevice(kb);
+            InputSystem.settings.backgroundBehavior = prevBg;
+            InputDeviceTracker.ResetToKeyboard();
+
+            // talk: a voice under the words, a bell for Glim, a sound as it closes
+            var hud = c.dir.hud;
+            t0 = Time.unscaledTime;
+            hud.ShowTalk("Elder", "Good morning to you, Brann. The snow is deep today.", 0f, null);
+            yield return new WaitForSecondsRealtime(1.2f);
+            c.Expect(am.LastPlayed("talk_blip") > t0, "the elder's words are voiced as they are written");
+            for (int i = 0; i < 6 && hud.TalkUp; i++) { hud.AdvanceTalk(); yield return new WaitForSecondsRealtime(0.15f); }
+            c.Expect(!hud.TalkUp && am.LastPlayed("talk_close") > t0, "and the talk closes with a sound");
+            t0 = Time.unscaledTime;
+            hud.ShowTalk(TutorialSpirit.SpiritName, "Hello there, little one!", 0f, null);
+            yield return new WaitForSecondsRealtime(1.2f);
+            c.Expect(am.LastPlayed("glim_voice") > t0, "Glim speaks with a bell of its own");
+            for (int i = 0; i < 6 && hud.TalkUp; i++) { hud.AdvanceTalk(); yield return new WaitForSecondsRealtime(0.15f); }
+            yield return new WaitForSecondsRealtime(0.6f);
         }
 
         static IEnumerator KennelCase(Ctx c)

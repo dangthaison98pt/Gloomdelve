@@ -65,7 +65,7 @@ namespace Gloomdelve
                             switch (NextMove(0, 1, 2, 3, 4))
                             {
                                 case 1: Rain(p); timer = gap; break;
-                                case 2: state = State.Windup; timer = 0.55f; Tell(); Sfx.Play("wraith", pos, 0.6f, 1.4f); break;
+                                case 2: state = State.Windup; timer = 0.55f; Tell(); Sfx.Play("warden_wail", pos, 0.6f, 1.4f); break;
                                 case 3: Blink(p); timer = 0.6f; break;                 // the next move follows quickly
                                 case 4: if (Enraged) Ring(8); else Fan(p, 3); timer = gap; break;
                                 default: Fan(p, Enraged ? 5 : 3); timer = gap; break;
@@ -108,7 +108,7 @@ namespace Gloomdelve
                 if (y < p.Center.y + 2.5f) continue;            // no room above: that orb is skipped
                 Shoot(Vector2.down * 0.85f, new Vector2(x, y - 0.4f));
             }
-            Sfx.Play("wraith", pos, 0.5f, 1.8f);
+            Sfx.Play("warden_wail", pos, 0.5f, 1.8f);
         }
 
         /// <summary>Vanishes and reappears on the other side of the player (when there is room there).</summary>
@@ -126,7 +126,7 @@ namespace Gloomdelve
             pos = to; prevPos = to; vel = Vector2.zero;
             facing = -side;
             Fx.Sparks(Center, new Color(0.7f, 0.5f, 1f), 14, 4f);
-            Sfx.Play("wraith", pos, 0.7f, 1.2f);
+            Sfx.Play("teleport_blink", pos, 0.7f, 1.2f);
         }
 
         void Shoot(Vector2 dir) => Shoot(dir, Center);

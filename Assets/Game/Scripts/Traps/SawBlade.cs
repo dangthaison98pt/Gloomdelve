@@ -125,7 +125,7 @@ namespace Gloomdelve
         void Shatter()
         {
             Fx.Sparks(Center, new Color(1f, 0.9f, 0.6f), 8, 5f);
-            Sfx.Play("crack", pos, 0.6f, 1.6f);
+            Sfx.Play("metal_break", pos, 0.6f, 1.6f);
             Despawn();
         }
 
@@ -144,7 +144,7 @@ namespace Gloomdelve
         public override void OnWhipped(PlayerController p, int damage, int dir)
         {
             Fx.Sparks(Center, new Color(1f, 0.9f, 0.6f), 4, 4f);
-            Sfx.Play("crack", pos, 0.5f, 1.8f);
+            Sfx.Play("metal_clank", pos, 0.5f, 1.8f);
         }
 
         public override void OnExplosion(Vector2 center, float radius, Entity source, int generation, int damage) { if (loose) Shatter(); }

@@ -42,7 +42,7 @@ namespace Gloomdelve
             var e = World.SpawnById(hatchId, pos);
             if (e is Enemy en) en.summoned = true;        // no gold for the brood of a boss
             Fx.Debris(new Vector2(pos.x, pos.y + bodyHeight * 0.5f), new Color(0.9f, 0.92f, 0.82f), 12);
-            Sfx.Play("toad", pos, 0.8f, 1.5f);
+            Sfx.Play("egg_hatch", pos, 0.8f, 1.5f);
             Despawn();
         }
 

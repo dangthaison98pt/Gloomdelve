@@ -25,7 +25,7 @@ namespace Gloomdelve
             MakeWindowSize();
             master.onValueChanged.AddListener(v => { SaveSystem.Settings.masterVolume = v; Changed(); });
             music.onValueChanged.AddListener(v => { SaveSystem.Settings.musicVolume = v; Changed(); });
-            sfx.onValueChanged.AddListener(v => { SaveSystem.Settings.sfxVolume = v; Changed(); Sfx.PlayUI("coin", 0.6f); });
+            sfx.onValueChanged.AddListener(v => { SaveSystem.Settings.sfxVolume = v; Changed(); Sfx.PlayUI("ui_tick", 0.6f); });
             fullscreen.onValueChanged.AddListener(v => { SaveSystem.Settings.fullscreen = v; Changed(); GameServices.ApplyDisplaySettings(); });
             UIUtil.Wire(windowSize, () => { GameServices.NextWindowSize(); Labels(); });
             shake.onValueChanged.AddListener(v => { SaveSystem.Settings.screenShake = v; Changed(); });
