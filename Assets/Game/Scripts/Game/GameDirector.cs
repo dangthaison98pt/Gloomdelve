@@ -151,6 +151,9 @@ namespace Gloomdelve
                 if (ending) Townsfolk.Populate(world, 8, trueEnd ? 4 : 3);        // (the whole village is out: to see the stone come home, or the morning)
                 else Townsfolk.Populate(world, part == VillageClock.Part.Day ? 8 : part == VillageClock.Part.Night ? 2 : 5,
                                                part == VillageClock.Part.Day ? 4 : part == VillageClock.Part.Night ? 0 : 2);
+                // between half past eleven and half past twelve at night, a guest stands by the gate (Demon) - not in the
+                // tests, whatever the clock says (the midnight test brings him itself)
+                if (!ending && VillageClock.Midnight && !ScenarioRunner.Active && !AutoTest.Active && GateSpot(out var guestAt)) world.SpawnById("demon", guestAt + new Vector2(GateInward() * 2f, 0f));
             }
             // the level after this one is built in the background while this one is played
             // (in the village that is the first level of the run)
@@ -1059,6 +1062,13 @@ namespace Gloomdelve
             if (ScenarioRunner.Active || AutoTest.Active) { SceneManager.LoadScene(GameConst.SceneGame); return; }
             if (ScreenFade.Busy) return;
             ScreenFade.Through(() => SceneManager.LoadScene(GameConst.SceneGame), 0.5f, 0.3f, 0.6f);
+        }
+
+        /// <summary>Which way is into the village from its gate (+1 or -1).</summary>
+        float GateInward()
+        {
+            foreach (var e in world.EntitiesAndNew) if (e is Door d && !d.Dead && d.isExit) return d.pos.x < Level.Width * 0.5f ? 1f : -1f;
+            return 1f;
         }
 
         /// <summary>A spot a few steps inside the village gate (where one comes home from the tutorial).</summary>

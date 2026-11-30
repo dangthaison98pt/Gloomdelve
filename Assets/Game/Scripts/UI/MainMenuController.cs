@@ -94,11 +94,32 @@ namespace Gloomdelve
             // "-tutorialTest": straight into the tutorial, as a new game begins (for looking at it)
             for (int i = 0; i < args.Length; i++)
                 if (args[i] == "-tutorialTest" && !tutorialArgUsed) { tutorialArgUsed = true; StartTutorial(); return; }
+            // "-geodeTest": straight into the first level of the Shardlight Geode (its room of singing crystals), the
+            // Blue Ocarina in the bag - for trying the crystals' song without climbing there (use with -saveDir: it
+            // gives the ocarina to the save it runs on)
+            for (int i = 0; i < args.Length; i++)
+                if (args[i] == "-geodeTest" && !geodeArgUsed)
+                {
+                    geodeArgUsed = true;
+                    int at = -1;
+                    for (int s = 0; s < config.stages.Length && at < 0; s++)
+                        if (config.stages[s] != null && config.stages[s].kind == LevelKind.Area && config.stages[s].area != null && config.stages[s].area.songRoom && config.stages[s].levelNumber == 1) at = s;
+                    if (at < 0) break;
+                    Villagers.GiveKey(Villagers.KeyOcarina);
+                    var run = RunSession.NewRun(RunSession.RandomSeed(), false, config.player);
+                    RunPlan.UseWholeCatalogue(run, config);
+                    run.stageIndex = at;
+                    run.inVillage = false;
+                    SceneManager.LoadScene(GameConst.SceneGame);
+                    return;
+                }
             // "-villageTest H": straight into the village street as it is at hour H (0-23), for looking at its light
             for (int i = 0; i + 1 < args.Length; i++)
                 if (args[i] == "-villageTest" && VillageClock.testHour < 0 && int.TryParse(args[i + 1], out int vh) && vh >= 0)
                 {
                     VillageClock.testHour = vh % 24;
+                    // "-villageMinute M": and that minute of the hour (23 45: the Midnight Guest is in the street)
+                    for (int k = 0; k + 1 < args.Length; k++) if (args[k] == "-villageMinute" && int.TryParse(args[k + 1], out int vm)) VillageClock.testMinute = Mathf.Clamp(vm, 0, 59);
                     for (int k = 0; k + 1 < args.Length; k++) if (args[k] == "-villageX" && float.TryParse(args[k + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float vx)) VillageClock.testX = vx;
                     RunSession.NewRun(12345, false, config.player);
                     SceneManager.LoadScene(GameConst.SceneGame);
@@ -383,7 +404,7 @@ namespace Gloomdelve
             LoadingScreen.Load(GameConst.SceneGame);
         }
 
-        static bool bossTestArgUsed, loadingShotUsed, tutorialArgUsed;
+        static bool bossTestArgUsed, loadingShotUsed, tutorialArgUsed, geodeArgUsed;
 
         /// <summary>Writes a Challenge row's best time, and shows the dark plate it sits on (so it reads over the
         /// row's banner) only when there is one.</summary>

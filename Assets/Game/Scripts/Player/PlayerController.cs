@@ -818,6 +818,13 @@ namespace Gloomdelve
                     return false;
                 }
             }
+            // the Midnight Mail (a key item, kept for good): a blow does one less - but always at least one (it softens,
+            // it never turns a hit away; the Reaper and what kills outright go straight through)
+            if (Villagers.HasKey(Villagers.KeyMail) && amount > 1 && amount < 99 && d.type != DamageType.Wraith)
+            {
+                amount--;
+                Sfx.Play("metal_clank", pos, 0.5f, 1.2f);
+            }
             Run.health -= amount;
             Run.damageTaken += amount;
             Flash(0.25f);

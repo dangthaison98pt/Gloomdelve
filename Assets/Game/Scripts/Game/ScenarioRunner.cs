@@ -288,6 +288,12 @@ namespace Gloomdelve
                 run = c => VillageLifeCase(c) },
             new Scenario { name = "field guide: the chest at the end of the tutorial hands it over, the bag opens it, and every page has its picture", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => CodexCase(c) },
+            new Scenario { width = RoomsWidth, name = "song crystals: eight crystals hum a tune; played back on the ocarina, each lights green if its note was right, red if not; a wrong tune blinks and they turn blue again; the right one bursts them - a heart for good the first time, two gems after",
+                map = m => { Set(m, 3, 1, 'S'); },
+                run = c => SongCrystalCase(c) },
+            new Scenario { name = "midnight: from half past eleven to half past twelve a demon stands in the village; he trades his mail for two hearts for good; worn, a blow does one less damage but always at least one; his hour over, he goes",
+                map = m => { Set(m, 3, 1, 'S'); },
+                run = c => DemonCase(c) },
             new Scenario { name = "quests: the elder's quest leads to his hall, he speaks before he gives, and the pouch comes on a card", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => QuestCase(c) },
             new Scenario { name = "story: the old signs are copied and read, the hammer's three parts make the hammer, and it strikes for three", map = m => { Set(m, 3, 1, 'S'); },
@@ -6382,6 +6388,187 @@ namespace Gloomdelve
             ch.Despawn();
         }
 
+        static IEnumerator SongCrystalCase(Ctx c)
+        {
+            Villagers.testRescued = new HashSet<string>();
+            Villagers.ResetTestState();
+            Villagers.GiveKey(Villagers.KeyOcarina);
+            var prevBg = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            var kb = InputSystem.AddDevice<Keyboard>("ScenarioKeys");
+            kb.MakeCurrent();
+            Key[] holeKeys = { Key.A, Key.S, Key.D, Key.F, Key.G, Key.H, Key.J, Key.K };
+            int[] holes = { 0, 2, 4, 5, 7, 9, 11, 12 };
+            List<SongCrystal> Row(int x0)
+            {
+                var r = new List<SongCrystal>();
+                for (int i = 0; i < 8; i++) { var s = c.Spawn<SongCrystal>("songcrystal", x0 + i, 1); if (s != null) r.Add(s); }
+                return r;
+            }
+            // play eight notes on the ocarina, opened at the crystals with the interact button
+            IEnumerator Play(SongCrystal lead, int[] tune)
+            {
+                c.Teleport(lead.pos.x + 3.5f, 1f);
+                c.Bot(Seq((6000, F())));
+                yield return c.Frames(6);
+                c.Bot(Seq((1, F(act: true)), (6000, F())));
+                var oc = c.dir.ocarina;
+                for (int i = 0; i < 40 && (oc == null || !oc.IsOpen); i++) yield return new WaitForSecondsRealtime(0.05f);
+                c.Expect(oc != null && oc.IsOpen, "by the crystals the button takes out the ocarina");
+                for (int i = 0; i < tune.Length; i++)
+                {
+                    int hole = System.Array.IndexOf(holes, tune[i]);
+                    yield return Keys(kb, 0.12f, holeKeys[Mathf.Max(0, hole)]);
+                    yield return Keys(kb, 0.06f);
+                }
+                yield return new WaitForSecondsRealtime(0.1f);
+                if (oc != null && oc.IsOpen) { c.Expect(false, $"the eighth note puts the ocarina away (heard {lead.Heard})"); oc.Close(); }      // (never left open: the game's clock would stay stopped)
+            }
+            var row = Row(8);
+            yield return c.Frames(6);
+            var lead = row.Count == 8 ? row[0].Leader : null;
+            c.Expect(row.Count == 8 && lead == row[0] && lead.Row.Count == 8, "eight crystals in a row, the leftmost leading them");
+            if (lead == null) yield break;
+            var tune = lead.Tune;
+            // struck with the blade, a crystal rings its note (and is not harmed)
+            row[3].TakeDamage(new DamageInfo(1, DamageType.Whip, c.p, Vector2.zero, "a test"));
+            c.Expect(!row[3].Dead, "struck, a crystal only rings");
+            // a wrong tune: the first note off
+            var wrongTune = (int[])tune.Clone();
+            wrongTune[0] = tune[0] == 0 ? 2 : 0;
+            yield return Play(lead, wrongTune);
+            var ocarina = c.dir.ocarina;
+            c.Expect(ocarina != null && !ocarina.IsOpen && lead.Busy, "the eighth note puts the ocarina away, and the crystals answer");
+            var sr0 = row[0].GetComponentInChildren<SpriteRenderer>(); var sr1 = row[1].GetComponentInChildren<SpriteRenderer>();
+            bool redGreen = false;
+            for (int i = 0; i < 80 && !redGreen; i++) { yield return new WaitForSecondsRealtime(0.05f); redGreen = sr0.color.r > 0.8f && sr0.color.b < 0.8f && sr1.color.g > 0.8f && sr1.color.r < 0.8f; }
+            c.Expect(redGreen, $"one by one: the wrong note red, the right ones green ({lead.Doing}, time scale {Time.timeScale}, colours {sr0.color} / {sr1.color})");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "song_answer.png"));
+            for (int i = 0; i < 80 && lead.Busy; i++) yield return new WaitForSecondsRealtime(0.05f);
+            yield return new WaitForSecondsRealtime(0.2f);
+            int heartsAround = 0; foreach (var e in c.world.Entities) if (e is Pickup pk && !pk.Dead && pk.resource == Res.MaxHealth) heartsAround++;
+            c.Expect(!lead.Busy && !lead.Gone && !row[0].Dead && heartsAround == 0 && row[0].GetComponentInChildren<SpriteRenderer>().color.b > 0.8f,
+                "not all right: they blink and turn blue again, nothing given, to be tried again");
+            // the right tune: they burst, and the first time give a heart for good
+            int max0 = c.run.maxHealth;
+            yield return Play(lead, tune);
+            for (int i = 0; i < 100 && !lead.Dead; i++) yield return new WaitForSecondsRealtime(0.05f);
+            Pickup heart = null;
+            foreach (var e in c.world.EntitiesAndNew) if (e is Pickup pk && !pk.Dead && pk.resource == Res.MaxHealth) heart = pk;
+            c.Expect(lead.Dead && ((heart != null && heart.lastingKey == Villagers.KeyCrystalHeart) || Villagers.HasKey(Villagers.KeyCrystalHeart)),
+                "all right: they burst, and a heart falls out (where the player stands, it is picked up at once)");
+            if (heart != null)
+            {
+                yield return new WaitForSecondsRealtime(0.6f);
+                c.Teleport(heart.pos.x, heart.pos.y);
+                for (int i = 0; i < 60 && !heart.Dead; i++) yield return c.Frames(2);
+            }
+            c.Expect(Villagers.HasKey(Villagers.KeyCrystalHeart) && c.run.maxHealth == max0 + 1 && RunSession.StartHealth(c.dir.config.player) == c.dir.config.player.startHealth + 1,
+                $"picked up, it is a heart in this run and in every run from now on ({max0} -> {c.run.maxHealth})");
+            // another visit: the right tune gives two gems
+            var row2 = Row(20);
+            yield return c.Frames(6);
+            var lead2 = row2.Count == 8 ? row2[0].Leader : null;
+            if (lead2 != null)
+            {
+                int gems0 = 0; foreach (var e in c.world.Entities) if (e is Pickup pk && !pk.Dead && pk.ItemId == "gem") gems0++;
+                yield return Play(lead2, lead2.Tune);
+                for (int i = 0; i < 100 && !lead2.Dead; i++) yield return new WaitForSecondsRealtime(0.05f);
+                yield return c.Frames(4);
+                int gems = 0, heartsNow = 0;
+                foreach (var e in c.world.EntitiesAndNew) { if (e is Pickup pk && !pk.Dead && pk.ItemId == "gem") gems++; if (e is Pickup ph && !ph.Dead && ph.resource == Res.MaxHealth) heartsNow++; }
+                c.Expect(lead2.Dead && gems - gems0 == 2 && heartsNow == 0, $"played right again: two gems, no second heart ({gems - gems0} gems)");
+            }
+            // where they are on the mountain: one room of eight in the first level of the Geode, none in its later levels
+            {
+                int first = -1, later = -1;
+                foreach (var st in c.dir.config.stages)
+                {
+                    if (st == null || st.kind != LevelKind.Area || st.area == null || !st.area.songRoom) continue;
+                    int n = 0;
+                    var lvl = LevelFactory.Create(c.dir.config, st, 4242, 0);
+                    if (lvl != null) foreach (var sp in lvl.spawns) if (sp.id == "songcrystal") n++;
+                    if (st.levelNumber == 1) first = n; else later = n;
+                }
+                c.Expect(first == 8 && later == 0, $"the Geode's first level has the room of eight singing crystals, its later levels none ({first} / {later})");
+            }
+            InputSystem.RemoveDevice(kb);
+            InputSystem.settings.backgroundBehavior = prevBg;
+            InputDeviceTracker.ResetToKeyboard();
+            c.run.maxHealth = c.dir.config.player.startHealth; c.run.health = c.run.maxHealth;
+            Villagers.ResetTestState();
+            Villagers.testRescued = null;
+            yield return c.Frames(10);
+        }
+
+        static IEnumerator DemonCase(Ctx c)
+        {
+            var hud = c.dir.hud;
+            c.Expect(!VillageClock.IsMidnight(23 * 60 + 29) && VillageClock.IsMidnight(23 * 60 + 30) && VillageClock.IsMidnight(0) && VillageClock.IsMidnight(29) && !VillageClock.IsMidnight(30) && !VillageClock.IsMidnight(12 * 60),
+                "his hour: from 23:30 to 00:30, not a minute before or after");
+            int oldHour = VillageClock.testHour, oldMinute = VillageClock.testMinute;
+            VillageClock.testHour = 23; VillageClock.testMinute = 45;
+            Villagers.testRescued = new HashSet<string>();
+            Villagers.ResetTestState();
+            var demon = c.Spawn<Demon>("demon", 12, 1);
+            yield return c.Frames(4);
+            c.Expect(demon != null && !demon.Dead, "at a quarter to midnight he is there");
+            if (demon == null) yield break;
+            // the button by him: a list - talk, or trade
+            c.Teleport(demon.pos.x - 1.2f, 1f);
+            c.Bot(Seq((6000, F())));
+            yield return c.Frames(6);
+            c.Expect(c.p.ChoiceRows == 2, $"by him the button offers a talk or a trade ({c.p.ChoiceRows} rows)");
+            c.Bot(Seq((1, F(act: true)), (6000, F())));
+            yield return c.Frames(8);
+            c.Expect(hud.TalkUp, "Talk: he speaks");
+            for (int i = 0; i < 40 && hud.TalkUp; i++) { c.Bot(Seq((1, F(act: true)), (4, F()), (6000, F()))); yield return c.Frames(6); }
+            yield return c.Frames(10);
+            // down to Trade, then the button: his shop, the mail for two hearts
+            c.Bot(Seq((1, F(down: true)), (3, F()), (1, F(act: true)), (6000, F())));
+            for (int i = 0; i < 60 && (c.dir.villageShop == null || !c.dir.villageShop.IsOpen); i++) yield return new WaitForSecondsRealtime(0.05f);      // (an open shop stops the game's clock: wait by the real one)
+            var shop = c.dir.villageShop;
+            c.Expect(shop != null && shop.IsOpen && shop.Count == 1 && shop.At(0).hearts == Demon.HeartPrice, "Trade: his shop opens, one row - the mail, for two hearts");
+            int max0 = c.run.maxHealth;
+            bool bought = shop != null && shop.Buy(0);
+            c.Expect(bought && Villagers.HasKey(Villagers.KeyMail) && c.run.maxHealth == max0 - Demon.HeartPrice, $"bought: the mail is his no more, and the most health is two less ({max0} -> {c.run.maxHealth})");
+            c.Expect(shop != null && !shop.Buy(0) && c.run.maxHealth == max0 - Demon.HeartPrice, "it is sold once: a second time takes nothing");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "demon_shop.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            if (shop != null) shop.Close();
+            yield return new WaitForSecondsRealtime(0.2f);
+            // a new run starts two hearts short, for good
+            var cfg = c.dir.config.player;
+            c.Expect(RunSession.StartHealth(cfg) == cfg.startHealth - Villagers.MailHearts, $"every run from now on starts with two hearts fewer ({RunSession.StartHealth(cfg)} of {cfg.startHealth})");
+            // worn: a blow of 2 does 1, a blow of 1 still does 1, a blow of 3 does 2
+            c.p.godMode = false;
+            int Hit(int amount)
+            {
+                int before = c.run.health;
+                c.p.TakeDamage(new DamageInfo(amount, DamageType.Contact, null, Vector2.zero, "a test"));
+                return before - c.run.health;
+            }
+            c.run.health = c.run.maxHealth;
+            int t2 = Hit(2); yield return new WaitForSecondsRealtime(1.6f);
+            int t1 = Hit(1); yield return new WaitForSecondsRealtime(1.6f);
+            int t3 = Hit(3); yield return new WaitForSecondsRealtime(1.6f);
+            c.Expect(t2 == 1 && t1 == 1 && t3 == 2, $"with the mail a blow does one less, never less than one (2 -> {t2}, 1 -> {t1}, 3 -> {t3})");
+            Villagers.ResetTestState();             // (the mail taken off again)
+            c.run.health = c.run.maxHealth;
+            int bare = Hit(2); yield return new WaitForSecondsRealtime(1.6f);
+            c.Expect(bare == 2, $"without it, a blow of 2 does 2 ({bare})");
+            c.run.maxHealth = max0; c.run.health = max0;
+            c.p.godMode = true;
+            // half past twelve: his hour is over, and he goes
+            VillageClock.testHour = 0; VillageClock.testMinute = 30;
+            yield return new WaitForSecondsRealtime(1.8f);
+            c.Expect(demon.Dead, "at half past twelve he is gone");
+            VillageClock.testHour = oldHour; VillageClock.testMinute = oldMinute;
+            Villagers.testRescued = null;
+            hud.DismissHeld();
+            yield return c.Frames(30);
+        }
+
         static IEnumerator QuestCase(Ctx c)
         {
             c.Bot(Seq((6000, F())));
@@ -8778,7 +8965,8 @@ namespace Gloomdelve
             if (!Active) return;
             if (filter != null) for (int i = 0; i < filter.Length; i++) filter[i] = filter[i].Trim();
             SkipUnwanted();
-            if (index >= all.Count) { Debug.LogError("[Scenario] -scenarioFilter matches no scenario"); Active = false; return; }
+            // nothing to run: the game closes at once (left open, a test window would sit on the desk until killed)
+            if (index >= all.Count) { Debug.LogError("[Scenario] -scenarioFilter matches no scenario"); Active = false; Application.Quit(2); return; }
             if (string.IsNullOrEmpty(outDir)) outDir = Path.Combine(Application.persistentDataPath, "autotest");
             Directory.CreateDirectory(outDir);
             report.Clear();
@@ -8828,7 +9016,7 @@ namespace Gloomdelve
                 catch (Exception e) { err = e; break; }
                 yield return cur;
             }
-            if (err != null) { c.ok = false; c.detail += "EXCEPTION " + err.Message; }
+            if (err != null) { c.ok = false; c.detail += "EXCEPTION " + err.Message; Debug.LogError("[Scenario] exception: " + err); }      // (where it happened, in the log)
             // whatever is on screen at the end of a scenario must be laid out cleanly: no text over another,
             // none sticking out of its frame or off the screen
             yield return null;

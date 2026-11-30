@@ -98,6 +98,8 @@ namespace Gloomdelve.EditorTools
                     // not buttons: the village's two kinds of money, so a price is a number and a picture ("2 [spark]", "3 [ember]")
                     new InputGlyphSet.Entry { token = "ember", keyboard = ArtGenerator.S("UI/icon_ember"), keyboardLabel = "" },
                     new InputGlyphSet.Entry { token = "spark", keyboard = ArtGenerator.S("UI/icon_spark"), keyboardLabel = "" },
+                    // and a heart, as a price (the Midnight Guest takes hearts: "2 [heart]")
+                    new InputGlyphSet.Entry { token = "heart", keyboard = ArtGenerator.S("UI/icon_heart"), keyboardLabel = "" },
                     // not a button either: the mark in front of a list of things to do, "up / down chooses" ("[updown]")
                     new InputGlyphSet.Entry { token = "updown", keyboard = GS("updown"), keyboardLabel = "" },
                 };
@@ -964,6 +966,7 @@ namespace Gloomdelve.EditorTools
             if (newGeode)
             {
                 geode.displayName = "Shardlight Geode"; geode.areaNumber = 9; geode.musicId = "geode";
+                geode.songRoom = true;          // (the singing crystals: SongCrystal)
                 geode.cameraBackground = new Color(0.05f, 0.05f, 0.1f);
                 geode.items = new[] { new WeightedId("rock", 3f), new WeightedId("pot", 1f), new WeightedId("crate", 1f) };
                 geode.spikes = true; geode.arrowTraps = false; geode.stalactites = true; geode.crushers = false; geode.flameVents = false;
@@ -2074,6 +2077,12 @@ namespace Gloomdelve.EditorTools
             // the story's things on the mountain (Story): the pillar with the old signs, the stranger, the bound spirit
             Reg(Story.PillarId, Make<RunePillar>("RunePillar", "Level", "stone pillar", new Vector2(0.9f, 1.9f), ArtGenerator.S("Sprites/Props/runepillar"), null, 3,
                 (e, g, s) => { e.flipWithFacing = false; e.rubbingIcon = ArtGenerator.S("Sprites/Items/rubbing"); }));
+            // the singing crystals of the Geode (SongCrystal): eight in a row in a room of their own
+            Reg("songcrystal", Make<SongCrystal>("SongCrystal", "Level", "singing crystal", new Vector2(0.7f, 1.2f), ArtGenerator.S("Sprites/Props/song_crystal"), null, 3,
+                (e, g, s) => { e.flipWithFacing = false; s.sharedMaterial = unlitMat; }));      // (they shine with their own light)
+            // the Midnight Guest: in the village street from half past eleven at night to half past twelve (Demon)
+            Reg("demon", Make<Demon>("Demon", "Level", "the midnight guest", new Vector2(0.9f, 1.6f), ArtGenerator.S("Sprites/NPC/demon"), null, 4,
+                (e, g, s) => { e.flipWithFacing = false; e.mailIcon = ArtGenerator.S("Sprites/Village/mail"); }));
             Reg(Story.StrangerId, Make<Stranger>("Stranger", "Level", "stranger", new Vector2(0.8f, 1.3f), ArtGenerator.S("Sprites/NPC/stranger"), null, 4,
                 (e, g, s) => { e.flipWithFacing = false; e.handleIcon = ArtGenerator.S("Sprites/Items/hammer_haft"); }));
             Reg(Story.GhostId, Make<Ghost>("Ghost", "Level", "bound spirit", new Vector2(0.8f, 1.0f), ArtGenerator.S("Sprites/NPC/ghost"), null, 14,
@@ -3377,6 +3386,7 @@ namespace Gloomdelve.EditorTools
             inv.bookIcon = ArtGenerator.S("UI/icon_book");
             inv.ocarinaIcon = ArtGenerator.S("Sprites/Village/ocarina");
             inv.dollsIcon = ArtGenerator.S("Sprites/Village/dolls");
+            inv.mailIcon = ArtGenerator.S("Sprites/Village/mail");
             var igrid = UIBuilder.Node(ipanel.transform, "Grid");
             UIBuilder.Place(UIBuilder.Rect(igrid), new Vector2(0.5f, 1f), new Vector2(0, -412), new Vector2(900, 10), new Vector2(0.5f, 0.5f));
             inv.grid = (RectTransform)igrid.transform;

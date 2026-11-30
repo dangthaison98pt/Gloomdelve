@@ -23,7 +23,7 @@ namespace Gloomdelve
     public static class RoomLegend
     {
         /// <summary>Built-in marker symbols that the generator turns into traps / spawns.</summary>
-        public const string BuiltinMarkers = "^AvfTEBIDKSOR!";
+        public const string BuiltinMarkers = "^AvfTEBIDKSOQR!";
 
         static LegendEntry E(char ch, string name, string help, string group, Color color, bool solid = false) =>
             new LegendEntry { ch = ch, name = name, help = help, group = group, color = color, solid = solid };
@@ -49,6 +49,7 @@ namespace Gloomdelve
             E('T', "Kho báu", "Vị trí CÓ THỂ có vàng / ngọc.", "Loot", new Color(1f, 0.85f, 0.3f)),
             E('I', "Đồ vật", "Vị trí CÓ THỂ có đá / bình / thùng.", "Loot", new Color(0.6f, 0.75f, 0.85f)),
             E('O', "Bệ tượng vàng", "Bệ + tượng vàng (phòng tag idol).", "Loot", new Color(1f, 0.7f, 0.1f)),
+            E('Q', "Tinh thể hát", "Một viên tinh thể hát (phòng tag song: đúng 8 viên một hàng, đứng trên sàn).", "Special", new Color(0.55f, 0.8f, 1f)),
             E('D', "Cửa", "Cửa vào (phòng start) hoặc cửa ra (phòng exit). Đúng 1 cửa mỗi phòng.", "Special", new Color(0.3f, 0.75f, 0.95f)),
             E('K', "Chủ tiệm", "Chủ tiệm (phòng tag shop).", "Special", new Color(0.95f, 0.55f, 0.75f)),
             E('S', "Món hàng", "Chỗ bày hàng (phòng tag shop).", "Special", new Color(0.95f, 0.75f, 0.85f)),
@@ -175,6 +176,7 @@ namespace Gloomdelve
             if (shop && (Count('K') != 1 || Count('S') == 0)) Err("Phòng shop cần đúng 1 chủ tiệm 'K' và ít nhất 1 chỗ bày hàng 'S'.");
             if (!shop && (Count('K') > 0 || Count('S') > 0)) Warn("'K' / 'S' chỉ có tác dụng trong phòng tag shop.");
             if (t.HasTag("idol") && Count('O') != 1) Err("Phòng idol cần đúng 1 bệ tượng 'O'.");
+            if (t.HasTag("song") && Count('Q') != 8) Err("Phòng song cần đúng 8 tinh thể 'Q'.");
             if (t.HasTag("gate_rope") && Count('R') == 0) Warn("Phòng gate_rope nên có 'R' (chỗ đứng ném dây) để validator biết móc dây ở đâu.");
             if (t.HasTag("gate_bomb") && Count('%') == 0) Warn("Phòng gate_bomb nên có đá vụn '%'.");
             if (t.HasTag("gate_glider") && Count('~') == 0) Warn("Phòng gate_glider nên có vực gai '~'.");

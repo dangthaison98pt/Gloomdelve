@@ -19,6 +19,8 @@ namespace Gloomdelve
         [Tooltip("Word shown after the amount when collected, e.g. 'BOMBS' -> '+3 BOMBS'. Empty = just the number.")]
         public string label = "";
         public string sfx = "coin";
+        /// <summary>A key item this pickup gives for good as well (the Geode crystals' heart: a heart in every run from now on).</summary>
+        [System.NonSerialized] public string lastingKey;
         public Color textColor = new Color(1f, 0.85f, 0.3f);
         public float gravity = 30f;
 
@@ -80,6 +82,7 @@ namespace Gloomdelve
                 return;
             }
             run.AddResource(string.IsNullOrEmpty(resource) ? Res.Gold : resource, value);
+            if (!string.IsNullOrEmpty(lastingKey)) Villagers.GiveKey(lastingKey);
             Show(value);
             Fx.Sparks(Center, textColor, 4, 2.5f);
             Sfx.Play(sfx, pos);

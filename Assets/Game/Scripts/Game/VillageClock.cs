@@ -18,6 +18,15 @@ namespace Gloomdelve
         public static float testX;
 
         public static int Hour => testHour >= 0 ? testHour % 24 : System.DateTime.Now.Hour;
+        /// <summary>The minute to go with testHour (tests).</summary>
+        public static int testMinute;
+
+        /// <summary>Minutes since midnight, by the player's clock (or the test's hour and minute).</summary>
+        public static int MinuteOfDay => testHour >= 0 ? (testHour % 24) * 60 + Mathf.Clamp(testMinute, 0, 59) : System.DateTime.Now.Hour * 60 + System.DateTime.Now.Minute;
+
+        /// <summary>From half past eleven at night to half past twelve: the hour the Midnight Guest (Demon) stands in the street.</summary>
+        public static bool Midnight => IsMidnight(MinuteOfDay);
+        public static bool IsMidnight(int minuteOfDay) => minuteOfDay >= 23 * 60 + 30 || minuteOfDay < 30;
 
         /// <summary>Dawn 5-6, day 7-16, dusk 17-18, night 19-4.</summary>
         public static Part PartOf(int hour)

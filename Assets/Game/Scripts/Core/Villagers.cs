@@ -42,6 +42,15 @@ namespace Gloomdelve
         public const string KeyOcarina = "ocarina";
         /// <summary>Two little dolls, found in the dog's basket (DollsPickup).</summary>
         public const string KeyDolls = "dolls";
+        /// <summary>The Midnight Mail, traded from the demon who stands in the street at midnight (Demon) for two hearts
+        /// for good: every blow that lands does one less damage - never less than one (PlayerController.TakeDamage), and
+        /// every run starts with two hearts fewer (RunSession.NewRun). Having it is the one record of both.</summary>
+        public const string KeyMail = "mail";
+        /// <summary>The hearts the Midnight Mail cost: off the most health of every run from then on.</summary>
+        public const int MailHearts = 2;
+        /// <summary>The heart the singing crystals of the Geode give the first time their tune is played back (SongCrystal):
+        /// one more heart in every run, for good (RunSession.StartHealth).</summary>
+        public const string KeyCrystalHeart = "crystalheart";
         /// <summary>How many embers the pouch holds when the elder first hands it over. His errands make it larger (ExpandPouch).</summary>
         public const int PouchStartCapacity = 5;
 

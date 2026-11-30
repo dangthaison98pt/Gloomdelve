@@ -30,6 +30,8 @@ namespace Gloomdelve
             public ShopOffer ware;
             /// <summary>Who sells it (a blueprint at Pip's turns into the thing itself, in sparks, once bought).</summary>
             public VillagerDef seller;
+            /// <summary>Paid in hearts: this many off the most health, for good (the Midnight Guest's mail). 0 = not.</summary>
+            public int hearts;
         }
 
         public GameObject root;
@@ -172,6 +174,8 @@ namespace Gloomdelve
         string Blocked(Entry e, RunState run, out string sentence)
         {
             sentence = null;
+            // paid in hearts: a key item, had once
+            if (e.hearts > 0 && Villagers.HasKey(e.offer.id)) { sentence = "It is yours already."; return "Owned"; }
             if (e.bag != null)
             {
                 if (Bags.CanEnlarge(e.bag)) return null;
@@ -257,11 +261,11 @@ namespace Gloomdelve
                 }
                 if (prices != null && i < prices.Length && prices[i] != null)
                 {
-                    prices[i].text = blocked ?? ((e.lasting ? "[ember] " : "[spark] ") + e.price);       // (the picture first, as in the line of what is in the pouch: the number ends flush with the row)
-                    bool enough = (e.lasting ? Villagers.Embers : Villagers.Sparks) >= e.price;
+                    prices[i].text = blocked ?? ((e.hearts > 0 ? "[heart] " : e.lasting ? "[ember] " : "[spark] ") + e.price);       // (the picture first, as in the line of what is in the pouch: the number ends flush with the row)
+                    bool enough = e.hearts > 0 ? run != null && run.maxHealth > e.hearts : (e.lasting ? Villagers.Embers : Villagers.Sparks) >= e.price;
                     // bought already, or not enough to pay: the whole row is greyed out
                     bool grey = blocked != null || !enough;
-                    prices[i].color = grey ? new Color(0.75f, 0.75f, 0.78f, 0.5f) : e.lasting ? new Color(1f, 0.72f, 0.36f) : new Color(1f, 0.92f, 0.55f);
+                    prices[i].color = grey ? new Color(0.75f, 0.75f, 0.78f, 0.5f) : e.hearts > 0 ? new Color(1f, 0.45f, 0.5f) : e.lasting ? new Color(1f, 0.72f, 0.36f) : new Color(1f, 0.92f, 0.55f);
                     float a = grey ? 0.45f : 1f;
                     if (names != null && i < names.Length && names[i] != null) names[i].color = new Color(1f, 1f, 1f, a);
                     if (descs != null && i < descs.Length && descs[i] != null) descs[i].color = new Color(1f, 1f, 1f, 0.75f * a);          // (the description is drawn a little dimmer than the name)
@@ -286,6 +290,20 @@ namespace Gloomdelve
             var run = RunSession.Current;
             if (!open || e == null || run == null) return false;
             if (Blocked(e, run, out string why) != null) { Sfx.PlayUI("error"); Say(why, false); return false; }
+            if (e.hearts > 0)
+            {
+                // paid in hearts: the most health of this run and of every run from now on (the key item says so)
+                if (run.maxHealth <= e.hearts) { Sfx.PlayUI("error"); Say("Not enough [heart].", false); return false; }
+                Villagers.GiveKey(e.offer.id);
+                run.maxHealth -= e.hearts;
+                run.health = Mathf.Min(run.health, run.maxHealth);
+                SaveSystem.CheckpointInVillage(run);
+                Sfx.PlayUI("buy");
+                Sfx.PlayUI("heart_throb", 0.8f);
+                Say($"{e.offer.displayName}: yours for good. Two hearts are his.", true);
+                Refresh();
+                return true;
+            }
             if (e.bag != null)
             {
                 if (!Bags.Enlarge(e.bag)) { Sfx.PlayUI("error"); Say("Not enough [ember].", false); return false; }

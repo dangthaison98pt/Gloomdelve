@@ -34,6 +34,7 @@ namespace Gloomdelve
         [Tooltip("Picture of the Field Guide (KEY ITEMS tab): confirm opens it.")] public Sprite bookIcon;
         [Tooltip("Picture of the Blue Ocarina (KEY ITEMS tab): confirm plays it.")] public Sprite ocarinaIcon;
         [Tooltip("Picture of the two little dolls (KEY ITEMS tab).")] public Sprite dollsIcon;
+        [Tooltip("Picture of the Midnight Mail (KEY ITEMS tab).")] public Sprite mailIcon;
         public PlayerInputReader input;
         public GameDirector director;
         public int columns = 7;
@@ -281,6 +282,14 @@ namespace Gloomdelve
                             if (director != null && director.ocarina != null) { Close(); director.ocarina.Open(); }
                             else Sfx.PlayUI("ocarina", 0.9f);
                         },
+                    });
+                // the Midnight Mail: kept for good, worn always
+                if (Villagers.HasKey(Villagers.KeyMail))
+                    entries.Add(new Entry
+                    {
+                        icon = mailIcon, under = "Worn", marked = false,
+                        name = Demon.MailName,
+                        desc = "A coat of dark rings, traded from the guest who stands in the street at midnight. Every blow that reaches you does one less damage - but always at least one. It cost two hearts, for good. Always worn, never lost.",
                     });
                 // the two little dolls from the dog's basket: kept for good
                 if (Villagers.HasKey(Villagers.KeyDolls))

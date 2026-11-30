@@ -58,6 +58,7 @@ MonoBehaviour:
   goldVeinChance: 0.016
   gemVeinChance: 0.005
   idolRoomChance: 0.35
+  songRoom: 0
   vaultRoomChance: 0.3
   spikes: 1
   arrowTraps: 1

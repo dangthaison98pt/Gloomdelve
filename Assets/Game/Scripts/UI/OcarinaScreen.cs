@@ -50,6 +50,10 @@ namespace Gloomdelve
         Written current;
 
         public bool IsOpen => open;
+        /// <summary>A note begun on the ocarina: semitones above C5 (the singing crystals listen: SongCrystal).</summary>
+        public static event System.Action<int> NotePlayed;
+        /// <summary>The ocarina put away.</summary>
+        public static event System.Action Closed;
         /// <summary>The hole sounding now (-1 = none), and its pitch against C5 (tests).</summary>
         public int Sounding => sounding;
         public float SoundingPitch => soundingPitch;
@@ -98,6 +102,7 @@ namespace Gloomdelve
             open = false;
             if (voice != null) { voice.volume = 0f; voice.Stop(); }
             if (AudioManager.Instance != null) AudioManager.Instance.HushMusic(false);
+            Closed?.Invoke();
             testHeld = null; testSharp = testLow = false;
             root.SetActive(false);
             Time.timeScale = savedScale;
@@ -163,7 +168,7 @@ namespace Gloomdelve
                 sounding = want; soundingPitch = p;
                 if (voice != null) voice.pitch = p;
                 target = 1f;
-                if (changed) Write(semis);
+                if (changed) { Write(semis); NotePlayed?.Invoke(semis); }
             }
             else { sounding = -1; target = 0f; current = null; }
             // the breath: quick to start, a little slower to die away

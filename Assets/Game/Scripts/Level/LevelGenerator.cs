@@ -28,7 +28,7 @@ namespace Gloomdelve
     {
         const int RW = RoomTemplates.W, RH = RoomTemplates.H;
 
-        enum RoomKind { Path, Side, Start, Exit, Shop, Idol, Vault, Gate, Captive, Solid }
+        enum RoomKind { Path, Side, Start, Exit, Shop, Idol, Vault, Gate, Captive, Solid, Song }
 
         struct Marker
         {
@@ -410,6 +410,11 @@ namespace Gloomdelve
             {
                 var r = sides[rng.Range(0, sides.Count)]; sides.Remove(r); kinds[r.x, r.y] = RoomKind.Captive;
             }
+            // the singing crystals: a room of their own in the first level of their area
+            if (area.songRoom && req.levelNumber == 1 && sides.Count > 0)
+            {
+                var r = sides[rng.Range(0, sides.Count)]; sides.Remove(r); kinds[r.x, r.y] = RoomKind.Song;
+            }
             if (sides.Count > 0 && rng.Chance(area.idolRoomChance))
             {
                 var r = sides[rng.Range(0, sides.Count)]; sides.Remove(r); kinds[r.x, r.y] = RoomKind.Idol;
@@ -446,6 +451,7 @@ namespace Gloomdelve
                         case RoomKind.Exit: t = RoomTemplates.Pick(all, rng, tt => tt.HasTag("exit") && tt.types.Contains(type) && tt.ForArea(areaNo) && RowOk(tt)) ?? RoomTemplates.Pick(all, rng, tt => tt.HasTag("exit") && tt.types.Contains(type) && tt.ForArea(areaNo)); break;
                         case RoomKind.Shop: t = RoomTemplates.Pick(all, rng, tt => tt.HasTag("shop") && tt.ForArea(areaNo)); break;
                         case RoomKind.Idol: t = RoomTemplates.Pick(all, rng, tt => tt.HasTag("idol") && tt.ForArea(areaNo)); break;
+                        case RoomKind.Song: t = RoomTemplates.Pick(all, rng, tt => tt.HasTag("song") && tt.ForArea(areaNo)); break;
                         case RoomKind.Vault: t = RoomTemplates.Pick(all, rng, tt => tt.HasTag("vault") && tt.ForArea(areaNo)); break;
                         case RoomKind.Captive: t = RoomTemplates.Pick(all, rng, tt => tt.HasTag("captive") && tt.ForArea(areaNo) && RowOk(tt)) ?? RoomTemplates.Pick(all, rng, tt => tt.HasTag("captive") && tt.ForArea(areaNo)); break;
                         case RoomKind.Solid: t = RoomTemplates.Pick(all, rng, tt => tt.HasTag("solid")); break;
@@ -677,6 +683,9 @@ namespace Gloomdelve
                                 : $"You need your {gear.ToUpperInvariant()} to get past this. Hold [gear] to change gear.";
                             spawns.Add(new SpawnPoint("sign", c, 0, 0, hint));
                         }
+                        break;
+                    case 'Q':
+                        spawns.Add(new SpawnPoint("songcrystal", c));
                         break;
                     case 'O':
                         spawns.Add(new SpawnPoint("altar", c));

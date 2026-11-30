@@ -59,6 +59,9 @@ namespace Gloomdelve.EditorTools
             StreetArt(d);
             KennelRoomArt(d);
             DollsArt(d);
+            MailArt(d);
+            DemonArt();
+            SongCrystalArt();
             OcarinaUiArt();
             {
                 // the glint that marks something worth a closer look

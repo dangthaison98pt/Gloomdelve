@@ -1350,3 +1350,14 @@ A...H....#
 .#wwwwww#.
 .#wwTwww#.
 ##########
+
+# the singing crystals (SongCrystal): their tune is hummed, then answered on the ocarina
+[crystal_song] types=0 tags=song areas=9 weight=1
+##########
+##v####v##
+#........#
+..........
+..........
+..........
+.QQQQQQQQ.
+##########

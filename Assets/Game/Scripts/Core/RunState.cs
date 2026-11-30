@@ -263,6 +263,17 @@ namespace Gloomdelve
 
         /// <param name="challenge">A Challenge fight (bossPractice): set before the bags are filled, so they are
         /// filled to their first size and not to what the elder has made of them.</param>
+        /// <summary>The health a run sets out with: the player's own, one more for the Geode's crystal heart
+        /// (Villagers.KeyCrystalHeart), two fewer once the Midnight Mail was paid for (Villagers.KeyMail: the hearts went
+        /// with it, for good).</summary>
+        public static int StartHealth(PlayerConfig cfg)
+        {
+            int h = cfg != null ? cfg.startHealth : 10;
+            if (Villagers.HasKey(Villagers.KeyCrystalHeart)) h += 1;                                  // (the Geode's singing crystals)
+            if (Villagers.HasKey(Villagers.KeyMail)) h = Mathf.Max(1, h - Villagers.MailHearts);
+            return h;
+        }
+
         public static RunState NewRun(int seed, bool tutorial, PlayerConfig cfg, bool challenge = false)
         {
             RunCounter++;
@@ -272,8 +283,8 @@ namespace Gloomdelve
                 stageIndex = 0,
                 isTutorial = tutorial,
                 bossPractice = challenge,
-                health = cfg != null ? cfg.startHealth : 10,
-                maxHealth = cfg != null ? cfg.startHealth : 10,
+                health = StartHealth(cfg),
+                maxHealth = StartHealth(cfg),
                 bombs = cfg != null ? cfg.startBombs : 4,
                 ropes = cfg != null ? cfg.startRopes : 4,
                 gold = cfg != null ? cfg.startGold : 0,

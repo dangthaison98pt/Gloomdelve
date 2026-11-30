@@ -230,6 +230,10 @@ MonoBehaviour:
     prefab: {fileID: 6494134240556196489, guid: 49d61bbdf9867c74f9cdea6c4610ad9d, type: 3}
   - id: runepillar
     prefab: {fileID: 5627045631459068072, guid: 13329d014a1fdf243afc117bbc8d4015, type: 3}
+  - id: songcrystal
+    prefab: {fileID: 7525327926465678490, guid: eebf7953c1648164f9c9b42303731c97, type: 3}
+  - id: demon
+    prefab: {fileID: 1268290995580465203, guid: 574722bdaf40eac4b9076e4afaf3ceab, type: 3}
   - id: stranger
     prefab: {fileID: 5714298268017565794, guid: d3c038879dec8a94d9a496efa6f655be, type: 3}
   - id: ghost

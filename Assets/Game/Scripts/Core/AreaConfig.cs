@@ -60,6 +60,7 @@ namespace Gloomdelve
         [Range(0, 1)] public float goldVeinChance = 0.035f;
         [Range(0, 1)] public float gemVeinChance = 0.008f;
         [Range(0, 1)] public float idolRoomChance = 0.35f;
+        [Tooltip("The first level of this area has a room of singing crystals (template tag song: eight 'Q').")] public bool songRoom;
         [Range(0, 1)] public float vaultRoomChance = 0.3f;
 
         [Header("Traps")]
