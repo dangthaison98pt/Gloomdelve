@@ -21,6 +21,15 @@ namespace Gloomdelve
         public string sfx = "coin";
         /// <summary>A key item this pickup gives for good as well (the Geode crystals' heart: a heart in every run from now on).</summary>
         [System.NonSerialized] public string lastingKey;
+
+        /// <summary>Makes this a heart that stays for good: its own picture (not an ordinary heart's), its name, the key it gives.</summary>
+        public void MakeLasting(string key, Sprite look)
+        {
+            lastingKey = key;
+            displayName = "Lasting Heart";
+            textColor = new Color(1f, 0.6f, 0.85f);
+            if (sr != null && look != null) sr.sprite = look;
+        }
         public Color textColor = new Color(1f, 0.85f, 0.3f);
         public float gravity = 30f;
 
@@ -28,6 +37,7 @@ namespace Gloomdelve
 
         public override void Tick(float dt)
         {
+            if (!string.IsNullOrEmpty(lastingKey) && Random.value < dt * 3f) Fx.Sparks(Center + Random.insideUnitCircle * 0.3f, new Color(0.7f, 0.95f, 1f), 1, 1.2f);      // (it glints: not an ordinary heart)
             age += dt;
             var b = StepPhysics(dt, gravity);
             if (b.landed && -b.impactVelY > 3f) { vel.y = -b.impactVelY * 0.3f; grounded = false; }
@@ -97,7 +107,8 @@ namespace Gloomdelve
             if (dir == null || dir.hud == null) return;
             // gold is not an item: it never gets a card, only its line in the list at the left edge
 if (res == Res.Gold) { dir.hud.Gain(ItemId, ItemLog.Title(displayName), sr != null ? sr.sprite : null, amount, null); return; }      // (each piece its own line: what that piece was worth)
-            dir.hud.Gain(ItemId, ItemLog.Title(displayName), sr != null ? sr.sprite : null, amount, ItemLog.Describe(res, value));
+            dir.hud.Gain(ItemId, ItemLog.Title(displayName), sr != null ? sr.sprite : null, amount,
+                !string.IsNullOrEmpty(lastingKey) ? "One more heart - in this climb and in every one after it. It is yours for good." : ItemLog.Describe(res, value));
         }
 
         public override void OnExplosion(Vector2 center, float radius, Entity source, int generation, int damage)

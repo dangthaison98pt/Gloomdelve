@@ -62,6 +62,8 @@ namespace Gloomdelve.EditorTools
             MailArt(d);
             DemonArt();
             SongCrystalArt();
+            DollShrineArt();
+            LastingHeartArt();
             OcarinaUiArt();
             {
                 // the glint that marks something worth a closer look

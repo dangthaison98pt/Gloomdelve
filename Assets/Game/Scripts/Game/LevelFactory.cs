@@ -12,7 +12,10 @@ namespace Gloomdelve
         static string aheadKey;
 
         static string Key(StageDef stage, int runSeed, int stageIndex)
-            => runSeed + "/" + stageIndex + "/" + (stage.area != null ? stage.area.areaNumber : 0) + "/" + stage.levelNumber + "/" + stage.displayName;
+            => runSeed + "/" + stageIndex + "/" + (stage.area != null ? stage.area.areaNumber : 0) + "/" + stage.levelNumber + "/" + stage.displayName + (DollShrineHere(stage) ? "/shrine" : "");
+
+        /// <summary>The doll shrine's room is in the second level of an area while the dolls are carried and not given yet.</summary>
+        static bool DollShrineHere(StageDef stage) => stage.kind == LevelKind.Area && stage.levelNumber == 2 && DollShrine.Wanted;
 
         /// <summary>
         /// Starts building a procedural level on a background thread so it is ready when it is needed: the next
@@ -30,7 +33,8 @@ namespace Gloomdelve
             {
                 seed = LevelSeed(runSeed, stageIndex), area = stage.area, levelNumber = stage.levelNumber, name = stage.displayName, config = cfg,
                 templates = RoomTemplates.Parse(cfg.roomTemplates.text),
-                captive = Villagers.CaptiveStage(runSeed) == stageIndex
+                captive = Villagers.CaptiveStage(runSeed) == stageIndex,
+                dollShrine = DollShrineHere(stage),
             };
             aheadKey = key;
             ahead = System.Threading.Tasks.Task.Run(() => LevelGenerator.Generate(req));
@@ -56,7 +60,8 @@ namespace Gloomdelve
                 {
                     seed = seed, area = stage.area, levelNumber = stage.levelNumber, name = stage.displayName, config = cfg,
                     templates = RoomTemplates.Parse(cfg.roomTemplates.text),
-                    captive = Villagers.CaptiveStage(runSeed) == stageIndex
+                    captive = Villagers.CaptiveStage(runSeed) == stageIndex,
+                    dollShrine = DollShrineHere(stage),
                 };
                 if (EditorPlaytest.Active && !string.IsNullOrEmpty(EditorPlaytest.RoomName))
                     req.forceTemplate = req.templates.Find(t => t.name == EditorPlaytest.RoomName);

@@ -270,6 +270,7 @@ namespace Gloomdelve
         {
             int h = cfg != null ? cfg.startHealth : 10;
             if (Villagers.HasKey(Villagers.KeyCrystalHeart)) h += 1;                                  // (the Geode's singing crystals)
+            if (Villagers.HasKey(Villagers.KeyDollHeart)) h += 1;                                     // (the doll shrine)
             if (Villagers.HasKey(Villagers.KeyMail)) h = Mathf.Max(1, h - Villagers.MailHearts);
             return h;
         }

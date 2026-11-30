@@ -141,6 +141,7 @@ MonoBehaviour:
   maxHealth: 1
   flipWithFacing: 0
   artFacesLeft: 0
+  lastingHeart: {fileID: 21300000, guid: d53f8a67217aa114890ff406064f3c90, type: 3}
   rest: {r: 0.55, g: 0.8, b: 1, a: 1}
   right: {r: 0.45, g: 1, b: 0.5, a: 1}
   wrong: {r: 1, g: 0.35, b: 0.35, a: 1}

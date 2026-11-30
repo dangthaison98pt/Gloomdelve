@@ -2077,9 +2077,12 @@ namespace Gloomdelve.EditorTools
             // the story's things on the mountain (Story): the pillar with the old signs, the stranger, the bound spirit
             Reg(Story.PillarId, Make<RunePillar>("RunePillar", "Level", "stone pillar", new Vector2(0.9f, 1.9f), ArtGenerator.S("Sprites/Props/runepillar"), null, 3,
                 (e, g, s) => { e.flipWithFacing = false; e.rubbingIcon = ArtGenerator.S("Sprites/Items/rubbing"); }));
+            // the doll shrine (DollShrine): two niches for the two little dolls, a heart for good
+            Reg("dollshrine", Make<DollShrine>("DollShrine", "Level", "doll shrine", new Vector2(1.4f, 1.4f), ArtGenerator.S("Sprites/Props/doll_shrine"), null, 3,
+                (e, g, s) => { e.flipWithFacing = false; e.filled = ArtGenerator.S("Sprites/Props/doll_shrine_filled"); e.heartIcon = ArtGenerator.S("UI/icon_heart_lasting"); }));
             // the singing crystals of the Geode (SongCrystal): eight in a row in a room of their own
             Reg("songcrystal", Make<SongCrystal>("SongCrystal", "Level", "singing crystal", new Vector2(0.7f, 1.2f), ArtGenerator.S("Sprites/Props/song_crystal"), null, 3,
-                (e, g, s) => { e.flipWithFacing = false; s.sharedMaterial = unlitMat; }));      // (they shine with their own light)
+                (e, g, s) => { e.flipWithFacing = false; s.sharedMaterial = unlitMat; e.lastingHeart = ArtGenerator.S("Sprites/Items/heart_lasting"); }));      // (they shine with their own light)
             // the Midnight Guest: in the village street from half past eleven at night to half past twelve (Demon)
             Reg("demon", Make<Demon>("Demon", "Level", "the midnight guest", new Vector2(0.9f, 1.6f), ArtGenerator.S("Sprites/NPC/demon"), null, 4,
                 (e, g, s) => { e.flipWithFacing = false; e.mailIcon = ArtGenerator.S("Sprites/Village/mail"); }));

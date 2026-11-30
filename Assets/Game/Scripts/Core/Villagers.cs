@@ -51,6 +51,11 @@ namespace Gloomdelve
         /// <summary>The heart the singing crystals of the Geode give the first time their tune is played back (SongCrystal):
         /// one more heart in every run, for good (RunSession.StartHealth).</summary>
         public const string KeyCrystalHeart = "crystalheart";
+        /// <summary>The heart the doll shrine gives for the two little dolls, set in its niches for good (DollShrine): one
+        /// more heart in every run. Having it also says the dolls were found (DollsFound) - they stay in the shrine.</summary>
+        public const string KeyDollHeart = "dollheart";
+        /// <summary>The dolls were found in the kennel: carried still, or left in the shrine.</summary>
+        public static bool DollsFound => HasKey(KeyDolls) || HasKey(KeyDollHeart);
         /// <summary>How many embers the pouch holds when the elder first hands it over. His errands make it larger (ExpandPouch).</summary>
         public const int PouchStartCapacity = 5;
 
@@ -182,6 +187,16 @@ namespace Gloomdelve
             if (Testing) return;
             if (SaveSystem.Records.keyItems == null) SaveSystem.Records.keyItems = new List<string>();
             SaveSystem.Records.keyItems.Add(key);
+            SaveSystem.SaveRecords();
+        }
+
+        /// <summary>A key item given away (the dolls, set in the shrine).</summary>
+        public static void TakeKey(string key)
+        {
+            if (!HasKey(key)) return;
+            if (TestState) { testKeys.Remove(key); return; }
+            if (Testing) return;
+            SaveSystem.Records.keyItems.Remove(key);
             SaveSystem.SaveRecords();
         }
 

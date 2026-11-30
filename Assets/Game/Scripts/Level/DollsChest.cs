@@ -18,7 +18,7 @@ namespace Gloomdelve
         public override void OnSpawn()
         {
             base.OnSpawn();
-            Opened = Villagers.HasKey(Villagers.KeyDolls);
+            Opened = Villagers.DollsFound;          // (carried, or left in the shrine: either way the chest is empty)
             Show();
         }
 

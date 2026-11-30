@@ -50,6 +50,97 @@ namespace Gloomdelve.EditorTools
         }
 
         /// <summary>
+        /// A heart that stays for good (the singing crystals', the doll shrine's): not red like the hearts of a climb
+        /// but rose with a pale crystal rim, four cyan glints round it - so it is never taken for an ordinary heart.
+        /// The same picture on the floor (Sprites/Items/heart_lasting) and on its card (UI/icon_heart_lasting).
+        /// Made only if the files are not there.
+        /// </summary>
+        static void LastingHeartArt()
+        {
+            var p = ItemCanvas();
+            HeartShape(p, 3, 3, C(255, 120, 190), C(255, 225, 245), C(190, 50, 140));
+            p.Outline(C(150, 230, 255));
+            p.Outline(C(40, 30, 70));
+            Color32 glint = C(170, 245, 255), core = C(255, 255, 255);
+            foreach (var g in new[] { new Vector2Int(1, 13), new Vector2Int(14, 13), new Vector2Int(1, 2), new Vector2Int(14, 4) })
+            {
+                p.Set(g.x, g.y, core);
+                if (g.x > 0) p.Set(g.x - 1, g.y, glint);
+                if (g.x < p.w - 1) p.Set(g.x + 1, g.y, glint);
+                if (g.y > 0) p.Set(g.x, g.y - 1, glint);
+                if (g.y < p.h - 1) p.Set(g.x, g.y + 1, glint);
+            }
+            Save(p, "Sprites/Items/heart_lasting", PItem);
+            Save(p, "UI/icon_heart_lasting", PCenter);
+        }
+
+        /// <summary>
+        /// The doll shrine (DollShrine): a small grey stone shrine under a little roof, two arched niches side by side,
+        /// a candle at each side; and the same with the two little dolls standing in their niches, hand in hand.
+        /// Made only if the files are not there.
+        /// </summary>
+        static void DollShrineArt()
+        {
+            string[] rows =
+            {
+                "......rrrrrrrrrr......",
+                "....rrRRRRRRRRRRrr....",
+                "...rRRRRRRRRRRRRRRr...",
+                "....ssssssssssssss....",
+                "....sSSSSSSSSSSSSs....",
+                "....sSnnnnSSnnnnSs....",
+                "....sSnnnnSSnnnnSs....",
+                "....sSnnnnSSnnnnSs....",
+                "....sSnnnnSSnnnnSs....",
+                "....sSnnnnSSnnnnSs....",
+                "..c.sSnnnnSSnnnnSs.c..",
+                "..w.sSnnnnSSnnnnSs.w..",
+                "..w.sSSSSSSSSSSSSs.w..",
+                ".ssssssssssssssssssss.",
+                "sSSSSSSSSSSSSSSSSSSSSs",
+            };
+            var pal = new System.Collections.Generic.Dictionary<char, Color32>
+            {
+                { 'r', C(70, 54, 60) }, { 'R', C(104, 80, 86) },            // the little roof
+                { 's', C(96, 98, 112) }, { 'S', C(140, 142, 156) },         // the stone
+                { 'n', C(34, 30, 42) },                                     // the niches, dark
+                { 'c', C(255, 200, 110) }, { 'w', C(226, 214, 190) },       // the candles
+            };
+            var empty = Padded(FromRows(rows, pal), 1);
+            empty.Outline(C(24, 20, 28));
+            Save(empty, "Sprites/Props/doll_shrine", new Vector2(0.5f, 1f / empty.h));
+            // the dolls in the niches: the clay one on the left, the wooden one on the right, their hands meeting
+            string[] dolls =
+            {
+                "......................",
+                "......................",
+                "......................",
+                "......................",
+                "......................",
+                "......hhh.....rrr.....",
+                "......sss.....www.....",
+                "......ggg.....vvv.....",
+                "......ggg.....vvv.....",
+                "......sggs..svvv......",
+                "......t.t.....w.w.....",
+                "......................",
+                "......................",
+                "......................",
+                "......................",
+            };
+            var dpal = new System.Collections.Generic.Dictionary<char, Color32>
+            {
+                { 'h', C(96, 60, 40) }, { 's', C(236, 190, 150) }, { 'g', C(80, 150, 96) }, { 't', C(124, 90, 62) },
+                { 'w', C(204, 156, 104) }, { 'r', C(150, 72, 52) }, { 'v', C(132, 96, 182) },
+            };
+            var full = Padded(FromRows(rows, pal), 1);
+            var d = Padded(FromRows(dolls, dpal), 1);
+            for (int y = 0; y < d.h; y++) for (int x = 0; x < d.w; x++) { var c = d.Get(x, y); if (c.a != 0) full.Set(x, y, c); }
+            full.Outline(C(24, 20, 28));
+            Save(full, "Sprites/Props/doll_shrine_filled", new Vector2(0.5f, 1f / full.h));
+        }
+
+        /// <summary>
         /// A singing crystal of the Geode (SongCrystal): a tall pale crystal with two small ones at its foot, nearly
         /// white so the game can tint it (resting blue, green for a right note, red for a wrong one). Made only if the
         /// file is not there.

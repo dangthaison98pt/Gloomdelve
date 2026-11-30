@@ -113,6 +113,24 @@ namespace Gloomdelve
                     SceneManager.LoadScene(GameConst.SceneGame);
                     return;
                 }
+            // "-shrineTest": the two little dolls in the bag, straight into the second level of the first area (the doll
+            // shrine's room is there while the dolls are carried) - for trying the shrine (use with -saveDir)
+            for (int i = 0; i < args.Length; i++)
+                if (args[i] == "-shrineTest" && !shrineArgUsed)
+                {
+                    shrineArgUsed = true;
+                    int at = -1;
+                    for (int s = 0; s < config.stages.Length && at < 0; s++)
+                        if (config.stages[s] != null && config.stages[s].kind == LevelKind.Area && config.stages[s].levelNumber == 2) at = s;
+                    if (at < 0) break;
+                    Villagers.GiveKey(Villagers.KeyDolls);
+                    var run = RunSession.NewRun(RunSession.RandomSeed(), false, config.player);
+                    RunPlan.UseWholeCatalogue(run, config);
+                    run.stageIndex = at;
+                    run.inVillage = false;
+                    SceneManager.LoadScene(GameConst.SceneGame);
+                    return;
+                }
             // "-villageTest H": straight into the village street as it is at hour H (0-23), for looking at its light
             for (int i = 0; i + 1 < args.Length; i++)
                 if (args[i] == "-villageTest" && VillageClock.testHour < 0 && int.TryParse(args[i + 1], out int vh) && vh >= 0)
@@ -404,7 +422,7 @@ namespace Gloomdelve
             LoadingScreen.Load(GameConst.SceneGame);
         }
 
-        static bool bossTestArgUsed, loadingShotUsed, tutorialArgUsed, geodeArgUsed;
+        static bool bossTestArgUsed, loadingShotUsed, tutorialArgUsed, geodeArgUsed, shrineArgUsed;
 
         /// <summary>Writes a Challenge row's best time, and shows the dark plate it sits on (so it reads over the
         /// row's banner) only when there is one.</summary>

@@ -288,6 +288,9 @@ namespace Gloomdelve
                 run = c => VillageLifeCase(c) },
             new Scenario { name = "field guide: the chest at the end of the tutorial hands it over, the bag opens it, and every page has its picture", map = m => { Set(m, 3, 1, 'S'); },
                 run = c => CodexCase(c) },
+            new Scenario { name = "doll shrine: carried, the two little dolls bring its room into the second level of an area; set in its niches they stay there for good and a heart is given for every run; the room is never there again and the kennel's chest stays empty",
+                map = m => { Set(m, 3, 1, 'S'); },
+                run = c => DollShrineCase(c) },
             new Scenario { width = RoomsWidth, name = "song crystals: eight crystals hum a tune; played back on the ocarina, each lights green if its note was right, red if not; a wrong tune blinks and they turn blue again; the right one bursts them - a heart for good the first time, two gems after",
                 map = m => { Set(m, 3, 1, 'S'); },
                 run = c => SongCrystalCase(c) },
@@ -6386,6 +6389,51 @@ namespace Gloomdelve
             yield return new WaitForSecondsRealtime(0.1f);
             c.Expect(!book.IsOpen && Time.timeScale == scale, $"shut, the game goes on (book {book.IsOpen}, scale {Time.timeScale}, was {scale})");
             ch.Despawn();
+        }
+
+        static IEnumerator DollShrineCase(Ctx c)
+        {
+            Villagers.testRescued = new HashSet<string>();
+            Villagers.ResetTestState();
+            var cfg = c.dir.config;
+            int Shrines(int levelNumber)
+            {
+                foreach (var st in cfg.stages)
+                    if (st != null && st.kind == LevelKind.Area && st.levelNumber == levelNumber)
+                    {
+                        int n = 0;
+                        var lvl = LevelFactory.Create(cfg, st, 777, 1);
+                        if (lvl != null) foreach (var sp in lvl.spawns) if (sp.id == "dollshrine") n++;
+                        return n;
+                    }
+                return -1;
+            }
+            c.Expect(Shrines(2) == 0, "without the dolls there is no shrine on the mountain");
+            Villagers.GiveKey(Villagers.KeyDolls);
+            c.Expect(Shrines(2) == 1 && Shrines(1) == 0 && Shrines(3) == 0, "with the dolls: its room is in the second level of an area, not in the others");
+            var shrine = c.Spawn<DollShrine>("dollshrine", 10, 1);
+            yield return c.Frames(4);
+            if (shrine == null) { c.Expect(false, "the shrine is there"); yield break; }
+            c.Teleport(shrine.pos.x - 0.3f, 1f);
+            c.Bot(Seq((6000, F())));
+            yield return c.Frames(6);
+            c.Expect(c.p.Prompt != null && c.p.Prompt.Contains("dolls"), $"standing at it, the button offers to set the dolls in ({c.p.Prompt})");
+            int max0 = c.run.maxHealth;
+            c.Bot(Seq((1, F(act: true)), (6000, F())));
+            yield return c.Frames(10);
+            c.Expect(shrine.Given && !Villagers.HasKey(Villagers.KeyDolls) && Villagers.HasKey(Villagers.KeyDollHeart) && c.run.maxHealth == max0 + 1,
+                $"set in: the dolls stay there, a heart is given ({max0} -> {c.run.maxHealth})");
+            c.Expect(RunSession.StartHealth(cfg.player) == cfg.player.startHealth + 1, "and every run from now on has one more heart");
+            c.Expect(Shrines(2) == 0, "the room is never there again");
+            c.Expect(Villagers.DollsFound, "the kennel's chest stays empty: the dolls were found");
+            c.Expect(c.p.Prompt == null || !c.p.Prompt.Contains("dolls"), "nothing more to do at it");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "doll_shrine.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            for (int i = 0; i < 600 && c.dir.hud.CardUp; i++) yield return new WaitForFixedUpdate();
+            c.run.maxHealth = cfg.player.startHealth; c.run.health = c.run.maxHealth;
+            Villagers.ResetTestState();
+            Villagers.testRescued = null;
+            yield return c.Frames(10);
         }
 
         static IEnumerator SongCrystalCase(Ctx c)

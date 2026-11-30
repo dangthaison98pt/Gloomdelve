@@ -16,6 +16,7 @@ namespace Gloomdelve
     /// </summary>
     public class SongCrystal : Entity, IInteractable
     {
+        [Tooltip("The heart that stays for good, as it lies on the floor (not an ordinary heart's picture).")] public Sprite lastingHeart;
         [Tooltip("The colour a crystal rests in, and the colours of its answer.")]
         public Color rest = new Color(0.55f, 0.8f, 1f), right = new Color(0.45f, 1f, 0.5f), wrong = new Color(1f, 0.35f, 0.35f);
 
@@ -241,7 +242,7 @@ namespace Gloomdelve
             if (!HeartGiven)
             {
                 var h = w.SpawnById("heartvessel", mid);
-                if (h is Pickup pk) { pk.lastingKey = Villagers.KeyCrystalHeart; h.vel = new Vector2(0f, 6f); }
+                if (h is Pickup pk) { pk.MakeLasting(Villagers.KeyCrystalHeart, lastingHeart); h.vel = new Vector2(0f, 6f); }
             }
             else
                 for (int k = 0; k < 2; k++)
