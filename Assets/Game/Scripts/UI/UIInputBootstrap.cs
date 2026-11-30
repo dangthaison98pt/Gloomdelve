@@ -12,9 +12,9 @@ namespace Gloomdelve
     /// nothing to move from. When that happens the last entry in focus is chosen again, as long as it is still on
     /// screen and usable (a closed panel's buttons are not brought back).
     /// It also decides which button of a pad says "yes" to the entry in focus. The module's own Submit takes the
-    /// bottom face button of every pad; on a Nintendo pad that is B, which goes back, and A - the right-hand one -
-    /// confirms. So Submit is left to the keyboard here, and a pad's confirm button
-    /// (InputDeviceTracker.ConfirmButton: known pads and plain joysticks alike) is passed on by hand.
+    /// bottom face button of every pad and its Cancel the right-hand one; the game has them where a Switch does - the
+    /// right-hand button confirms, the bottom one goes back. So Submit and Cancel are left to the keyboard here, and a
+    /// pad's confirm button (InputDeviceTracker.ConfirmButton: known pads and plain joysticks alike) is passed on by hand.
     /// </summary>
     [RequireComponent(typeof(InputSystemUIInputModule))]
     public class UIInputBootstrap : MonoBehaviour
@@ -32,6 +32,9 @@ namespace Gloomdelve
             submit.AddBinding("<Keyboard>/enter");
             submit.AddBinding("<Keyboard>/numpadEnter");
             m.submit = InputActionReference.Create(submit);
+            var cancel = map.AddAction("Cancel", InputActionType.Button);
+            cancel.AddBinding("<Keyboard>/escape");
+            m.cancel = InputActionReference.Create(cancel);
             map.Enable();
         }
 

@@ -79,7 +79,7 @@ namespace Gloomdelve.EditorTools
                 };
                 glyphs.entries = new[]
                 {
-                    GE("jump", "Space", GS("pad_yellow"), "Y", true, "\u25B2", psTriangle, null, "X"), GE("confirm", "Enter", GS("pad_green"), "A", false, "\u00D7", psCross, null, "A"),
+                    GE("jump", "Space", GS("pad_yellow"), "Y", true, "\u25B2", psTriangle, null, "X"), GE("confirm", "Enter", GS("pad_red"), "B", false, "\u25CB", psCircle, null, "A"),
                     GE("whip", "Q", GS("pad_blue"), "X", false, "\u25A1", psSquare, null, "Y"), GE("use", "W", pill, "RT", false, "R2", null, pill, "ZR"),
                     GE("enter", "E", GS("pad_red"), "B", false, "\u25CB", psCircle, null, "A"),
                     GE("gear", "Tab", pill, "R1", false, "R1", null, pill, "R"), GE("walk", "S", pill, "L1", false, "L1", null, pill, "L"), GE("dash", "Shift", GS("pad_red"), "B", false, "\u25CB", psCircle, null, "A"),
@@ -87,8 +87,9 @@ namespace Gloomdelve.EditorTools
                     GE("map", "M", pill, "L1", false, "L1", null, pill, "L"),
                     // the Blue Ocarina's two held buttons (OcarinaScreen: not keys a player sets, so their pictures are fixed)
                     GE("ocsharp", "Shift", pill, "R1", false, "R1", null, pill, "R"), GE("oclow", "Ctrl", pill, "L1", false, "L1", null, pill, "L"),
-                    // the two buttons of a scene (EndingScene): a pad's "yes" and its "back", whatever it plays with
-                    GE("next", "Space", GS("pad_green"), "A", false, "\u00D7", psCross, null, "A"), GE("skip", "Esc", GS("pad_red"), "B", false, "\u25CB", psCircle, null, "B"),
+                    // the two buttons of a scene (EndingScene): a pad's "yes" and its "back", whatever it plays with - on
+                    // every pad where a Switch has them: "yes" the right-hand button, "back" the bottom one (InputDeviceTracker)
+                    GE("next", "Space", GS("pad_red"), "B", false, "\u25CB", psCircle, null, "A"), GE("skip", "Esc", GS("pad_green"), "A", false, "\u00D7", psCross, null, "B"),
                     GE("up", "\u25B2", darkBtn, "\u25B2"), GE("down", "\u25BC", darkBtn, "\u25BC"),
                     GE("left", "\u25C4", darkBtn, "\u25C4"), GE("right", "\u25BA", darkBtn, "\u25BA"),
                     GE("move", "\u25C4 \u25B2 \u25BC \u25BA", darkBtn, "L"),

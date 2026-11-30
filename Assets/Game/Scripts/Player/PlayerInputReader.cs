@@ -99,8 +99,8 @@ namespace Gloomdelve
         public bool TabLeftPressed => !KeyBindings.Busy && walk != null && walk.WasPressedThisFrame();
         /// <summary>Tab to the right in a screen with tabs (the bag): the gear button (R1 / Tab). Works while the game is frozen.</summary>
         public bool TabRightPressed => !KeyBindings.Busy && swap != null && swap.WasPressedThisFrame();
-        /// <summary>The "back" button of a gamepad (the right-hand face button): leaves a screen such as the bag.</summary>
-        public bool BackPressed => !KeyBindings.Busy && InputDeviceTracker.PadBackPressed;      // (the right-hand face button; on a Nintendo pad the bottom one, B)
+        /// <summary>The "back" button of a gamepad (the bottom face button, as on a Switch): leaves a screen such as the bag.</summary>
+        public bool BackPressed => !KeyBindings.Busy && InputDeviceTracker.PadBackPressed;
         /// <summary>The map button (M / L1) is down: the map, if one is carried, is unfolded for as long (MapScreen).</summary>
         public bool MapHeld => !KeyBindings.Busy && mapKey != null && mapKey.IsPressed();
         /// <summary>Equipment screen button (I / Start). Works while the game is frozen.</summary>

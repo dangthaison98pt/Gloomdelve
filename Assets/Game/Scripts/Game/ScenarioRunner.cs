@@ -1030,50 +1030,50 @@ namespace Gloomdelve
                 yield return null;
                 c.Expect(focus != null && es.currentSelectedGameObject == focus, $"after the selection is cleared (a stray click) the menu chooses its entry again ({(focus != null ? focus.name : "none")} -> {(es != null && es.currentSelectedGameObject != null ? es.currentSelectedGameObject.name : "none")})");
 
-                // a gamepad's back button (real presses on a virtual pad): out of the open panel, then out of the pause
+                // a gamepad's back button - the bottom one on every pad, as on a Switch (real presses on a virtual pad): out of the open panel, then out of the pause
                 var pm = c.dir.pauseMenu;
                 var prevBg = InputSystem.settings.backgroundBehavior;
                 InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
                 var pad = InputSystem.AddDevice<Gamepad>("ScenarioBackPad");
                 var none = new GamepadState();
-                var east = new GamepadState().WithButton(GamepadButton.East);
+                var back = new GamepadState().WithButton(GamepadButton.South);
                 yield return Send(pad, none, 0.1f);
-                yield return Send(pad, east, 0.15f);
+                yield return Send(pad, back, 0.15f);
                 yield return Send(pad, none, 0.15f);
                 c.Expect(pm.mainPanel.activeSelf && !pm.settingsPanel.gameObject.activeSelf && c.dir.Paused, "the pad's back button leaves Settings for the pause screen");
                 c.run.isTutorial = false;
                 pm.Show(c.run);
                 pm.giveUpButton.onClick.Invoke();
                 yield return new WaitForSecondsRealtime(0.1f);
-                yield return Send(pad, east, 0.15f);
+                yield return Send(pad, back, 0.15f);
                 yield return Send(pad, none, 0.15f);
                 c.Expect(pm.mainPanel.activeSelf && !pm.confirmPanel.activeSelf && c.dir.Paused && !c.dir.Ended, "it turns down the \"give up?\" question");
                 c.run.bossPractice = true;
                 pm.Show(c.run);
                 pm.bossListButton.onClick.Invoke();
                 yield return new WaitForSecondsRealtime(0.1f);
-                yield return Send(pad, east, 0.15f);
+                yield return Send(pad, back, 0.15f);
                 yield return Send(pad, none, 0.15f);
                 c.Expect(pm.mainPanel.activeSelf && !pm.bossPanel.activeSelf && c.dir.Paused, "it closes the boss list");
                 c.run.bossPractice = false;
                 c.run.isTutorial = true;
-                yield return Send(pad, east, 0.15f);
+                yield return Send(pad, back, 0.15f);
                 yield return Send(pad, none, 0.15f);
                 c.Expect(!c.dir.Paused && !pm.root.activeSelf, "and on the pause screen itself it goes back into the game");
                 yield return Send(pad, new GamepadState().WithButton(GamepadButton.Select), 0.15f);
                 yield return Send(pad, none, 0.15f);
                 c.Expect(c.dir.Paused && pm.root.activeSelf && (c.dir.inventory == null || !c.dir.inventory.IsOpen), "the pad's Select button opens the pause screen (not the bag)");
                 c.dir.SetPaused(false);
-                // which face button says "yes": the bottom one on an ordinary pad ...
-                var south = new GamepadState().WithButton(GamepadButton.South);
+                // which face button says "yes": the right-hand one on an ordinary pad too (Xbox B), where a Switch has its A ...
+                var padYes = new GamepadState().WithButton(GamepadButton.East);
                 c.dir.SetPaused(true);
                 yield return new WaitForSecondsRealtime(0.1f);
                 UIUtil.Select(pm.settingsButton);
-                yield return Send(pad, south, 0.15f);
+                yield return Send(pad, padYes, 0.15f);
                 yield return Send(pad, none, 0.15f);
-                c.Expect(pm.settingsPanel.gameObject.activeSelf, "an ordinary pad's bottom face button confirms the entry in focus");
+                c.Expect(pm.settingsPanel.gameObject.activeSelf, "an ordinary pad's right-hand face button confirms the entry in focus, as on a Switch");
                 InputSystem.RemoveDevice(pad);
-                // ... and on a Nintendo pad the right-hand one, A; its bottom one, B, goes back (real presses on a virtual Pro Controller)
+                // ... and on a Nintendo pad the same: the right-hand one, A, confirms; its bottom one, B, goes back (real presses on a virtual Pro Controller)
                 var sw = InputSystem.AddDevice<UnityEngine.InputSystem.Switch.SwitchProControllerHID>("ScenarioSwitchPad");
                 IEnumerator Press(UnityEngine.InputSystem.Controls.ButtonControl button)
                 {

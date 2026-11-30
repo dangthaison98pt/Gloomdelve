@@ -294,7 +294,7 @@ namespace Gloomdelve
 
         void Update()
         {
-            // Esc, or a gamepad's back button (the right-hand face button), leaves the panel that is open
+            // Esc, or a gamepad's back button (the bottom face button, as on a Switch), leaves the panel that is open
             var kb = Keyboard.current;
             var gp = Gamepad.current;
             bool back = (kb != null && kb.escapeKey.wasPressedThisFrame) || InputDeviceTracker.PadBackPressed;
