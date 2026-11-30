@@ -27,6 +27,12 @@ namespace Gloomdelve
         string HeldPrompt(PlayerController p);
     }
 
+    /// <summary>
+    /// Somebody to talk to (the elder, a shopkeeper, the stranger, a ghost): reached from a step or so away
+    /// (PlayerController.TalkReach), not only face to face as a thing is.
+    /// </summary>
+    public interface ISpeaker : IInteractable { }
+
     public interface IInteractChoices : IInteractable
     {
         /// <summary>What can be done, by name, the usual one first. Null (or one) when there is nothing to choose: Interact is used.</summary>
@@ -193,6 +199,20 @@ namespace Gloomdelve
             }
 
             FrameInput fi = bot != null ? bot.Next() : (input != null ? input.Consume() : default);
+            // somebody is speaking (the elder, a shopkeeper, Glim's goodbye): the player stands and listens, as in most
+            // games - jump, the blade or the interact button reads on, and nothing else is done with them meanwhile.
+            // (Glim's words while the tutorial is played go along with the player instead - HUD.TalkFollows.)
+            {
+                var gdL = GameDirector.Instance;
+                var hL = gdL != null ? gdL.hud : null;
+                if (hL != null && hL.TalkUp && !hL.TalkFollows)
+                {
+                    if (fi.jumpPressed || fi.attackPressed || fi.interactPressed) hL.AdvanceTalk();
+                    fi = new FrameInput();
+                    Listening = true;
+                }
+                else Listening = false;
+            }
             invuln -= dt; stunTimer -= dt; whipCooldown -= dt; throwAnimTimer -= dt; frozen -= dt; slowTimer -= dt; confused -= dt;
             if (confused > 0f) fi.x = -fi.x;        // dizzy from spores: left is right
             JumpHeld = fi.jumpHeld;
@@ -600,6 +620,16 @@ namespace Gloomdelve
         IInteractable choiceOf;
         int choiceIndex;
         bool choiceUpWas, choiceDownWas;
+        // everything in reach this frame (with how it ranks), and the rows of the list when there are several
+        readonly List<(IInteractable it, int rank, float dist)> cands = new List<(IInteractable, int, float)>();
+        readonly List<(IInteractable who, int choice, string label)> rowsOf = new List<(IInteractable, int, string)>();
+        string rowsKey;
+        /// <summary>Somebody's words are up: the player stands still and the buttons read on (tests).</summary>
+        public bool Listening { get; private set; }
+        /// <summary>How far to either side somebody can be spoken to from (tiles past touching them).</summary>
+        public const float TalkReach = 1.75f;
+        /// <summary>How many rows the list in reach has (0 or 1: no list).</summary>
+        public int ChoiceRows => rowsOf.Count;
         /// <summary>What the interact button will do with whoever is in reach, by its row in their list (0 when there is no list).</summary>
         public int ChoiceIndex => choiceIndex;
         /// <summary>Where the words of every row begin: the up / down mark and the button's picture sit before the chosen row's.</summary>
@@ -610,55 +640,91 @@ namespace Gloomdelve
             Prompt = null;
             PromptIsSign = false;
             interactable = false;
+            // a companion is speaking (the tutorial's spirit): the button reads on, wherever the player stands
+            {
+                var gd = GameDirector.Instance;
+                var h = gd != null ? gd.hud : null;
+                if (h != null && h.TalkFollows && !h.TalkLocked && fi.interactPressed && !IsStunned) { h.AdvanceTalk(); interactable = true; return; }
+            }
             var r = Bounds;
-            World.Query(r, tmp, e => e is IInteractable);
-            IInteractable best = null; float bd = float.MaxValue;
+            // a thing is reached by touching it; somebody to talk to from a step or so away
+            var wide = new Rect(r.x - TalkReach, r.y, r.width + TalkReach * 2f, r.height);
+            World.Query(wide, tmp, e => e is IInteractable && (e is ISpeaker || e.Bounds.Overlaps(r)));
+            // Everything in reach that answers the button, people first: somebody a quest wants spoken to, then whoever
+            // has things to offer (the elder, a shopkeeper), then the rest, nearest first - a banner on the wall
+            // last. One of them: its own prompt, as always. Several: one list of rows (each person's own
+            // choices among them), the first chosen; up / down picks another, the button does the chosen one.
+            cands.Clear();
             foreach (var e in tmp)
             {
-                if (((IInteractable)e).GetPrompt(this) == null) continue;   // nothing to do with it (opened chest, entrance door)
-                float d = Mathf.Abs(e.pos.x - pos.x);
-                if (d < bd) { bd = d; best = (IInteractable)e; }
+                var it = (IInteractable)e;
+                if (it.GetPrompt(this) == null) continue;   // nothing to do with it (opened chest, entrance door)
+                int rank = e is IQuestTarget qt && QuestLog.TalkStep(qt.QuestId, out _) ? 0 : e is IInteractChoices ? 1 : e is RoomToy toy && toy.kind == RoomToy.Kind.Banner ? 3 : 2;
+                cands.Add((it, rank, Mathf.Abs(e.pos.x - pos.x)));
             }
+            cands.Sort((a, b) => a.rank != b.rank ? a.rank.CompareTo(b.rank) : a.dist.CompareTo(b.dist));
+            IInteractable best = cands.Count > 0 ? cands[0].it : null;
+            // the rows: a sign reads itself (its card), and words with no button in them (a sealed gate) say why
+            // nothing can be done - neither is a row; the list is only for two rows or more
+            rowsOf.Clear();
+            if (best != null && !(best is Sign))
+                foreach (var cnd in cands)
+                {
+                    if (cnd.it is Sign) continue;
+                    string[] offers = cnd.it is IInteractChoices ic ? ic.Choices(this) : null;
+                    if (offers != null && offers.Length > 0) { for (int k = 0; k < offers.Length; k++) rowsOf.Add((cnd.it, k, offers[k])); continue; }
+                    string pr = cnd.it.GetPrompt(this);
+                    if (pr == null || pr.IndexOf("[enter]", System.StringComparison.Ordinal) < 0) continue;
+                    string label = pr.Replace("[enter]", "").Trim();
+                    // somebody whose prompt is only their name: the row says what the button does (their name stands over the list)
+                    if (cnd.it is IInteractChoices named && named.ChoiceTitle == label) label = "Talk";
+                    rowsOf.Add((cnd.it, -1, label));
+                }
+            bool list = rowsOf.Count > 1;
+            if (list)
+            {
+                // the same rows as a moment ago keep the chosen one; a new set starts at the top
+                var key = new System.Text.StringBuilder();
+                foreach (var row in rowsOf) key.Append(row.label).Append('|').Append(row.who.GetHashCode()).Append(';');
+                string k2 = key.ToString();
+                if (k2 != rowsKey) { rowsKey = k2; choiceIndex = 0; choiceUpWas = fi.up; choiceDownWas = fi.down; }
+                choiceIndex = Mathf.Clamp(choiceIndex, 0, rowsOf.Count - 1);
+                int step = !IsStunned ? (fi.down && !choiceDownWas ? 1 : 0) - (fi.up && !choiceUpWas ? 1 : 0) : 0;
+                choiceUpWas = fi.up; choiceDownWas = fi.down;
+                if (step != 0) { choiceIndex = (choiceIndex + step + rowsOf.Count) % rowsOf.Count; Sfx.PlayUI("menu_select", 0.5f); }
+                best = rowsOf[choiceIndex].who;
+                choiceOf = best;
+            }
+            else { rowsKey = null; choiceOf = null; choiceIndex = 0; }
             Focus = best;
-            // nobody in reach any more: up and down are the player's again (they were moving the chosen row of whoever
-            // was here - left set, up would not climb a ladder until something else came in reach)
-            if (best == null) { choiceOf = null; choiceIndex = 0; }
             if (best != null)
             {
                 interactable = true;
                 Prompt = best.GetPrompt(this);
                 PromptIsSign = best is Sign;
-                // more than one thing to do here: the list, the one in front first; the change button turns it
-                string[] offers = best is IInteractChoices ic0 ? ic0.Choices(this) : null;
-                if (offers != null && offers.Length > 1)
+                if (list)
                 {
-                    if (!ReferenceEquals(choiceOf, best)) { choiceOf = best; choiceIndex = 0; choiceUpWas = fi.up; choiceDownWas = fi.down; }
-                    choiceIndex = Mathf.Clamp(choiceIndex, 0, offers.Length - 1);
-                    // up / down (a key or the stick) moves the chosen row; the rows themselves stay where they are
-                    int step = !IsStunned ? (fi.down && !choiceDownWas ? 1 : 0) - (fi.up && !choiceUpWas ? 1 : 0) : 0;
-                    choiceUpWas = fi.up; choiceDownWas = fi.down;
-                    if (step != 0) { choiceIndex = (choiceIndex + step + offers.Length) % offers.Length; Sfx.PlayUI("menu_select", 0.5f); }
                     var rows = new System.Text.StringBuilder();
-                    // who it is, over the rows: smaller, in gold, beginning where the words of the rows begin
-                    string title = ((IInteractChoices)best).ChoiceTitle;
+                    // who it is, over the rows (the first in the list who has a name for it): smaller, in gold,
+                    // beginning where the words of the rows begin
+                    string title = rowsOf[0].who is IInteractChoices first ? first.ChoiceTitle : null;
                     if (!string.IsNullOrEmpty(title)) rows.Append("<pos=").Append(ChoiceTextAt).Append("><size=78%><color=#FFD98C>").Append(title).Append("</color></size>").Append((char)10);
-                    for (int k = 0; k < offers.Length; k++)
+                    for (int k = 0; k < rowsOf.Count; k++)
                     {
                         if (k > 0) rows.Append('\n');
-                        if (k == choiceIndex) rows.Append("[updown] [enter]<pos=").Append(ChoiceTextAt).Append('>').Append(offers[k]);
-                        else rows.Append("<pos=").Append(ChoiceTextAt).Append("><color=#FFFFFF8C>").Append(offers[k]).Append("</color>");
+                        if (k == choiceIndex) rows.Append("[updown] [enter]<pos=").Append(ChoiceTextAt).Append('>').Append(rowsOf[k].label);
+                        else rows.Append("<pos=").Append(ChoiceTextAt).Append("><color=#FFFFFF8C>").Append(rowsOf[k].label).Append("</color>");
                     }
                     Prompt = rows.ToString();        // (no words about how to choose: the mark before the button says it)
                 }
-                else { offers = null; choiceOf = null; choiceIndex = 0; }
                 if (fi.interactPressed && !IsStunned)
                 {
                     // something is being read or heard: the same button puts it down (it does not start it over)
                     var hud = GameDirector.Instance != null ? GameDirector.Instance.hud : null;
-                    if (hud != null && hud.TalkUp) hud.AdvanceTalk();            // the rest of the sentence, the next one, the end
+                    if (hud != null && hud.TalkUp && !hud.TalkLocked) hud.AdvanceTalk();            // the rest of the sentence, the next one, the end
                     else if (hud != null && hud.NoteUp) hud.DismissHeld();
                     else if (best is Sign && hud != null) hud.ToggleSign(Prompt);    // a sign's card can be put away, and taken out again
-                    else if (offers != null) ((IInteractChoices)best).Choose(this, choiceIndex);
+                    else if (list && rowsOf[choiceIndex].choice >= 0) ((IInteractChoices)best).Choose(this, rowsOf[choiceIndex].choice);
                     else best.Interact(this);
                 }
                 return;
@@ -923,6 +989,26 @@ namespace Gloomdelve
                 if (f != null && wispRenderer.sprite != f) wispRenderer.sprite = f;
             }
             wispRenderer.flipX = facing < 0;
+        }
+
+        /// <summary>
+        /// Up again after a death (the tutorial: its spirit brings the player back where the last lesson began).
+        /// Full health, a moment of grace, standing still.
+        /// </summary>
+        public void Respawn(Vector2 at)
+        {
+            IsDead = false;
+            DeathCause = null;
+            motor = MotorState.At(at);
+            motor.facing = facing;
+            pos = prevPos = motor.pos;
+            vel = Vector2.zero;
+            grounded = false;
+            stunTimer = 0f;
+            invuln = 2.5f;
+            whipTimer = -1f;
+            if (Run != null) Run.health = Mathf.Max(1, Run.maxHealth);
+            transform.position = new Vector3(pos.x, pos.y, transform.position.z);
         }
 
         /// <summary>How many times a Hearth Wisp has turned death away from this player (tests).</summary>

@@ -2,8 +2,10 @@ using UnityEngine;
 
 namespace Gloomdelve
 {
-    public class Door : Entity, IInteractable
+    public class Door : Entity, IInteractable, IQuestTarget
     {
+        /// <summary>The village's gate is "gate" to the quests (the first run's quest points at it).</summary>
+        public string QuestId => isExit && RunSession.Current != null && RunSession.Current.inVillage ? "gate" : "door";
         public bool isExit = true;
         public Sprite openSprite;
         public Sprite lockedSprite;

@@ -36,7 +36,8 @@ MonoBehaviour:
       Sunstone was taken from us, and it sits deeper every year. Some of ours went
       up after it and did not come back. Look for them off the beaten path. Take
       this pouch. The great beasts of the mountain carry sparks, which our people
-      take for what they sell - and one ember each. Bring the embers to me.
+      take for what they sell - and one ember each. Bring the embers to me. When
+      you are ready, the gate at the end of the street leads up.
   rewards:
   - kind: 0
     id: pouch

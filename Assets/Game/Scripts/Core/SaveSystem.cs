@@ -64,8 +64,10 @@ namespace Gloomdelve
         public System.Collections.Generic.List<string> rescued = new System.Collections.Generic.List<string>();
         [Tooltip("Key items: the few things that are not lost when a run ends (\"pouch\" = the elder's Ember Pouch).")]
         public System.Collections.Generic.List<string> keyItems = new System.Collections.Generic.List<string>();
-        [Tooltip("The tutorial has been finished or skipped in this save: a new game starts with it, later ones go straight to the village.")]
+        [Tooltip("The tutorial has been finished or skipped in this save (it is the first trip out of the village gate). The only thing that says so.")]
         public bool tutorialDone;
+        [Tooltip("What this save file has been brought up to (SaveSystem.Upgrade): 0 = written before versions were kept.")]
+        public int version;
         [Tooltip("The scene of the first death has been seen in this save (EndingScene): Brann wakes in bed, on the same day, and knows it.")]
         public bool loopSeen;
         [Tooltip("The chests in the houses that are filled every day (SupplyChest): \"rope|2026-11-27\" = the day each was last emptied.")]
@@ -213,7 +215,7 @@ namespace Gloomdelve
             if (i != Slot || !SlotUsed(i))
             {
                 Slot = i;
-                slotRecords = Load<GameRecords>(SlotPath(i)) ?? new GameRecords();
+                slotRecords = LoadSave(SlotPath(i));
             }
             slotRecords.lastPlayed = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
             SaveRecords();
@@ -227,7 +229,7 @@ namespace Gloomdelve
             if (i < 0 || i >= SlotCount) return;
             try { if (File.Exists(SlotPath(i))) File.Delete(SlotPath(i)); }
             catch (Exception e) { Debug.LogWarning($"[Save] Could not erase slot {i + 1}: {e.Message}"); }
-            if (i == Slot) slotRecords = new GameRecords();
+            if (i == Slot) slotRecords = NewSave();
         }
 
         /// <summary>Automated runs and one-off modes never write a run in progress.</summary>
@@ -282,7 +284,7 @@ namespace Gloomdelve
             // a save from before there were slots becomes slot 1 (the old file is left where it is)
             try { if (File.Exists(LegacyRecordsPath) && !File.Exists(SlotPath(0))) File.Copy(LegacyRecordsPath, SlotPath(0)); }
             catch (Exception e) { Debug.LogWarning($"[Save] Could not move the old save into slot 1: {e.Message}"); }
-            slotRecords = Load<GameRecords>(RecordsPath) ?? new GameRecords();
+            slotRecords = LoadSave(RecordsPath);
             Challenge = Load<ChallengeRecords>(ChallengePath) ?? ChallengeFromSlots();
             if (Challenge.bosses == null) Challenge.bosses = new System.Collections.Generic.List<BossRecord>();
             Totals = Load<TotalRecords>(TotalsPath) ?? TotalsFromSlots();
@@ -363,6 +365,41 @@ namespace Gloomdelve
             catch (Exception e) { Debug.LogWarning($"[Save] Could not carry over the old saves: {e.Message}"); }
         }
 
+        /// <summary>What save files are brought up to now. 1: whether a save is past the tutorial is kept in it
+        /// (tutorialDone) and nothing else - before, it was worked out from what the save had.</summary>
+        public const int SaveVersion = 1;
+
+        /// <summary>A save that has not been played yet.</summary>
+        static GameRecords NewSave() => new GameRecords { version = SaveVersion };
+
+        /// <summary>A save file, read and brought up to date (an empty slot: a new save).</summary>
+        static GameRecords LoadSave(string path)
+        {
+            var r = Load<GameRecords>(path);
+            if (r == null) return NewSave();
+            if (Upgrade(r)) Write(path, r);
+            return r;
+        }
+
+        /// <summary>
+        /// Brings a save written by an older game up to date, once (true when something changed). Version 1: a save from
+        /// before the tutorial was the first trip out of the gate is past it if it has been up the mountain - something
+        /// to show for it (a key item other than the elder's pouch, a freed villager, a boss beaten) - and has not begun
+        /// the gate's own task (a save of the gate's tutorial that had not reached it yet).
+        /// </summary>
+        public static bool Upgrade(GameRecords r)
+        {
+            if (r == null || r.version >= SaveVersion) return false;
+            if (r.version < 1)
+            {
+                bool gateTutorial = r.quests != null && r.quests.Exists(q => q.id == GameDirector.FirstRunQuest && !q.done);
+                bool climbed = (r.keyItems != null && r.keyItems.Exists(k => k != Villagers.KeyPouch)) || (r.rescued != null && r.rescued.Count > 0) || (r.bosses != null && r.bosses.Count > 0);
+                if (!gateTutorial && climbed) r.tutorialDone = true;
+            }
+            r.version = SaveVersion;
+            return true;
+        }
+
         static T Load<T>(string path) where T : class
         {
             try
@@ -387,18 +424,8 @@ namespace Gloomdelve
         /// <summary>Writes the save being played (nothing in a Challenge fight: it has no save).</summary>
         public static void SaveRecords() { if (!Apart) Write(RecordsPath, slotRecords); }
 
-        /// <summary>
-        /// This save is past the tutorial: it was finished or skipped - or the save is older than the tutorial's
-        /// place at the start of a new game and already has something to show (a key item, a freed villager, a boss beaten).
-        /// </summary>
-        public static bool TutorialDone
-        {
-            get
-            {
-                var r = Records;
-                return r.tutorialDone || (r.keyItems != null && r.keyItems.Count > 0) || (r.rescued != null && r.rescued.Count > 0) || (r.bosses != null && r.bosses.Count > 0);
-            }
-        }
+        /// <summary>This save is past the tutorial: it was finished or skipped (older saves: see Upgrade).</summary>
+        public static bool TutorialDone => Records.tutorialDone;
 
         public static void MarkTutorialDone()
         {

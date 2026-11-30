@@ -3022,6 +3022,10 @@ namespace Gloomdelve.EditorTools
             dir.config = cfg; dir.world = world; dir.cameraFollow = follow; dir.cam = cam; dir.input = reader;
             dir.sky = sky;
             dir.caveBackdrop = cave;
+            // Glim, the tutorial's snow spirit (TutorialSpirit)
+            dir.spiritFrames = new Sprite[6];
+            for (int i = 0; i < 6; i++) dir.spiritFrames[i] = ArtGenerator.S("Sprites/Props/spirit_" + i);
+            dir.spiritMaterial = unlitMat;
 
             // UI
             var gold = new Color(1f, 0.84f, 0.38f);

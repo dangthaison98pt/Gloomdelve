@@ -1,13 +1,13 @@
 name: Tutorial
-sign1: The way up to Brindlemoor.  [move] moves; hold [walk] to walk slowly near an edge.  [jump] jumps: a tap for a hop, held for a high jump.
-sign2: Jump at a ledge and you catch it.  [up] or [jump] pulls you up, [down] lets go.
-sign3: A ladder ahead.  [up] and [down] climb it, [jump] leaps off.
-sign4: [whip] swings your blade.  Landing on a creature's head stomps it - most of them.
-sign5: [dash] dashes: straight through creatures and whatever they throw - try it on the snake.  A dash costs energy (the blue bar under your hearts); it comes back by itself.  One dash in the air.
-sign6: [down] + [whip] picks a thing up, [whip] throws it ([up] + [whip] throws high).  Pots hold treasure - or snakes.  [enter] opens, reads, talks and enters; press it again to put a sign like this one away.
-sign7: Your GEAR is BOMBS (top left).  [use] throws one, [down] + [use] sets it down.  Bombs break dirt and rubble, never the dark bedrock.  Stand back!
-sign8: Hold [gear] for the GEAR WHEEL, pick the ROPE with [left] [right], let go.  Then [use] close to this wall: the rope hooks on - climb it with [up].  [inventory] opens your bag.
-sign9: Falling onto SPIKES costs 2 hearts.  An arrow trap shoots at the first thing that moves in front of it - throw a rock first!  Then the chest: [enter] opens it.  Read what is in it - [inventory] opens your bag, the book is under Key items - and the gate will let you through.
+sign1: {walk} Hi, Brann! I am Glim, a snow spirit. I will teach you to climb. First, walk with [move]. || {jump} Now press [jump] to jump. Hold it longer to jump higher.
+sign2: {up:1.9} Jump up onto those steps.
+sign3: {hang} This wall is too high to jump. Jump at it and keep holding [right]: you grab the edge. || {up:2.9} Now press [up] to climb on top.
+sign4: {ladder} A ladder! Stand in front of it and press [up]. || {up:5.9} Hold [up] to climb to the top.
+sign5: {snake} Look out, a snake! Its bite hurts. Hit it with [whip], or jump on its head. || {dash} One more trick: press [dash] to dash. A dash goes straight through danger.
+sign6: {pickup} See the rock? Stand on it and press [down] + [whip] to pick it up. || {throw} Now press [whip] to throw it.
+sign7: {bomb} Bombs break dirt walls. Take the sack, stand by the wall and press [down] + [use] to set a bomb. Then run back!
+sign8: {ropeequip} This wall is far too high: you need your rope. Hold [gear], pick the ROPE with [left] / [right], then let go. || {rope} Stand close to the wall and press [use]. || {up:7.9} Climb the rope with [up].
+sign9: {throw} Careful: spikes cost two hearts, and that arrow trap shoots anything that moves in front of it. Pick up the rock and throw it past the trap. || {chest} Now open the chest: stand at it and press [enter]. || {bag} A book - the Field Guide! It went into your bag. Open your bag with [inventory]. || {keys} Your bag has three pages. Press [gear] to turn to KEY ITEMS. || {book} There it is: the Field Guide. It writes itself: every creature, trap and treasure you meet goes into it, with how to beat it. Press [enter] to read it. || {readclose} Close the book with [pause] when you are done reading. || {gate} Well done, Brann! That is all I can teach you here. Go through the gate.
 ---
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 X##############################################################################################X

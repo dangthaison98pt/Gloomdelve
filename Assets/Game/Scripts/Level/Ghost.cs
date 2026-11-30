@@ -8,7 +8,7 @@ namespace Gloomdelve
     /// once the old signs have been read. Freed, it rises and is gone. When the third is freed all three come
     /// back together and hand over the heart of the hammer.
     /// </summary>
-    public class Ghost : Entity, IInteractable
+    public class Ghost : Entity, IInteractable, ISpeaker
     {
         [Tooltip("Picture of the hammer's heart (its item card).")] public Sprite coreIcon;
         [Tooltip("The chain that holds it (a child object): gone when it is freed.")] public SpriteRenderer chain;

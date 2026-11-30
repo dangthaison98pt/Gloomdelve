@@ -9,7 +9,7 @@ namespace Gloomdelve
     /// see Villagers). Nothing is laid out on the floor: that is how shops look on the mountain.
     /// Only there once the player has freed them. Which villager it is comes from the number of the building.
     /// </summary>
-    public class VillagerHome : Entity, IInteractChoices, IQuestTarget
+    public class VillagerHome : Entity, IInteractChoices, IQuestTarget, ISpeaker
     {
         [Tooltip("One picture per villager, in the order of Villagers.All.")] public Sprite[] looks;
 

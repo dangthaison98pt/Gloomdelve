@@ -1240,6 +1240,7 @@ namespace Gloomdelve.EditorTools
             GeodeArt();
             GrottoArt();
             LateBossArt();
+            SpiritArt();
             BroodArt(pv18);
             TreeArt();
             // Spider

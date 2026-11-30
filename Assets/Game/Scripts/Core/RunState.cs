@@ -315,6 +315,9 @@ namespace Gloomdelve
 
         public static void Clear() => Current = null;
 
+        /// <summary>Goes on with a run that was put aside (the village's, while its tutorial was played).</summary>
+        public static void Resume(RunState r) { if (r != null) Current = r; }
+
         /// <summary>Fills the bomb bag, the rope bag and the pebble bag of a run to what they hold now.</summary>
         public static void FillBags(RunState r)
         {

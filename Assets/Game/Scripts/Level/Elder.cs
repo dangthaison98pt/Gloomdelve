@@ -11,7 +11,7 @@ namespace Gloomdelve
     /// with him or "Upgrade" (IInteractChoices), and that opens a screen with the four of them - bomb bag,
     /// rope bag, pebble bag, Ember Pouch - each at the price of its next enlarging.
     /// </summary>
-    public class Elder : Entity, IInteractChoices, IQuestTarget
+    public class Elder : Entity, IInteractChoices, IQuestTarget, ISpeaker
     {
         /// <summary>He looks at the player when they are near (VillagerHome.FacePlayer).</summary>
         protected override void LateUpdate()
@@ -51,11 +51,22 @@ namespace Gloomdelve
             // a quest has something for him to say: it is done with this step once he has been heard to the end
             if (QuestLog.TalkStep(QuestId, out var step))
             {
-                if (hud != null) hud.ShowTalk(ElderName, step.lines, 0f, () => QuestLog.Notify(QuestTrigger.Talk, QuestId));
-                else QuestLog.Notify(QuestTrigger.Talk, QuestId);
+                if (hud != null) hud.ShowTalk(ElderName, step.lines, 0f, HeardOut);
+                else HeardOut();
                 return;
             }
             if (hud != null) hud.ShowTalk(ElderName, Line());
+        }
+
+        /// <summary>
+        /// He has been heard out. The first time (a new save, before its tutorial) the pouch is handed over and the
+        /// way out is the next task: through the village gate (GameDirector.FirstRunQuest).
+        /// </summary>
+        public static void HeardOut()
+        {
+            QuestLog.Notify(QuestTrigger.Talk, "elder");
+            if (QuestLog.IsDone("elder_word") && !SaveSystem.TutorialDone && !QuestLog.IsDone(GameDirector.FirstRunQuest))
+                QuestLog.Start(GameDirector.FirstRunQuest);
         }
 
         /// <summary>A word with him, or his work on the bags - once there is a pouch to pay him from, and no quest has him speak first.</summary>

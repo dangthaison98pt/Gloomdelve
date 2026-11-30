@@ -26,6 +26,8 @@ namespace Gloomdelve
         static string[] filter;
         /// <summary>Only some scenarios were asked for (-scenarioFilter): the menu pictures are skipped too.</summary>
         public static bool Filtered => filter != null && filter.Length > 0;
+        /// <summary>A scenario that plays the real tutorial flow (Glim, the village gate): set while it runs.</summary>
+        public static bool WantsSpirit;
         /// <summary>A menu check asked for by name (-scenarioFilter splash), or every one on a full run.</summary>
         public static bool MenuCheck(string name)
         {
@@ -156,6 +158,26 @@ namespace Gloomdelve
 
             new Scenario { name = "spikes wound (2 hearts, thrown clear) and only kill at low health", map = m => { Set(m, 2, 1, 'S'); Set(m, 12, 1, '^'); },
                 run = c => SpikeCase(c) },
+
+            new Scenario { name = "tutorial: Glim says each lesson as its spot is reached, its words go along with the player, a fall brings the player back at the last lesson, it says goodbye and fades, and the first run's task points at the gate",
+                map = m => { Set(m, 2, 1, 'S'); for (int x = 10; x <= 12; x++) Set(m, x, 1, '#'); for (int x = 13; x <= 16; x++) Set(m, x, 1, '^'); },
+                run = c => TutorialSpiritCase(c) },
+
+            new Scenario { name = "tutorial: a fall puts the lesson back as it was - the wall a bomb broke stands again and a rock that was thrown away is back",
+                map = m => { Set(m, 2, 1, 'S'); Set(m, 5, 1, 'o'); for (int y = 1; y <= 3; y++) { Set(m, 9, y, '#'); Set(m, 10, y, '#'); } },
+                run = c => TutorialRestoreCase(c) },
+
+            new Scenario { name = "tutorial: Glim teaches one step at a time and waits until it is done - walk, jump, grab the wall's edge, climb on top, pick the rock up, throw it - and the step in hand stays in the corner",
+                map = m => { Set(m, 2, 1, 'S'); for (int x = 12; x <= 16; x++) for (int y = 1; y <= 3; y++) Set(m, x, y, '#'); Set(m, 15, 4, 'o'); },
+                run = c => TutorialStepsCase(c) },
+
+            new Scenario { name = "talk reach: somebody can be spoken to from a step or two away, not only face to face - a thing still only when touched",
+                map = m => { Set(m, 2, 1, 'S'); },
+                run = c => TalkReachCase(c) },
+
+            new Scenario { name = "tutorial: a screen opened over the game does not put Glim's step away - beside the bag it stays up to lead the way, under the book it waits, and the steps of the bag and book are followed",
+                map = m => { Set(m, 2, 1, 'S'); },
+                run = c => TutorialBookCase(c) },
 
             new Scenario { name = "rope: throw, climb, step onto a high ledge", map = m => { Set(m, 11, 1, 'S'); for (int x = 12; x < 16; x++) for (int y = 1; y <= 6; y++) Set(m, x, y, '#'); },
                 run = c => { c.run.Equip("rope"); return Run(c, Seq((2, F()), (1, F(rope: true)), (30, F()), (110, F(up: true)), (1, F(x: 1, jp: true, jh: true)), (40, F(x: 1, jh: true)), (30, F())), 220,
@@ -578,6 +600,305 @@ namespace Gloomdelve
             c.Expect(c.Count<Bomb>() == 0, "all bombs gone");
             c.Expect(c.world.ExplosionsThisLevel >= 7 && c.world.ExplosionsThisLevel <= 38, $"explosions {c.world.ExplosionsThisLevel}");
             c.Expect(Time.realtimeSinceStartup - t0 < 30f, "finished in time");
+        }
+
+        static IEnumerator TutorialSpiritCase(Ctx c)
+        {
+            var hud = c.dir.hud;
+            GameDirector.TutorialRespawns = 0;
+            c.Expect(c.dir.spiritFrames != null && c.dir.spiritFrames.Length == 6 && c.dir.spiritFrames[5] != null, "the spirit has its six pictures");
+            var spirit = TutorialSpirit.Spawn(c.dir.spiritFrames, c.dir.spiritMaterial, c.p.pos);
+            spirit.AddLesson(new Vector2(6.5f, 1f), "This is the first lesson. And this is its second sentence.");
+            spirit.AddLesson(new Vector2(11.5f, 2f), "Spikes ahead, careful!");
+            c.run.health = 1;
+            // walked to with the keys: the first lesson is said
+            c.Bot(Seq((400, F(x: 1))));
+            for (int i = 0; i < 400 && spirit.LessonsSaid < 1; i++) yield return c.Frames(1);
+            c.Bot(Seq((10, F())));
+            yield return c.Frames(10);
+            c.Expect(spirit.LessonsSaid == 1 && hud.TalkFollows && hud.TalkPage == 0, $"the first lesson is said as its spot is reached (said {spirit.LessonsSaid})");
+            var sr = spirit.GetComponent<SpriteRenderer>();
+            c.Expect(sr != null && sr.sprite != null && (spirit.transform.position - (Vector3)c.p.Center).magnitude < 2.5f, "the spirit floats beside the player, drawn");
+            // the words go along with the player: a few steps back and forth do not close them
+            c.Bot(Seq((12, F(x: -1)), (12, F(x: 1)), (4, F())));
+            yield return c.Frames(30);
+            c.Expect(hud.TalkUp && hud.TalkFollows, "walking about does not put the spirit's words away");
+            // [enter] reads on, wherever the player stands: to the end of the sentence, the next one, then away
+            int presses = 0;
+            for (int i = 0; i < 8 && hud.TalkUp; i++) { c.Bot(Seq((1, F(act: true)), (6, F()))); presses++; yield return c.Frames(8); }
+            c.Expect(!hud.TalkUp && presses >= 2 && presses <= 5, $"the interact key reads the lesson on and puts it away ({presses} presses)");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "tutorial_spirit.png"));
+            yield return new WaitForSecondsRealtime(0.2f);
+            // up the step and off it onto the spikes, with one heart: the second lesson, then a death - and the spirit
+            // brings the player back
+            var hop = new List<FrameInput>();
+            for (int k = 0; k < 20; k++) hop.AddRange(Seq((1, F(x: 1, jp: true, jh: true)), (14, F(x: 1, jh: true)), (12, F(x: 1))));
+            c.Bot(hop);
+            for (int i = 0; i < 600 && !c.p.IsDead; i++) yield return c.Frames(1);
+            c.Expect(spirit.LessonsSaid == 2 && c.p.IsDead, $"the second lesson was said, then the spikes killed (said {spirit.LessonsSaid}, dead {c.p.IsDead})");
+            c.Bot(Seq((10, F())));
+            for (int i = 0; i < 400 && c.p.IsDead; i++) yield return c.Frames(1);
+            yield return c.Frames(10);
+            c.Expect(!c.p.IsDead && Mathf.Abs(c.p.pos.x - 11.5f) < 0.8f && c.run.health == c.run.maxHealth && GameDirector.TutorialRespawns == 1 && !c.dir.Ended,
+                $"back on its feet where the last lesson began, with full health, and the level goes on (pos {c.p.pos}, hp {c.run.health}/{c.run.maxHealth}, respawns {GameDirector.TutorialRespawns}, ended {c.dir.Ended})");
+            c.Expect(hud.TalkFollows, "the spirit says something as the player gets up");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "tutorial_respawn.png"));
+            yield return new WaitForSecondsRealtime(0.2f);
+            // still able to move after coming back
+            float x0 = c.p.pos.x;
+            c.Bot(Seq((20, F(x: -1)), (4, F())));
+            yield return c.Frames(26);
+            c.Expect(c.p.pos.x < x0 - 0.5f, $"the player walks again after coming back ({x0:0.0} -> {c.p.pos.x:0.0})");
+            // goodbye: its last words read out with the key, then it fades and is gone
+            for (int i = 0; i < 8 && hud.TalkUp; i++) { c.Bot(Seq((1, F(act: true)), (6, F()))); yield return c.Frames(8); }
+            bool gone = false;
+            spirit.Farewell("That is all. Goodbye!", () => gone = true);
+            yield return c.Frames(4);
+            c.Expect(hud.TalkUp && c.p.Listening, "the spirit says goodbye, and the player stands and listens");
+            for (int i = 0; i < 8 && hud.TalkUp; i++) { c.Bot(Seq((1, F(act: true)), (6, F()))); yield return c.Frames(8); }
+            yield return c.Frames(20);
+            float a = sr != null ? sr.color.a : 0f;
+            for (int i = 0; i < 600 && !gone; i++) yield return c.Frames(1);
+            c.Expect(a < 0.95f && gone && TutorialSpirit.Instance == null, $"read out, it fades away and is gone (alpha while going {a:0.00})");
+            // the first run's task: out of the village gate, which its marker points at
+            QuestLog.ResetForTests();
+            c.run.inVillage = true;
+            var gate = c.Spawn<Door>("door_exit", 20, 1);
+            yield return c.Frames(2);
+            // it begins by itself as soon as the elder has been heard out
+            QuestLog.Start("elder_word");
+            QuestLog.Notify(QuestTrigger.Enter, "hall");
+            Elder.HeardOut();
+            bool started = QuestLog.IsDone("elder_word") && (SaveSystem.TutorialDone || (QuestLog.IsActive(GameDirector.FirstRunQuest) && QuestLog.Tracked != null && QuestLog.Tracked.id == GameDirector.FirstRunQuest));
+            c.Expect(SaveSystem.TutorialDone || QuestLog.IsActive(GameDirector.FirstRunQuest), $"heard out, the elder sends a new climber to the gate (tutorial done {SaveSystem.TutorialDone})");
+            QuestLog.Start(GameDirector.FirstRunQuest);        // (back from the tutorial: open already, nothing changes)
+            {
+                // whether a save is past the tutorial is only what it says; an old save file is brought up to date once:
+                // one that has been up the mountain is past it, one of the gate's tutorial (its task begun) is not
+                var veteran = new GameRecords { keyItems = new List<string> { "ocarina" } };
+                var gateSave = new GameRecords { keyItems = new List<string> { "pouch", "ocarina" }, quests = new List<QuestState> { new QuestState { id = GameDirector.FirstRunQuest } } };
+                var fresh = new GameRecords { keyItems = new List<string> { "pouch" } };
+                SaveSystem.Upgrade(veteran); SaveSystem.Upgrade(gateSave); SaveSystem.Upgrade(fresh);
+                bool again = SaveSystem.Upgrade(veteran);
+                c.Expect(veteran.tutorialDone && !gateSave.tutorialDone && !fresh.tutorialDone && !again && veteran.version == SaveSystem.SaveVersion,
+                    $"old saves brought up to date once: been up the mountain - past the tutorial; begun the gate's task, or only the pouch - not (veteran {veteran.tutorialDone}, gate {gateSave.tutorialDone}, fresh {fresh.tutorialDone})");
+            }
+            bool marked = false;
+            if (QuestLog.Waypoint(c.world, c.p.pos, out var mark))
+                foreach (var e in c.world.Entities) if (e is Door d && d.isExit && !d.Dead && Mathf.Abs(mark.x - d.pos.x) < 0.6f) marked = true;
+            c.Expect(started && QuestLog.IsActive(GameDirector.FirstRunQuest) && marked, $"the first run's task begins and its marker points at the gate (started {started}, marked {marked})");
+            QuestLog.Notify(QuestTrigger.Enter, "gate");
+            c.Expect(QuestLog.IsDone(GameDirector.FirstRunQuest), "out of the gate, the task is done");
+            c.run.inVillage = false;
+            QuestLog.ResetForTests();
+        }
+
+        static IEnumerator TutorialBookCase(Ctx c)
+        {
+            var hud = c.dir.hud;
+            var inv = c.dir.inventory; var book = c.dir.codex;
+            if (inv == null || book == null) { c.Expect(false, "the bag and the book screens are there"); yield break; }
+            Codex.Give();
+            GameDirector.tutorialBookRead = false;
+            var spirit = TutorialSpirit.Spawn(c.dir.spiritFrames, c.dir.spiritMaterial, c.p.pos);
+            spirit.AddLesson(new Vector2(3.5f, 1f), "{bag} A book! Open your bag with [inventory]. || {keys} Press [gear] to turn to KEY ITEMS. || {book} Press [enter] to read it. || {readclose} This book writes itself. Close it with [pause]. || {gate} Go through the gate.");
+            c.Bot(Seq((6000, F())));
+            for (int i = 0; i < 200 && spirit.Goal != "bag"; i++) yield return c.Frames(1);
+            c.Expect(spirit.Goal == "bag", $"the first step: open the bag (goal {spirit.Goal})");
+            // the bag: Glim's words stand at its left, over it
+            inv.Open();
+            yield return new WaitForSecondsRealtime(0.4f);
+            c.Expect(spirit.Goal == "keys" && hud.TalkAsideShown, $"the bag open: on to the Key items page, its words beside the bag (goal {spirit.Goal}, aside {hud.TalkAsideShown})");
+            inv.SetTab(InventoryScreen.TabKeys);
+            yield return new WaitForSecondsRealtime(0.4f);
+            c.Expect(spirit.Goal == "book" && hud.TalkAsideShown, $"on the Key items page: read the book (goal {spirit.Goal})");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "tutorial_book_bag.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            inv.Toggle();       // (the Field Guide is the first of the key items: the confirm button reads it)
+            yield return new WaitForSecondsRealtime(0.5f);
+            c.Expect(book.IsOpen && spirit.Goal == "readclose" && !hud.TalkAsideShown, $"the book open: it is read in peace, Glim waits under it (open {book.IsOpen}, goal {spirit.Goal})");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "tutorial_book_open.png"));
+            yield return new WaitForSecondsRealtime(0.3f);
+            book.Close();
+            yield return new WaitForSecondsRealtime(0.5f);
+            c.Expect(!book.IsOpen && spirit.Goal == "gate" && hud.TalkUp && !hud.TalkAsideShown, $"the book closed: on to the gate, the words back in their place (goal {spirit.Goal})");
+            Codex.Forget();
+            GameDirector.tutorialBookRead = false;
+            UnityEngine.Object.Destroy(spirit.gameObject);
+            hud.DismissHeld();                  // (the last step stays up until the gate: put away before the screen is looked over)
+            yield return new WaitForSecondsRealtime(0.8f);
+        }
+
+        static IEnumerator TalkReachCase(Ctx c)
+        {
+            var keepRescued = Villagers.testRescued;
+            if (Villagers.testRescued == null) Villagers.testRescued = new HashSet<string>();
+            var elder = c.Spawn<Elder>("elder", 12, 1);
+            var rock = c.Spawn<Item>("rock", 20, 1);
+            c.Bot(Seq((6000, F())));
+            yield return c.Frames(10);
+            // two tiles off the elder (a gap between them): he answers
+            c.Teleport(elder.pos.x - 2.2f, 1f);
+            yield return c.Frames(10);
+            bool near = c.p.Focus == (IInteractable)elder && !c.p.Bounds.Overlaps(elder.Bounds);
+            c.Expect(near, $"a step or two from the elder, not touching him: the button is his (focus {c.p.Focus})");
+            c.Bot(Seq((1, F(act: true)), (6000, F())));
+            yield return c.Frames(8);
+            c.Expect(c.dir.hud.TalkUp, "pressed, he speaks");
+            // listening: walking, jumping and dashing do nothing; jump reads on, so does the blade, so does interact
+            float x0 = c.p.pos.x;
+            c.Bot(Seq((30, F(x: 1, dash: true)), (6000, F())));
+            yield return c.Frames(32);
+            c.Expect(c.dir.hud.TalkUp && Mathf.Abs(c.p.pos.x - x0) < 0.05f && c.p.Listening && !c.p.DashSafe, $"while he speaks the player stands and listens: no walking, no dash (moved {c.p.pos.x - x0:0.00})");
+            int page0 = c.dir.hud.TalkPage;
+            for (int k = 0; k < 4 && c.dir.hud.TalkPage == page0 && c.dir.hud.TalkUp; k++) { c.Bot(Seq((1, F(jp: true, jh: true)), (8, F()), (6000, F()))); yield return c.Frames(10); }
+            c.Expect(c.dir.hud.TalkPage > page0 && Mathf.Abs(c.p.pos.y - 1f) < 0.05f, $"jump reads on instead of jumping (page {page0} -> {c.dir.hud.TalkPage}, y {c.p.pos.y:0.00})");
+            int page1 = c.dir.hud.TalkPage;
+            for (int k = 0; k < 4 && c.dir.hud.TalkPage == page1 && c.dir.hud.TalkUp; k++) { c.Bot(Seq((1, F(atk: true)), (8, F()), (6000, F()))); yield return c.Frames(10); }
+            c.Expect(c.dir.hud.TalkPage > page1 || !c.dir.hud.TalkUp, $"the blade reads on too (page {page1} -> {c.dir.hud.TalkPage})");
+            for (int i = 0; i < 40 && c.dir.hud.TalkUp; i++) { c.Bot(Seq((1, F(act: true)), (4, F()), (6000, F()))); yield return c.Frames(6); }
+            c.Expect(!c.dir.hud.TalkUp, "read to the end with the interact button, the words are put away");
+            yield return c.Frames(10);
+            c.Bot(Seq((20, F(x: -1)), (6000, F())));
+            yield return c.Frames(22);
+            c.Expect(c.p.pos.x < x0 - 0.5f && !c.p.Listening, "and then the player walks again");
+            // too far: nobody
+            c.Teleport(elder.pos.x - 4.5f, 1f);
+            yield return c.Frames(10);
+            c.Expect(c.p.Focus == null, $"four tiles off: out of reach (focus {c.p.Focus})");
+            // a thing is still reached only by touching it
+            c.Teleport(rock.pos.x - 1.4f, 1f);
+            yield return c.Frames(10);
+            c.Expect(c.p.Focus == null, "a step from a thing: nothing (things are touched)");
+            elder.Despawn();
+            Villagers.testRescued = keepRescued;
+            yield return new WaitForSecondsRealtime(0.6f);
+        }
+
+        static IEnumerator TutorialStepsCase(Ctx c)
+        {
+            var hud = c.dir.hud;
+            var spirit = TutorialSpirit.Spawn(c.dir.spiritFrames, c.dir.spiritMaterial, c.p.pos);
+            spirit.AddLesson(new Vector2(3.5f, 1f), "{walk} Hi! Walk with [move]. || {jump} Press [jump] to jump.");
+            spirit.AddLesson(new Vector2(10.5f, 1f), "{hang} Jump at the wall and keep holding [right]. || {up:2.9} Now press [up] to climb on top.");
+            spirit.AddLesson(new Vector2(14.5f, 4f), "{pickup} Press [down] + [whip] to pick up the rock. || {throw} Press [whip] to throw it.");
+            c.Bot(Seq((6000, F())));
+            // the greeting, then the first step: it waits, and its words stay in the corner
+            for (int i = 0; i < 400 && spirit.Goal != "walk"; i++) yield return c.Frames(1);
+            {
+                // a button in the words shows only once the writing has reached it
+                int Shown() { int n = 0; foreach (Transform ch in hud.talkText.transform) if (ch.name == "Glyph" && ch.gameObject.activeSelf) n++; return n; }
+                yield return null; yield return null;
+                int early = Shown(); bool typing = hud.TalkTyping;
+                for (int i = 0; i < 300 && hud.TalkTyping; i++) yield return null;
+                yield return null;
+                int late = Shown();
+                c.Expect(typing && early == 0 && late >= 1, $"the key's picture shows as the writing reaches it, not before (while writing {early}, written {late})");
+            }
+            yield return c.Frames(20);
+            c.Expect(spirit.Goal == "walk" && hud.QuestStepShown != null && hud.QuestStepShown.Contains("Walk"), $"after the greeting, the first step waits and shows in the corner ('{hud.QuestStepShown}')");
+            yield return c.Frames(60);
+            c.Expect(spirit.Goal == "walk" && spirit.StepsDone == 0, "standing still, the step is not done: Glim waits");
+            // the button does not put a step away or skip it: the words stay as they are until it is done
+            for (int k = 0; k < 3; k++) { c.Bot(Seq((1, F(act: true)), (8, F()), (6000, F()))); yield return c.Frames(10); }
+            c.Expect(hud.TalkUp && hud.TalkLocked && spirit.Goal == "walk" && spirit.StepsDone == 0, "pressing [enter] three times: the step's words stay up and the step is still the same");
+            // walk: done
+            c.Bot(Seq((30, F(x: 1)), (6000, F())));
+            for (int i = 0; i < 200 && spirit.Goal != "jump"; i++) yield return c.Frames(1);
+            c.Expect(spirit.Goal == "jump" && spirit.StepsDone == 1, $"walked: praised, and on to jumping (goal {spirit.Goal})");
+            // jump: done
+            c.Bot(Seq((1, F(jp: true, jh: true)), (10, F(jh: true)), (6000, F())));
+            for (int i = 0; i < 200 && spirit.Goal != "hang"; i++) yield return c.Frames(1);
+            c.Expect(spirit.StepsDone >= 2, $"jumped: praised ({spirit.StepsDone} done)");
+            // walk on to the wall: the next lesson; jump at the wall holding toward it: the edge is caught
+            c.Bot(Seq((6000, F(x: 1))));
+            for (int i = 0; i < 300 && c.p.pos.x < 10.6f; i++) yield return c.Frames(1);
+            for (int k = 0; k < 6 && spirit.Goal == "hang"; k++)
+            {
+                c.Bot(Seq((1, F(x: 1, jp: true, jh: true)), (30, F(x: 1, jh: true)), (6000, F())));
+                for (int i = 0; i < 45 && spirit.Goal == "hang"; i++) yield return c.Frames(1);
+            }
+            for (int i = 0; i < 200 && spirit.Goal == "hang"; i++) yield return c.Frames(1);
+            c.Expect(spirit.StepsDone >= 3 && (spirit.Goal == "up:2.9" || spirit.Goal == "pickup"), $"at the wall: the edge is caught as told (goal now {spirit.Goal})");
+            if (spirit.Goal == "up:2.9")
+            {
+                yield return c.Frames(12);
+                c.Expect(hud.QuestStepShown != null && hud.QuestStepShown.Contains("climb on top"), $"the corner says the step in hand ('{hud.QuestStepShown}')");
+                c.Bot(Seq((30, F(up: true)), (6000, F())));
+            }
+            for (int i = 0; i < 300 && spirit.Goal != "pickup"; i++) yield return c.Frames(1);
+            for (int i = 0; i < 200 && spirit.Goal != "pickup"; i++) { c.Bot(Seq((2, F(x: 1)), (6000, F()))); yield return c.Frames(3); }
+            yield return c.Frames(12);
+            c.Expect(spirit.StepsDone >= 3 && c.p.pos.y >= 3.9f && hud.QuestStepShown != null && hud.QuestStepShown.Contains("pick up the rock"),
+                $"on top of the wall, and the corner asks for the next step (pos {c.p.pos}, '{hud.QuestStepShown}')");
+            // walk onto the rock, pick it up, throw it
+            for (int i = 0; i < 200 && spirit.Goal != "pickup"; i++) { c.Bot(Seq((2, F(x: 1)), (6000, F()))); yield return c.Frames(3); }
+            Entity rock = null;
+            foreach (var e in c.world.EntitiesAndNew) if (e != null && !e.Dead && e.name.StartsWith("Rock")) rock = e;
+            if (rock != null) c.Teleport(rock.pos.x, rock.pos.y);
+            c.Bot(Seq((10, F()), (1, F(down: true, atk: true)), (10, F()), (6000, F())));
+            for (int i = 0; i < 200 && spirit.Goal != "throw"; i++) yield return c.Frames(1);
+            c.Expect(c.p.held != null && spirit.Goal == "throw", $"[down] + [whip] picks the rock up, and the step is done (holding {c.p.held != null}, goal {spirit.Goal})");
+            c.Bot(Seq((1, F(atk: true)), (6000, F())));
+            for (int i = 0; i < 200 && spirit.Objective != null; i++) yield return c.Frames(1);
+            yield return c.Frames(80);
+            c.Expect(c.p.held == null && spirit.StepsDone >= 5 && spirit.Objective == null && spirit.Goal == null, $"thrown: the last step is done ({spirit.StepsDone} steps)");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "tutorial_steps.png"));
+            yield return new WaitForSecondsRealtime(0.2f);
+            for (int i = 0; i < 8 && hud.TalkUp; i++) { c.Bot(Seq((1, F(act: true)), (6, F()))); yield return c.Frames(8); }
+            yield return new WaitForSecondsRealtime(0.8f);
+        }
+
+        static IEnumerator TutorialRestoreCase(Ctx c)
+        {
+            var hud = c.dir.hud;
+            GameDirector.TutorialRespawns = 0; GameDirector.TutorialRestores = 0;
+            var spirit = TutorialSpirit.Spawn(c.dir.spiritFrames, c.dir.spiritMaterial, c.p.pos);
+            c.dir.SnapshotTutorialGround();
+            yield return c.Frames(2);
+            spirit.AddLesson(new Vector2(3.5f, 1f), "Bombs break dirt. Stand back!");
+            // the lesson is said where its spot is, not before
+            c.Expect(spirit.LessonsSaid == 0 || c.p.pos.x >= 3f, "nothing is said before its spot");
+            Entity rock = null;
+            foreach (var e in c.world.EntitiesAndNew) if (e != null && !e.Dead && e.name.StartsWith("Rock")) rock = e;
+            c.Expect(rock != null, "a rock lies by the way");
+            // the rock is thrown away (gone), then a bomb is set down by the wall with one heart left
+            if (rock != null) rock.Despawn();
+            c.run.Equip("bomb");
+            c.run.health = 1;
+            c.Bot(Seq((400, F(x: 1))));
+            for (int i = 0; i < 400 && c.p.pos.x < 8.2f; i++) yield return c.Frames(1);
+            c.Bot(Seq((3, F()), (1, F(down: true, bomb: true)), (200, F(down: true))));
+            for (int i = 0; i < 400 && !c.p.IsDead; i++) yield return c.Frames(1);
+            bool broke = !c.world.Grid.IsSolid(9, 1) || !c.world.Grid.IsSolid(9, 2);
+            c.Expect(c.p.IsDead && broke, $"the bomb broke the wall and killed (dead {c.p.IsDead}, broke {broke})");
+            // something falls into the hole the bomb made (as the bomb sack does): the hole is filled all the same
+            Entity fallen = null; Vector2Int hole = new Vector2Int(-1, -1);
+            for (int y = 0; y <= 3 && hole.x < 0; y++)
+                for (int x = 7; x <= 11 && hole.x < 0; x++)
+                    if (!c.world.Grid.IsSolid(x, y) && (y == 0 || x == 9 || x == 10)) hole = new Vector2Int(x, y);      // (the floor, and the wall: solid as built)
+            if (hole.x >= 0) fallen = c.Spawn<Item>("rock", hole.x, hole.y);
+            c.Bot(Seq((10, F())));
+            for (int i = 0; i < 400 && c.p.IsDead; i++) yield return c.Frames(1);
+            yield return c.Frames(10);
+            if (fallen != null)
+            {
+                int fx = Mathf.FloorToInt(fallen.pos.x), fy = Mathf.FloorToInt(fallen.pos.y + 0.05f);
+                bool stands = !c.world.Grid.IsSolid(fx, fy) && c.world.Grid.IsSolid(fx, fy - 1) && Mathf.Abs(fallen.pos.x - (hole.x + 0.5f)) < 4f;
+                c.Expect(c.world.Grid.IsSolid(hole.x, hole.y) && !fallen.Dead && stands,
+                    $"a thing lying in the hole does not keep it open: the cell is put back and the thing set on the ground nearby, not in the rock or the air (cell {hole}, thing at {fallen.pos})");
+            }
+            bool wall = c.world.Grid.IsSolid(9, 1) && c.world.Grid.IsSolid(9, 2) && c.world.Grid.IsSolid(10, 1) && c.world.Grid.IsSolid(9, 0);
+            int rocks = 0;
+            foreach (var e in c.world.EntitiesAndNew) if (e != null && !e.Dead && e.name.StartsWith("Rock") && Mathf.Abs(e.pos.x - 5.5f) < 2f) rocks++;
+            c.Expect(!c.p.IsDead && GameDirector.TutorialRespawns == 1 && wall && GameDirector.TutorialRestores > 0,
+                $"brought back, the wall stands again and the floor is whole (wall {wall}, cells put back {GameDirector.TutorialRestores})");
+            c.Expect(rocks == 1, $"the rock is back in its place ({rocks})");
+            c.Expect(!c.world.Grid.IsSolid(Mathf.FloorToInt(c.p.pos.x), Mathf.FloorToInt(c.p.pos.y + 0.5f)), "nothing was put back inside the player");
+            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(OutDir, "tutorial_restored.png"));
+            yield return new WaitForSecondsRealtime(0.2f);
+            for (int i = 0; i < 8 && hud.TalkUp; i++) { c.Bot(Seq((1, F(act: true)), (6, F()))); yield return c.Frames(8); }
+            yield return new WaitForSecondsRealtime(0.8f);       // (the talk box fades out before the screen is looked over)
         }
 
         static IEnumerator SpikeCase(Ctx c)
@@ -6031,9 +6352,11 @@ namespace Gloomdelve
             for (int i = 0; i < 40 && hud.TalkUp; i++) { hud.AdvanceTalk(); yield return c.Frames(2); }
             yield return c.Frames(6);
             c.Expect(!hud.TalkUp && Villagers.HasKey(Villagers.KeyPouch) && QuestLog.IsDone("elder_word") && hud.CardUp, "heard out, he hands over the Ember Pouch - on an item card - and the quest is done");
-            c.Expect(!QuestLog.GateHeld(out _) && QuestLog.Tracked == null, "the gate is free again and nothing more is asked");
+            c.Expect(!QuestLog.GateHeld(out _) && (SaveSystem.TutorialDone ? QuestLog.Tracked == null : QuestLog.Tracked != null && QuestLog.Tracked.id == GameDirector.FirstRunQuest),
+                "the gate is free again, and the one thing asked (of a save before its tutorial) is to go out through it");
             yield return c.Frames(36);
-            c.Expect(hud.QuestShown == null, "the quest leaves the screen");
+            c.Expect(hud.QuestShown == null || (QuestLog.Tracked != null && QuestLog.Tracked.id == GameDirector.FirstRunQuest && hud.QuestShown == QuestLog.Tracked.title),
+                $"the elder's quest leaves the screen (a save before its tutorial: the gate's takes its place) - shown: {hud.QuestShown}");
             // after that he has his usual word, and nothing to give
             for (int i = 0; i < 600 && hud.CardUp; i++) yield return new WaitForFixedUpdate();
             elder.Interact(c.p);
@@ -6457,6 +6780,47 @@ namespace Gloomdelve
             c.Expect(cup != null && ban != null && can != null, "the hall has a cup, the banner and the candles");
             if (cup != null) { yield return StandBy(cup); cup.Interact(c.p); yield return c.Frames(5); c.Expect(cup.Drunk == 1, "the cup is drunk from"); }
             if (ban != null) { yield return StandBy(ban); ban.Interact(c.p); yield return c.Frames(10); c.Expect(ban.Busy, "touched, the banner stirs"); yield return Shot("toys2_banner.png"); }
+            if (ban != null)
+            {
+                // the elder stands right under the banner: one list, the elder first and the banner last; the button
+                // is his, and down picks the banner
+                var keepRescued = Villagers.testRescued;
+                if (Villagers.testRescued == null) Villagers.testRescued = new HashSet<string>();
+                foreach (var e in c.world.EntitiesAndNew) if (e is Elder el && !el.Dead) el.Despawn();
+                var under = c.Spawn<Elder>("elder", Mathf.FloorToInt(ban.pos.x), 1);
+                for (int i = 0; i < 300 && ban.Busy; i++) yield return c.Frames(1);       // (still stirring from the touch above)
+                c.Teleport(ban.pos.x, 1f);
+                c.Bot(Seq((6000, F())));
+                yield return c.Frames(40);
+                if (under != null)
+                {
+                    string tag = c.p.Prompt ?? "";
+                    string[] lines = tag.Split('\n');
+                    bool elderFirst = c.p.ChoiceRows >= 2 && c.p.Focus == (IInteractable)under && c.p.ChoiceIndex == 0;
+                    bool bannerLast = lines.Length >= 2 && lines[lines.Length - 1].Contains("banner") && !lines[lines.Length - 1].Contains("[enter]");
+                    c.Expect(elderFirst && bannerLast, $"under the banner beside the elder: one list, the elder first and chosen, the banner last ('{tag.Replace("\n", " / ")}')");
+                    yield return Shot("toys2_elder_banner_list.png");
+                    c.Bot(Seq((1, F(act: true)), (6000, F())));
+                    yield return c.Frames(12);
+                    bool talked = c.dir.hud.TalkUp || (c.dir.villageShop != null && c.dir.villageShop.IsOpen);
+                    c.Expect(talked && !ban.Busy, "pressed, the elder answers and the banner is left alone");
+                    for (int i = 0; i < 40 && c.dir.hud.TalkUp; i++) { c.dir.hud.AdvanceTalk(); yield return c.Frames(2); }
+                    if (c.dir.villageShop != null && c.dir.villageShop.IsOpen) c.dir.villageShop.Close();
+                    for (int i = 0; i < 200 && ban.Busy; i++) yield return c.Frames(1);
+                    yield return c.Frames(10);
+                    // down to the last row: the banner
+                    int rows = c.p.ChoiceRows;
+                    for (int k = 0; k < rows - 1; k++) { c.Bot(Seq((2, F(down: true)), (4, F()), (6000, F()))); yield return c.Frames(8); }
+                    bool onBanner = c.p.Focus == (IInteractable)ban && c.p.ChoiceIndex == rows - 1;
+                    c.Bot(Seq((1, F(act: true)), (6000, F())));
+                    yield return c.Frames(10);
+                    c.Expect(onBanner && ban.Busy && !c.dir.hud.TalkUp, $"down to the last row and pressed: the banner stirs, the elder says nothing (row {c.p.ChoiceIndex}/{rows})");
+                    c.Bot(Seq((6000, F())));
+                    under.Despawn();
+                    yield return c.Frames(10);
+                }
+                Villagers.testRescued = keepRescued;
+            }
             if (can != null)
             {
                 yield return StandBy(can);

@@ -34,6 +34,15 @@ namespace Gloomdelve
 
         public IReadOnlyList<Entity> Entities => entities;
         public int EntityCount => entities.Count + toAdd.Count;
+        /// <summary>Every entity, those spawned this frame too (they join Entities at the next tick).</summary>
+        public IEnumerable<Entity> EntitiesAndNew
+        {
+            get
+            {
+                foreach (var e in entities) yield return e;
+                foreach (var e in toAdd) yield return e;
+            }
+        }
         public int ExplosionsThisLevel { get; private set; }
 
         void Awake() { Instance = this; }

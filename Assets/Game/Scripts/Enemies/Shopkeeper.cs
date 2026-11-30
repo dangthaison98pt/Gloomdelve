@@ -11,7 +11,7 @@ namespace Gloomdelve
     ///  - angered but alive: every later shop is closed, and when you walk in he attacks with two brothers;
     ///  - killed: every later shop is simply gone.
     /// </summary>
-    public class Shopkeeper : Enemy, IInteractable
+    public class Shopkeeper : Enemy, IInteractable, ISpeaker
     {
         // He buys as well as sells: a golden idol carried up to him is worth its gold on the spot (it need not be
         // lugged to the way out). Only while he is at peace, and never the Sunstone.

@@ -230,11 +230,16 @@ namespace Gloomdelve
         {
             if (questRoot == null) return;
             var q = QuestLog.Tracked;
-            bool on = q != null && !covered;
+            // the tutorial is a lesson, not part of a task: its corner shows what Glim has asked for, until it is done
+            var spirit = TutorialSpirit.Instance;
+            string lessonStep = spirit != null && !spirit.Gone ? spirit.Objective : null;
+            bool tutorial = RunSession.Current != null && RunSession.Current.isTutorial && !ScenarioRunner.Active;
+            bool on = !covered && (lessonStep != null || (q != null && !tutorial));
             if (on)
             {
-                string step = QuestLog.StepText(q);
-                if (questTitle.text != q.title) questTitle.text = q.title;
+                string title = lessonStep != null ? TutorialSpirit.SpiritName + "'s lesson" : q.title;
+                string step = lessonStep ?? QuestLog.StepText(q);
+                if (questTitle.text != title) questTitle.text = title;
                 if (questStep.text != step)
                 {
                     questStep.text = step;
@@ -286,12 +291,14 @@ namespace Gloomdelve
         /// button (AdvanceTalk) finishes the sentence being written, then brings the next, then closes the box;
         /// walking away closes it too. ('seconds' is not used any more: words wait to be read.)
         /// </summary>
-        public void ShowTalk(string speaker, string text, float seconds = 0f, System.Action heardOut = null)
+        public void ShowTalk(string speaker, string text, float seconds = 0f, System.Action heardOut = null, bool follows = false, bool whole = false, bool locked = false)
         {
             heldSpeaker = speaker; heldTalkT = 1f; heldNoteT = 0f;
+            talkLocked = locked;           // (a thing to do: it stays until it is done - the button is the player's)
+            talkFollows = follows;         // (a companion's words go along with the player: walking on does not close them)
             talkHeardOut = heardOut;       // (called when the last sentence is put away - not when the player walks off)
             talkPages.Clear();
-            talkPages.AddRange(Sentences(text));
+            if (whole) talkPages.Add(text ?? ""); else talkPages.AddRange(Sentences(text));
             if (talkPages.Count == 0) talkPages.Add(text ?? "");
             talkPage = 0; talkShown = 0f;
             heldSpeech = talkPages[0];
@@ -306,6 +313,48 @@ namespace Gloomdelve
         string hiddenSign;
 
         /// <summary>The sentence on show is still being written out.</summary>
+        bool talkFollows, talkLocked;
+        // the talk box where it is built, and beside a screen opened over the game
+        bool talkLaidOut, talkIsAside;
+        Vector2 talkAnchorMin, talkAnchorMax, talkPivot, talkPos, talkSize, talkTextSize;
+        Canvas talkCanvas;
+        /// <summary>Glim's words stand at the left of the bag or the book, over it (tests).</summary>
+        public bool TalkAsideShown => talkIsAside && TalkUp;
+
+        void TalkAside(bool aside)
+        {
+            if (talkRoot == null || talkText == null) return;
+            if (!talkLaidOut)
+            {
+                talkLaidOut = true;
+                talkAnchorMin = talkRoot.anchorMin; talkAnchorMax = talkRoot.anchorMax; talkPivot = talkRoot.pivot;
+                talkPos = talkRoot.anchoredPosition; talkSize = talkRoot.sizeDelta; talkTextSize = talkText.rectTransform.sizeDelta;
+            }
+            if (aside == talkIsAside) return;
+            talkIsAside = aside;
+            if (aside)
+            {
+                // over the screen: its own drawing order, above everything of the game's canvas
+                if (talkCanvas == null) talkCanvas = talkRoot.gameObject.AddComponent<Canvas>();
+                talkCanvas.overrideSorting = true; talkCanvas.sortingOrder = 40;
+                talkRoot.anchorMin = talkRoot.anchorMax = new Vector2(0f, 0.5f);
+                talkRoot.pivot = new Vector2(0f, 0.5f);
+                talkRoot.anchoredPosition = new Vector2(20f, 0f);
+                talkRoot.sizeDelta = new Vector2(420f, talkSize.y);
+                talkText.rectTransform.sizeDelta = new Vector2(420f - 70f, 600f);
+            }
+            else
+            {
+                if (talkCanvas != null) { Destroy(talkCanvas); talkCanvas = null; }      // (back in the HUD's own drawing order)
+                talkRoot.anchorMin = talkAnchorMin; talkRoot.anchorMax = talkAnchorMax; talkRoot.pivot = talkPivot;
+                talkRoot.anchoredPosition = talkPos; talkRoot.sizeDelta = talkSize;
+                talkText.rectTransform.sizeDelta = talkTextSize;
+            }
+        }
+        /// <summary>The words up are a step to do (the tutorial): no button puts them away; whoever said them takes them back.</summary>
+        public bool TalkLocked => heldTalkT > 0f && talkLocked;
+        /// <summary>The words up are a companion's (the tutorial's spirit): they go along with the player.</summary>
+        public bool TalkFollows => heldTalkT > 0f && talkFollows;
         public bool TalkTyping => heldTalkT > 0f && heldSpeech != null && talkShown < heldSpeech.Length;
         public int TalkPage => talkPage;
         public int TalkPages => talkPages.Count;
@@ -313,7 +362,7 @@ namespace Gloomdelve
         /// <summary>The button while somebody speaks: all of this sentence at once; or the next one; or, after the last, the end of it.</summary>
         public void AdvanceTalk()
         {
-            if (heldTalkT <= 0f) return;
+            if (heldTalkT <= 0f || talkLocked) return;
             if (TalkTyping) { talkShown = heldSpeech.Length; return; }
             if (talkPage + 1 < talkPages.Count) { talkPage++; heldSpeech = talkPages[talkPage]; talkShown = 0f; Sfx.PlayUI("menu_select", 0.5f); return; }
             heldTalkT = 0f;
@@ -614,7 +663,14 @@ namespace Gloomdelve
             SplitPrompt(prompt, p != null && p.PromptIsSign, out string act, out string sub, out string who, out string said, out string note);
             // what was read or said at the press of a button stays up for a while - unless the player walks off
             heldNoteT -= dt; heldTalkT -= dt;
-            if (covered || p == null || (p.pos - heldAt).sqrMagnitude > 9f) { heldNoteT = 0f; heldTalkT = 0f; talkHeardOut = null; }
+            if (talkFollows && heldTalkT > 0f && p != null) heldAt = p.pos;
+            // a companion's words (Glim, in the tutorial) are not put away by a screen opened over the game: over the
+            // bag or the gear wheel they stand at the left of it, to lead the way through it; under the book and the
+            // pause screen they wait
+            bool keepTalk = talkFollows && heldTalkT > 0f;
+            bool screenOpen = (dir.inventory != null && dir.inventory.IsOpen) || (dir.gearWheel != null && dir.gearWheel.IsOpen);      // (the book fills the screen: under it they wait)
+            bool talkAside = keepTalk && covered && screenOpen && !dir.Paused && !dir.Ended && !results;
+            if ((covered && !keepTalk) || p == null || (p.pos - heldAt).sqrMagnitude > 9f) { heldNoteT = 0f; heldTalkT = 0f; talkHeardOut = null; }
             QuestUpdate(covered);
             heldTalkT = heldTalkT > 0f ? 1f : 0f;      // (somebody's words wait to be read: only the button or walking off ends them)
             if (hiddenSign != null && hiddenSign != prompt) hiddenSign = null;       // left the sign: next time it shows again
@@ -623,6 +679,8 @@ namespace Gloomdelve
             bool written = false;
             if (heldNoteT > 0f) { note = heldNote; said = null; who = null; }
             else if (heldTalkT > 0f) { said = heldSpeech; who = heldSpeaker; note = null; written = true; talkShown += dt * talkSpeed; }
+            if (keepTalk && covered && !talkAside) said = null;        // (waits under the pause screen)
+            TalkAside(talkAside);
             if (prompt != shownPrompt) { shownPrompt = prompt; promptPop = 0f; }
             promptPop += dt;
             if (tagRoot != null)
@@ -664,7 +722,7 @@ namespace Gloomdelve
                     }
                     if (talkText.text != said) talkText.text = said;
                     talkText.maxVisibleCharacters = written ? Mathf.FloorToInt(talkShown) : 99999;
-                    if (talkMore != null) { bool more = written && !TalkTyping; if (talkMore.activeSelf != more) talkMore.SetActive(more); }
+                    if (talkMore != null) { bool more = written && !TalkTyping && !talkLocked; if (talkMore.activeSelf != more) talkMore.SetActive(more); }
                     talkRoot.sizeDelta = new Vector2(talkRoot.sizeDelta.x, Mathf.Clamp(talkText.preferredHeight + (named ? 78f : 56f), 110f, 360f));
                     talkText.rectTransform.anchoredPosition = new Vector2(44f, named ? -46f : -28f);
                 }

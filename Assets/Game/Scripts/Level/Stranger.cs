@@ -6,7 +6,7 @@ namespace Gloomdelve
     /// The stranger on the mountain (Story): he looks like a trader and sells nothing. Spoken to and heard out, he
     /// hands over the haft of the hammer - and is gone. He is only there once the old signs have been read.
     /// </summary>
-    public class Stranger : Entity, IInteractable
+    public class Stranger : Entity, IInteractable, ISpeaker
     {
         [Tooltip("Picture of the hammer's haft (its item card).")] public Sprite handleIcon;
 

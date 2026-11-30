@@ -32,6 +32,17 @@ namespace Gloomdelve
         [Tooltip("0 = random seed")] public int debugSeed;
         public int debugStartStage;
         public bool debugStartTutorial;
+        [Header("Tutorial")]
+        [Tooltip("Glim, the snow spirit of the tutorial: floating 0-3, blink 4, talking 5 (TutorialSpirit).")] public Sprite[] spiritFrames;
+        public Material spiritMaterial;
+        /// <summary>The tutorial's ground as it was built: what a bomb broke is put back when the player is brought back.</summary>
+        TileGrid tutorialGround;
+        /// <summary>The village's run, put aside while the first trip through its gate is the tutorial; taken up again after it.</summary>
+        static RunState villageBeforeTutorial;
+        /// <summary>The player has just come home from the tutorial: they stand by the gate, and Glim says goodbye.</summary>
+        public static bool backFromTutorial;
+        /// <summary>The quest that sends the player out of the gate for the first time (started as Glim says goodbye).</summary>
+        public const string FirstRunQuest = "first_run";
         public bool debugGodMode;
 
         public LevelData Level { get; private set; }
@@ -148,9 +159,11 @@ namespace Gloomdelve
                 LevelFactory.Pregenerate(config, config.stages[Mathf.Clamp(run.stageOrder[aheadAt], 0, config.stages.Length - 1)].Named(run.stageNames[aheadAt]), run.seed, run.inVillage ? run.stageIndex : run.stageIndex + 1);
             int spawnCount = world.EntityCount;
             var spawnAt = new Vector2(Level.entrance.x + 0.5f, Level.entrance.y);
+            bool onStreet = false;      // (out on the street from the start: the camera keeps to it, as after stepping out of a door)
             if (trueEnd && VillageClock.Street(world.Grid, out var square)) spawnAt = square;
             else if (ending && EndingScene.Entrance(world.Grid, out var comeHome)) spawnAt = comeHome;
-            else if (run.inVillage && VillageClock.testHour >= 0 && VillageClock.Street(world.Grid, out var street)) spawnAt = street;      // (looking at the village from the command line)
+            else if (run.inVillage && VillageClock.testHour >= 0 && VillageClock.Street(world.Grid, out var street)) { spawnAt = street; onStreet = true; }      // (looking at the village from the command line)
+            else if (run.inVillage && backFromTutorial && GateSpot(out var byGate)) { spawnAt = byGate; onStreet = true; }
             else if (run.inVillage && !run.wakeInBed)
             {
                 // from the menu the player stands downstairs at home, a few steps from the door (the level's own
@@ -159,11 +172,24 @@ namespace Gloomdelve
                     if (sp.id == "interior" && sp.param == VillageBuilding.HomeOfPlayer) { spawnAt = new Vector2(sp.cell.x + 4.5f, sp.cell.y); break; }
             }
             Player = world.Spawn(config.prefabs.player, spawnAt);
+            // the tutorial: Glim walks the player through it, in place of its signs (each sign's words are a lesson,
+            // said as its spot is reached)
+            if (run.isTutorial && !AutoTest.Active && (!ScenarioRunner.Active || ScenarioRunner.WantsSpirit) && spiritFrames != null && spiritFrames.Length > 0)
+            {
+                var spirit = TutorialSpirit.Spawn(spiritFrames, spiritMaterial, spawnAt);
+                var signs = new List<Sign>();
+                foreach (var e in world.EntitiesAndNew) if (e is Sign sg && !sg.Dead) signs.Add(sg);
+                foreach (var sg in signs) { spirit.AddLesson(sg.pos, sg.message); sg.Despawn(); }
+                tutorialGround = world.Grid.Clone();
+            }
             if (chestGear != null && Chest.SpawnGearChest(world, chestGear, spawnAt) == null) { run.gear.Add(chestGear); grantedGear = true; chestGear = null; }      // (no room for a chest: handed over)
             world.Player = Player;
             Player.input = input;
             Player.godMode = debugGodMode || (EditorPlaytest.Active && EditorPlaytest.GodMode);
             cameraFollow.SetTarget(Player, new Rect(0f, 0f, Level.Width, Level.Height), config.cameraOrthoSize);
+            // on the street the camera shows from just under the pavement up to the sky (VillageBuilding.StreetBounds):
+            // not the cellars and rooms the village keeps below it
+            if (onStreet) { float y0 = spawnAt.y - 2.2f; cameraFollow.SetBounds(new Rect(0f, y0, Level.Width, Level.Height - y0)); }
             if (cam != null && Stage.area != null) cam.backgroundColor = Stage.area.cameraBackground;
 
             foreach (var d in FindObjectsByType<Door>(FindObjectsSortMode.None)) if (d.isExit) exitDoor = d;
@@ -194,7 +220,15 @@ namespace Gloomdelve
                 hud.ShowMessage("The ground is frozen: you slide before you stop. Slow down before a ledge - hold [walk] to walk.", 7f);
             if (run.isTutorial) { tutorialChestOpened = false; tutorialBookRead = false; }
             if (run.isTutorial && !ScenarioRunner.Active && !AutoTest.Active)
-                hud.ShowMessage("The signs along the way say what every button does.  Know it already?  [pause], then SKIP TUTORIAL.", 9f);
+                hud.ShowMessage("Know all this already?  [pause], then SKIP TUTORIAL.", 7f);
+            // home from the tutorial: Glim's last words by the gate, and the first run is the task in hand
+            if (run.inVillage && backFromTutorial)
+            {
+                backFromTutorial = false;
+                QuestLog.Start(FirstRunQuest);
+                if (spiritFrames != null && spiritFrames.Length > 0)
+                    TutorialSpirit.Spawn(spiritFrames, spiritMaterial, spawnAt).Farewell(FarewellWords);
+            }
             // Oswin's lost letter: the level that holds a caged villager says so as it begins (the map marks the cage)
             { string note = LetterNote(); if (note != null) hud.ShowMessage(note, 7f); }
             if (mended) hud.ShowMessage($"Your Mending Charm: +{run.stats.mend} health.", 3f);
@@ -395,7 +429,7 @@ namespace Gloomdelve
                 }
             }
             // (the pause button first puts down a note or words that are up, as "back" would)
-            if (!Ended && !AutoTest.Active && input != null && input.PausePressed && hud != null && (hud.HeldUp || hud.SignUp))
+            if (!Ended && !AutoTest.Active && input != null && input.PausePressed && hud != null && ((hud.HeldUp && !hud.TalkLocked) || hud.SignUp))
             {
                 if (hud.TalkUp) hud.AdvanceTalk(); else if (hud.NoteUp) hud.DismissHeld(); else hud.HideSign();
             }
@@ -617,12 +651,10 @@ namespace Gloomdelve
         {
             if (Ended || p.IsDead) return;
             var run = Run;
-            if (run.isTutorial && !ScenarioRunner.Active && !AutoTest.Active && !(tutorialChestOpened && tutorialBookRead))
+            if (run.isTutorial && !ScenarioRunner.Active && !AutoTest.Active && !tutorialChestOpened)
             {
-                // the last lesson is not done yet
-                hud.ShowMessage(!tutorialChestOpened
-                    ? "The gate stays shut.  Open the chest first: [enter]."
-                    : "One thing more.  Open your bag with [inventory], go to Key items and read the Field Guide.  Then the gate opens.", 6f);
+                // the last lesson is not done yet: the chest (the book in it goes into the bag by itself)
+                hud.ShowMessage("The gate stays shut.  Open the chest first: [enter].", 6f);
                 Sfx.Play("error", p.pos);
                 return;
             }
@@ -633,8 +665,18 @@ namespace Gloomdelve
                 Sfx.Play("error", p.pos);
                 return;
             }
+            if (run.inVillage && !SaveSystem.TutorialDone && (!ScenarioRunner.Active || ScenarioRunner.WantsSpirit) && !AutoTest.Active)
+            {
+                // the first time through the gate a new climber learns the way first: the tutorial (the village's run
+                // waits meanwhile, and is taken up again after it)
+                if (ScreenFade.Busy) return;
+                Sfx.Play("land", p.pos);
+                ScreenFade.Through(() => GoToTutorial(run), 0.22f, 0.18f, 0.35f);
+                return;
+            }
             if (run.inVillage)
             {
+                QuestLog.Notify(QuestTrigger.Enter, "gate");      // (the first run's quest: out of the gate)
                 // out of the village gate: the night on the mountain begins (the first level was built meanwhile)
                 // ... through the same short fade as a house door, not a hard cut
                 if (ScreenFade.Busy) return;
@@ -686,9 +728,7 @@ namespace Gloomdelve
             if (run.isTutorial)
             {
                 run.finished = true;
-                SaveSystem.MarkTutorialDone();      // the next "Start" of this save goes to the village
-                Codex.Give();                        // (walked past the chest: the book comes along all the same)
-                results.ShowTutorialComplete(run);
+                ReturnFromTutorial();               // home to the village, where Glim says goodbye
                 return;
             }
             run.levelsCompleted++;
@@ -789,6 +829,23 @@ namespace Gloomdelve
         IEnumerator DeathRoutine()
         {
             if (AudioManager.Instance != null) AudioManager.Instance.DuckMusic(0.7f);
+            // the tutorial: Glim brings the player back where the last lesson began - no walking it all again
+            if (Run.isTutorial && TutorialSpirit.Instance != null)
+            {
+                yield return new WaitForSecondsRealtime(1.1f);
+                if (Ended || Player == null) yield break;
+                var spirit = TutorialSpirit.Instance;
+                var back = spirit != null && spirit.HasCheckpoint ? spirit.Checkpoint : new Vector2(Level.entrance.x + 0.5f, Level.entrance.y);
+                Player.Respawn(back);
+                RestoreTutorial();
+                Run.bombs = Mathf.Max(Run.bombs, 3);
+                Run.ropes = Mathf.Max(Run.ropes, 3);
+                TutorialRespawns++;
+                Fx.Sparks(Player.Center, new Color(0.8f, 0.92f, 1f), 20, 4f);
+                Sfx.Play("idol", Player.pos);
+                if (spirit != null) spirit.AfterFall();
+                yield break;
+            }
             yield return new WaitForSecondsRealtime(1.6f);
             if (Ended || ScenarioRunner.Active) yield break;
             Ended = true;
@@ -871,7 +928,7 @@ namespace Gloomdelve
             ScreenFade.Through(() => SceneManager.LoadScene(GameConst.SceneGame), 0.7f, 0.45f, 1.1f);
         }
 
-        /// <summary>The tutorial's last lesson: its gate stays shut until the chest has been opened and the Field Guide read from the bag.</summary>
+        /// <summary>The tutorial's last lesson: its gate stays shut until the chest has been opened (the Field Guide in it goes into the bag).</summary>
         public static bool tutorialChestOpened, tutorialBookRead;
 
         /// <summary>Out of the bag and into the Field Guide.</summary>
@@ -884,15 +941,145 @@ namespace Gloomdelve
             tutorialBookRead = true;
         }
 
-        /// <summary>The tutorial's pause screen: enough of this - on to the village. The book is handed over as if it had been found.</summary>
+        /// <summary>The tutorial's pause screen: enough of this - home to the village. The book is handed over as if it had been found.</summary>
         public void SkipTutorial()
         {
             if (Run == null || !Run.isTutorial || LoadingScreen.Busy) return;
-            SaveSystem.MarkTutorialDone();
-            Codex.Give();
+            if (Paused) { Paused = false; pauseMenu.Hide(); }
+            ReturnFromTutorial();
+        }
+
+        /// <summary>Remembers the tutorial's ground as it is now (tests that build their own room).</summary>
+        public void SnapshotTutorialGround() { if (world != null && world.Grid != null) tutorialGround = world.Grid.Clone(); }
+
+        /// <summary>Things of the lessons that are put back after a fall when they are gone (thrown away, broken).</summary>
+        static readonly string[] LessonThings = { "rock", "pot", "crate" };
+
+        /// <summary>
+        /// The tutorial after a fall: the ground is as it was built again (a wall bombed open, a hole bombed in the
+        /// floor - the lesson can be done over in its order), and a rock, pot or crate that is gone is back in its place.
+        /// Every cell is put back but one the player stands in; what lies in a hole is lifted onto the ground.
+        /// </summary>
+        public void RestoreTutorial()
+        {
+            if (tutorialGround == null || world == null || world.Grid == null) return;
+            var g = world.Grid;
+            var near = new List<Entity>();
+            int put = 0;
+            for (int y = 0; y < g.Height; y++)
+                for (int x = 0; x < g.Width; x++)
+                {
+                    var want = tutorialGround.Get(x, y);
+                    if (g.Get(x, y) == want) continue;
+                    if (TileGrid.IsSolidType(want))
+                    {
+                        // never inside the player; a thing or a creature that fell into the hole (the bomb sack, a rock)
+                        // is lifted out onto the ground put back over it
+                        world.Query(new Rect(x + 0.05f, y + 0.05f, 0.9f, 0.9f), near, e => !e.Dead);
+                        bool player = false;
+                        foreach (var e in near) if (e is PlayerController) player = true;
+                        if (player) continue;
+                        foreach (var e in near)
+                            if (StandingSpotNear(new Vector2Int(x, y), out var spot)) { e.pos = spot; e.prevPos = e.pos; e.vel = Vector2.zero; }
+                    }
+                    g.Set(x, y, want);
+                    put++;
+                }
+            if (put > 0) Fx.Shake(0.15f);
+            foreach (var sp in Level.spawns)
+            {
+                if (System.Array.IndexOf(LessonThings, sp.id) < 0) continue;
+                var prefab = config.prefabs.Get(sp.id);
+                if (prefab == null) continue;
+                var at = new Vector2(sp.cell.x + 0.5f, sp.cell.y);
+                bool there = false;
+                foreach (var e in world.EntitiesAndNew)
+                    if (e != null && !e.Dead && e.name.StartsWith(prefab.name) && (e.pos - at).sqrMagnitude < 4f) { there = true; break; }
+                if (!there) { world.Spawn(prefab, at, sp); Fx.Sparks(at + Vector2.up * 0.4f, new Color(0.8f, 0.92f, 1f), 8, 2f); }
+            }
+            TutorialRestores += put;
+        }
+
+        /// <summary>The nearest place to stand on near a cell, in the ground as it was built: an open cell with ground
+        /// under it (and open above, for a thing's height) - to either side or up, never into the rock.</summary>
+        bool StandingSpotNear(Vector2Int from, out Vector2 at)
+        {
+            at = default;
+            var built = tutorialGround;
+            bool Open(int cx, int cy) => built.InBounds(cx, cy) && !TileGrid.IsSolidType(built.Get(cx, cy)) && !world.Grid.IsSolid(cx, cy);
+            float best = float.MaxValue;
+            for (int dy = -2; dy <= 8; dy++)
+                for (int dx = -12; dx <= 12; dx++)
+                {
+                    int cx = from.x + dx, cy = from.y + dy;
+                    if (!Open(cx, cy) || !Open(cx, cy + 1)) continue;
+                    if (!TileGrid.IsSolidType(built.Get(cx, cy - 1))) continue;        // (on the ground, not in the air)
+                    float d = dx * dx + dy * dy * 1.5f;
+                    if (d < best) { best = d; at = new Vector2(cx + 0.5f, cy); }
+                }
+            return best < float.MaxValue;
+        }
+
+        /// <summary>Cells of ground put back after falls in this tutorial (tests).</summary>
+        public static int TutorialRestores;
+
+        /// <summary>How many times Glim has brought the player back in this tutorial (tests).</summary>
+        public static int TutorialRespawns;
+
+        /// <summary>What Glim says by the gate, home from the tutorial, before it fades away.</summary>
+        public const string FarewellWords =
+            "Here we are, home in Brindlemoor. You did well up there. The real mountain is bigger than that path, and colder, and it waits for nobody. " +
+            "The gate leads up. I cannot follow you past it, but I will be watching. Off you go, Brann!";
+
+        /// <summary>Out of the village gate for the first time: the tutorial, while the village's run waits.</summary>
+        void GoToTutorial(RunState village)
+        {
+            villageBeforeTutorial = village;
+            TutorialRespawns = 0;
+            RunSession.NewRun(1, true, config.player);
             Time.timeScale = 1f;
-            RunSession.NewRun(RunSession.RandomSeed(), false, config.player);
-            LoadingScreen.Load(GameConst.SceneGame);
+            SceneManager.LoadScene(GameConst.SceneGame);
+        }
+
+        /// <summary>The tutorial is over (done or skipped): the save is past it, the Field Guide is in the bag, and the
+        /// player is home by the village gate - where Glim says goodbye and the first run becomes the task.</summary>
+        void ReturnFromTutorial()
+        {
+            SaveSystem.MarkTutorialDone();
+            Codex.Give();                        // (walked past the chest: the book comes along all the same)
+            Time.timeScale = 1f;
+            var home = villageBeforeTutorial;
+            villageBeforeTutorial = null;
+            if (home != null) RunSession.Resume(home);
+            else RunSession.NewRun(RunSession.RandomSeed(), false, config.player);
+            var run = RunSession.Current;
+            run.wakeInBed = false;
+            run.finished = false;
+            backFromTutorial = run.inVillage;
+            if (ScenarioRunner.Active || AutoTest.Active) { SceneManager.LoadScene(GameConst.SceneGame); return; }
+            if (ScreenFade.Busy) return;
+            ScreenFade.Through(() => SceneManager.LoadScene(GameConst.SceneGame), 0.5f, 0.3f, 0.6f);
+        }
+
+        /// <summary>A spot a few steps inside the village gate (where one comes home from the tutorial).</summary>
+        bool GateSpot(out Vector2 at)
+        {
+            at = default;
+            foreach (var e in world.EntitiesAndNew)
+                if (e is Door d && !d.Dead && d.isExit)
+                {
+                    float inward = d.pos.x < Level.Width * 0.5f ? 1f : -1f;
+                    for (int k = 3; k >= 1; k--)
+                    {
+                        int cx = Mathf.FloorToInt(d.pos.x + inward * k), cy = Mathf.RoundToInt(d.pos.y);
+                        if (world.Grid.IsSolid(cx, cy) || world.Grid.IsSolid(cx, cy + 1) || !world.Grid.IsSolid(cx, cy - 1)) continue;
+                        at = new Vector2(cx + 0.5f, cy);
+                        return true;
+                    }
+                    at = d.pos;
+                    return true;
+                }
+            return false;
         }
 
         /// <summary>A run on the mountain can be given up from the pause screen: not the village, the tutorial or a Challenge fight.</summary>

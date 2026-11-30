@@ -371,9 +371,9 @@ namespace Gloomdelve
         void StartRun()
         {
             if (LoadingScreen.Busy) return;
-            // a new game begins with the tutorial (it can be skipped from its pause screen); after that, the village
-            if (!SaveSystem.TutorialDone) { StartTutorial(); return; }
-            Codex.Give();       // (a save older than the Field Guide gets the book it would have found)
+            // a new game begins at home in the village: the elder wants a word, and the first trip out of the gate is
+            // the tutorial (GameDirector.OnPlayerEnterExit)
+            if (SaveSystem.TutorialDone) Codex.Give();       // (a save older than the Field Guide gets the book it would have found)
             RunSession.NewRun(RunSession.RandomSeed(), false, config.player);
             // the first level is built behind the loading screen
             var run = RunSession.Current;

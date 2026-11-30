@@ -75,6 +75,9 @@ namespace Gloomdelve
             if (attack.WasPressedThisFrame()) attackL = true;
             if (use.WasPressedThisFrame()) useL = true;
             if (interact.WasPressedThisFrame()) interactL = true;
+            // Enter does what the interact button does, as in most games (reading on, opening, talking)
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && !KeyBindings.Busy && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) interactL = true;
             if (dash != null && dash.WasPressedThisFrame()) dashL = true;
             bool up = MoveValue.y > 0.5f;
             if (up && !prevUp) upL = true;
@@ -103,7 +106,8 @@ namespace Gloomdelve
         /// <summary>Equipment screen button (I / Start). Works while the game is frozen.</summary>
         public bool InventoryPressed => !KeyBindings.Busy && inventory != null && inventory.WasPressedThisFrame();
         /// <summary>Jump or Interact pressed this frame (menu confirm), readable while frozen.</summary>
-        public bool ConfirmPressed => !KeyBindings.Busy && ((jump != null && jump.WasPressedThisFrame()) || (interact != null && interact.WasPressedThisFrame()));
+        public bool ConfirmPressed => !KeyBindings.Busy && ((jump != null && jump.WasPressedThisFrame()) || (interact != null && interact.WasPressedThisFrame())
+                                     || (UnityEngine.InputSystem.Keyboard.current != null && (UnityEngine.InputSystem.Keyboard.current.enterKey.wasPressedThisFrame || UnityEngine.InputSystem.Keyboard.current.numpadEnterKey.wasPressedThisFrame)));
         /// <summary>-1 / 0 / 1 vertical direction (stick or arrows), readable while frozen.</summary>
         public int MoveY { get { var v = MoveValue; return v.y > 0.5f ? 1 : (v.y < -0.5f ? -1 : 0); } }
 

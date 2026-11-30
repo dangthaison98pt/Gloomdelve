@@ -33,6 +33,10 @@ namespace Gloomdelve
         float lastFontSize;
         readonly List<Spot> spots = new List<Spot>();
         readonly List<Icon> icons = new List<Icon>();
+        // the character each button stands in for, and how many of them show: a text written out a letter at a time
+        // (maxVisibleCharacters) shows a button only once the writing has reached it
+        readonly List<int> iconChar = new List<int>();
+        int placed, lastVisible = -1;
         const char Mark = (char)0xA0;      // the blank that stands in for a button (texts never use it themselves)
 
         void Awake() { text = GetComponent<TMP_Text>(); }
@@ -56,6 +60,7 @@ namespace Gloomdelve
             if (dirty) Rebuild();
             else if ((size != lastSize || !Mathf.Approximately(lastFontSize, text.fontSize)) && spots.Count > 0) Place();
             lastSize = size;
+            ShowWritten();
         }
 
         /// <summary>The size the buttons are measured in: the size written on the text (a text that shrinks to fit shrinks its buttons with it in Place).</summary>
@@ -113,6 +118,7 @@ namespace Gloomdelve
         void Place()
         {
             for (int i = spots.Count; i < icons.Count; i++) icons[i].image.gameObject.SetActive(false);
+            iconChar.Clear(); placed = 0; lastVisible = -1;
             if (spots.Count == 0) return;
             text.ForceMeshUpdate();
             lastFontSize = text.fontSize;
@@ -129,7 +135,8 @@ namespace Gloomdelve
                 var sp = spots[n];
                 var icon = IconAt(n);
                 n++;
-                icon.image.gameObject.SetActive(true);
+                iconChar.Add(ci);
+                icon.image.gameObject.SetActive(ci < text.maxVisibleCharacters);
                 icon.image.sprite = sp.sprite;
                 icon.image.color = new Color(1f, 1f, 1f, text.color.a);
                 bool sliced = sp.sprite.border.sqrMagnitude > 0f;
@@ -149,6 +156,21 @@ namespace Gloomdelve
                 icon.label.rectTransform.anchoredPosition = new Vector2(0f, sliced ? h * 0.05f : 0f);
             }
             for (int i = n; i < spots.Count && i < icons.Count; i++) icons[i].image.gameObject.SetActive(false);
+            placed = n;
+            lastVisible = text.maxVisibleCharacters;
+        }
+
+        /// <summary>Only the buttons the writing has reached show (a text written out a letter at a time).</summary>
+        void ShowWritten()
+        {
+            int vis = text.maxVisibleCharacters;
+            if (vis == lastVisible) return;
+            lastVisible = vis;
+            for (int i = 0; i < placed && i < icons.Count && i < iconChar.Count; i++)
+            {
+                bool on = iconChar[i] < vis;
+                if (icons[i].image.gameObject.activeSelf != on) icons[i].image.gameObject.SetActive(on);
+            }
         }
 
         Icon IconAt(int i)
