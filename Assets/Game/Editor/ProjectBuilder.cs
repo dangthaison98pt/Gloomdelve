@@ -2078,8 +2078,8 @@ namespace Gloomdelve.EditorTools
             Reg(Story.PillarId, Make<RunePillar>("RunePillar", "Level", "stone pillar", new Vector2(0.9f, 1.9f), ArtGenerator.S("Sprites/Props/runepillar"), null, 3,
                 (e, g, s) => { e.flipWithFacing = false; e.rubbingIcon = ArtGenerator.S("Sprites/Items/rubbing"); }));
             // the doll shrine (DollShrine): two niches for the two little dolls, a heart for good
-            Reg("dollshrine", Make<DollShrine>("DollShrine", "Level", "doll shrine", new Vector2(1.4f, 1.4f), ArtGenerator.S("Sprites/Props/doll_shrine"), null, 3,
-                (e, g, s) => { e.flipWithFacing = false; e.filled = ArtGenerator.S("Sprites/Props/doll_shrine_filled"); e.heartIcon = ArtGenerator.S("UI/icon_heart_lasting"); }));
+            Reg("dollshrine", Make<DollShrine>("DollShrine", "Level", "doll shrine", new Vector2(2.2f, 2.2f), ArtGenerator.S("Sprites/Props/doll_shrine"), null, 3,
+                (e, g, s) => { e.flipWithFacing = false; s.transform.localScale = new Vector3(1.7f, 1.7f, 1f); e.filled = ArtGenerator.S("Sprites/Props/doll_shrine_filled"); e.heartIcon = ArtGenerator.S("UI/icon_heart_lasting"); }));
             // the singing crystals of the Geode (SongCrystal): eight in a row in a room of their own
             Reg("songcrystal", Make<SongCrystal>("SongCrystal", "Level", "singing crystal", new Vector2(0.7f, 1.2f), ArtGenerator.S("Sprites/Props/song_crystal"), null, 3,
                 (e, g, s) => { e.flipWithFacing = false; s.sharedMaterial = unlitMat; e.lastingHeart = ArtGenerator.S("Sprites/Items/heart_lasting"); }));      // (they shine with their own light)
