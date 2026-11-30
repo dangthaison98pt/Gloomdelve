@@ -59,6 +59,7 @@ namespace Gloomdelve.EditorTools
             TombKingArt();
             CantorArt();
             KrakenArt();
+            ChallengeBannerArt();
         }
 
         /// <summary>

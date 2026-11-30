@@ -2484,6 +2484,66 @@ namespace Gloomdelve.EditorTools
         /// rows shown and the rest scrolled to. Built for the main menu and again for the pause screen of a
         /// Challenge fight, where another boss can be picked without leaving the game.
         /// </summary>
+        /// <summary>The short name of an area for a Challenge row, and a colour that is that area's own.</summary>
+        static (string, Color) ChallengeArea(AreaConfig area, bool final)
+        {
+            var (name, color, _) = ChallengeTheme(area, final);
+            return (name, color);
+        }
+
+        /// <summary>An area's short name, its own colour and its tile set (whose back wall the Challenge row is made of).</summary>
+        static (string, Color, string) ChallengeTheme(AreaConfig area, bool final)
+        {
+            if (final) return ("Sunken Vault", new Color(1f, 0.82f, 0.4f), "Vault");
+            string n = area != null ? area.displayName : "";
+            switch (n)
+            {
+                case "Mossroot Caverns": return ("Mossroot", new Color(0.55f, 0.9f, 0.45f), "Mossroot");
+                case "Emberdeep Mines": return ("Emberdeep", new Color(1f, 0.55f, 0.25f), "Emberdeep");
+                case "Sunfall Cliffs": return ("Sunfall", new Color(1f, 0.85f, 0.45f), "Sunfall");
+                case "Frostdeep Hollows": return ("Frostdeep", new Color(0.6f, 0.9f, 1f), "Frost");
+                case "Sporegloom": return ("Sporegloom", new Color(0.75f, 0.55f, 1f), "Sporegloom");
+                case "Gearworks": return ("Gearworks", new Color(0.85f, 0.7f, 0.45f), "Gearworks");
+                case "Sandsunk Tombs": return ("Sandsunk", new Color(0.95f, 0.8f, 0.55f), "Sandsunk");
+                case "Shardlight Geode": return ("Geode", new Color(0.55f, 0.85f, 1f), "Geode");
+                case "Drowned Grotto": return ("Grotto", new Color(0.4f, 0.9f, 0.85f), "Grotto");
+                default: return (n, new Color(0.85f, 0.85f, 0.85f), null);
+            }
+        }
+
+        /// <summary>
+        /// Dresses a Challenge row in its area's banner (UI/challenge_*: the area's colours, its things at both ends)
+        /// with the boss's own badge at the left, and a chevron that shows while the row is in focus. A thin edge of
+        /// the row's own strip is left showing all round - it is what lights up gold when the row is in focus.
+        /// </summary>
+        static void ThemeChallengeRow(Button row, Vector2 size, string tileSet, string bossName)
+        {
+            const float edge = 3f;
+            var banner = !string.IsNullOrEmpty(tileSet) ? ArtGenerator.S("UI/challenge_" + tileSet.ToLowerInvariant()) : null;
+            if (banner != null)
+            {
+                var b = UIBuilder.Img(row.transform, "Banner", banner, Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size.x - edge * 2f, size.y - edge * 2f));
+                b.raycastTarget = false;
+                b.transform.SetSiblingIndex(0);                    // behind the words
+            }
+            // the boss's badge (its achievement's picture)
+            string id = null;
+            foreach (var e in Achievements.BossList) if (e.boss == bossName) id = e.id;
+            var badge = id != null ? ArtGenerator.S("UI/ach_" + id) : null;
+            if (badge != null)
+            {
+                var frame = UIBuilder.Img(row.transform, "BadgeFrame", null, new Color(0.04f, 0.03f, 0.06f, 0.9f), new Vector2(0f, 0.5f), new Vector2(29, 0), new Vector2(46, 46));
+                frame.raycastTarget = false;
+                var bi = UIBuilder.Img(row.transform, "Badge", badge, Color.white, new Vector2(0f, 0.5f), new Vector2(31, 0), new Vector2(42, 42));
+                bi.raycastTarget = false;
+            }
+            // the chevron, shown only while this row is in focus
+            var chev = UIBuilder.Img(row.transform, "Chevron", ArtGenerator.S("UI/challenge_chevron"), Color.white, new Vector2(0f, 0.5f), new Vector2(10, 0), new Vector2(14, 22));
+            chev.raycastTarget = false;
+            chev.gameObject.SetActive(false);
+            row.gameObject.AddComponent<SelectedMark>().mark = chev.gameObject;
+        }
+
         static BossListUI BossListPanel(Transform parent, GameConfig cfg, Vector2 pos, string hint)
         {
             var ui = new BossListUI();
@@ -2492,6 +2552,11 @@ namespace Gloomdelve.EditorTools
             var bossStages = new List<int>();
             var bossNames = new List<string>();
             var bossKeys = new List<string>();        // display name as written on the prefab: the key of its record
+            var rows = new List<(int si, string name, AreaConfig area, bool late, bool final)>();
+            // (the stages' areas read from the config asset itself: references held from before the scene was built
+            // have been let go by then, as the prefabs' have)
+            var cfgAsset = AssetDatabase.LoadAssetAtPath<GameConfig>(G + "Data/GameConfig.asset");
+            if (cfgAsset != null && cfgAsset.stages != null && cfgAsset.stages.Length == cfg.stages.Length) cfg = cfgAsset;
             for (int si = 0; si < cfg.stages.Length; si++)
             {
                 var st = cfg.stages[si];
@@ -2507,15 +2572,39 @@ namespace Gloomdelve.EditorTools
                 var entry = bossId.Length > 0 && bossReg != null ? bossReg.entries.Find(en => en != null && en.id == bossId) : null;
                 var prefab = entry != null ? entry.prefab : null;
                 if (prefab == null) continue;
-                bossStages.Add(si);
-                bossKeys.Add(prefab.displayName);
-                bossNames.Add(prefab.displayName);       // just the name, as it is written (areas come in a different order every run)
+                rows.Add((si, prefab.displayName, st.area, st.lateBoss, st.kind == LevelKind.Final));
+            }
+            // In the order of the areas (each area's first boss, then its harder one), the last hall at the very end:
+            // the two bosses of an area side by side, each row marked with its area.
+            rows.Sort((a, b) =>
+            {
+                if (a.final != b.final) return a.final ? 1 : -1;
+                int na = a.area != null ? a.area.areaNumber : 99, nb = b.area != null ? b.area.areaNumber : 99;
+                if (na != nb) return na.CompareTo(nb);
+                if (a.late != b.late) return a.late ? 1 : -1;
+                return a.si.CompareTo(b.si);
+            });
+            foreach (var r in rows)
+            {
+                bossStages.Add(r.si);
+                bossKeys.Add(r.name);
+                bossNames.Add(r.name);       // just the name, as it is written; the area is on the row's own tag
             }
             // The list grows with every boss added, the panel does not: it shows six rows, and the rest is reached
             // with the scrollbar, the mouse wheel, or simply by moving the selection down (ScrollToSelected).
-            const float rowStep = 72f;
+            const float rowStep = 72f, groupGap = 16f;
             int rowsShown = Mathf.Min(6, bossStages.Count);
             float listHeight = rowsShown * rowStep;
+            // where each row sits: a little gap wherever the area changes
+            var rowY = new float[rows.Count];
+            float y = 5f;
+            for (int i = 0; i < rows.Count; i++)
+            {
+                if (i > 0 && (rows[i].area != rows[i - 1].area || rows[i].final != rows[i - 1].final)) y += groupGap;
+                rowY[i] = y;
+                y += rowStep;
+            }
+            float contentHeight = y;
             var bp = UIBuilder.Panel(parent, "BossPanel", new Vector2(0.5f, 0.5f), pos, new Vector2(820, 330 + listHeight));
             UIBuilder.Label(bp.transform, "Title", "CHALLENGE", 46, gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -36), new Vector2(700, 64));
             UIBuilder.Label(bp.transform, "Hint", hint, 22, new Color(1f, 1f, 1f, 0.75f),
@@ -2527,7 +2616,7 @@ namespace Gloomdelve.EditorTools
             var content = UIBuilder.Node(view.transform, "Content");
             var crt = UIBuilder.Rect(content);
             crt.anchorMin = new Vector2(0f, 1f); crt.anchorMax = new Vector2(1f, 1f); crt.pivot = new Vector2(0.5f, 1f);
-            crt.anchoredPosition = Vector2.zero; crt.sizeDelta = new Vector2(0f, bossStages.Count * rowStep);
+            crt.anchoredPosition = Vector2.zero; crt.sizeDelta = new Vector2(0f, contentHeight);
             var scroll = view.gameObject.AddComponent<ScrollRect>();
             scroll.content = crt; scroll.viewport = view.rectTransform;
             scroll.horizontal = false; scroll.vertical = true;
@@ -2553,7 +2642,10 @@ namespace Gloomdelve.EditorTools
             ui.names = bossKeys.ToArray();
             for (int i = 0; i < bossStages.Count; i++)
             {
-                ui.buttons[i] = UIBuilder.Button(content.transform, "Boss_" + i, bossNames[i], new Vector2(0.5f, 1f), new Vector2(0, -5 - i * rowStep), new Vector2(700, 62));
+                ui.buttons[i] = UIBuilder.Button(content.transform, "Boss_" + i, bossNames[i], new Vector2(0.5f, 1f), new Vector2(0, -rowY[i]), new Vector2(700, 62));
+                // the row wears the banner of the area it guards, the boss's badge at its left end
+                var (_, _, tileSet) = ChallengeTheme(rows[i].area, rows[i].final);
+                ThemeChallengeRow(ui.buttons[i], new Vector2(700, 62), tileSet, rows[i].name);
                 // best time and the no-damage badge, at the right end of the button
                 ui.best[i] = UIBuilder.Label(ui.buttons[i].transform, "Best", "", 22, new Color(1f, 0.84f, 0.38f), TextAnchor.MiddleRight, new Vector2(1f, 0.5f), new Vector2(-22, 0), new Vector2(240, 50), false);
             }
