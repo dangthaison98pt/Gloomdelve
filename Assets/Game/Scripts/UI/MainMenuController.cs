@@ -373,6 +373,16 @@ namespace Gloomdelve
 
         static bool bossTestArgUsed, loadingShotUsed, tutorialArgUsed;
 
+        /// <summary>Writes a Challenge row's best time, and shows the dark plate it sits on (so it reads over the
+        /// row's banner) only when there is one.</summary>
+        public static void ShowBest(TMPro.TMP_Text label, string text)
+        {
+            if (label == null) return;
+            label.text = text;
+            var plate = label.transform.parent;
+            if (plate != null && plate.name == "BestPlate") plate.gameObject.SetActive(!string.IsNullOrEmpty(text));
+        }
+
         /// <summary>"01:00.2  [flawless]" for a boss that was beaten in Challenge, "" otherwise.</summary>
         public static string BossBest(string boss, string never)
         {
@@ -386,7 +396,7 @@ namespace Gloomdelve
             if (bossPanel == null) return;
             if (bossBest != null && bossNames != null)
                 for (int i = 0; i < bossBest.Length && i < bossNames.Length; i++)
-                    if (bossBest[i] != null) bossBest[i].text = BossBest(bossNames[i], "");
+                    if (bossBest[i] != null) ShowBest(bossBest[i], BossBest(bossNames[i], ""));
             Selectable first = bossBack;
             if (bossButtons != null) foreach (var b in bossButtons) if (b != null && b.gameObject.activeSelf) { first = b; break; }
             Open(bossPanel, first);

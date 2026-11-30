@@ -114,7 +114,7 @@ namespace Gloomdelve
                 {
                     if (bossButtons[i] == null) continue;
                     if (bossBest != null && bossNames != null && i < bossBest.Length && i < bossNames.Length && bossBest[i] != null)
-                        bossBest[i].text = MainMenuController.BossBest(bossNames[i], "");
+                        MainMenuController.ShowBest(bossBest[i], MainMenuController.BossBest(bossNames[i], ""));
                     bool current = bossStages != null && i < bossStages.Length && bossStages[i] == now;
                     if (first == bossBack || current) first = bossButtons[i];
                 }

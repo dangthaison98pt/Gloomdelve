@@ -2647,7 +2647,11 @@ namespace Gloomdelve.EditorTools
                 var (_, _, tileSet) = ChallengeTheme(rows[i].area, rows[i].final);
                 ThemeChallengeRow(ui.buttons[i], new Vector2(700, 62), tileSet, rows[i].name);
                 // best time and the no-damage badge, at the right end of the button
-                ui.best[i] = UIBuilder.Label(ui.buttons[i].transform, "Best", "", 22, new Color(1f, 0.84f, 0.38f), TextAnchor.MiddleRight, new Vector2(1f, 0.5f), new Vector2(-22, 0), new Vector2(240, 50), false);
+                // on a dark plate of its own at the right end, so it reads over the banner's things (shown only with a record)
+                var plate = UIBuilder.Img(ui.buttons[i].transform, "BestPlate", UIBuilder.softRowSprite, new Color(0.03f, 0.02f, 0.05f, 0.97f), new Vector2(1f, 0.5f), new Vector2(-12, 0), new Vector2(176, 40));
+                if (UIBuilder.softRowSprite != null) { plate.type = Image.Type.Sliced; plate.pixelsPerUnitMultiplier = 2f; }
+                plate.raycastTarget = false;
+                ui.best[i] = UIBuilder.Label(plate.transform, "Best", "", 22, new Color(1f, 0.86f, 0.42f), TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170, 40), false);
             }
             ui.stages = bossStages.ToArray();
             ui.back = UIBuilder.Button(bp.transform, "Back", "BACK", new Vector2(0.5f, 0f), new Vector2(0, 36), new Vector2(320, 66));
