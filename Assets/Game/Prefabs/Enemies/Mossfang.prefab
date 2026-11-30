@@ -177,7 +177,7 @@ MonoBehaviour:
   tellTime: 0.6
   slitherSpeed: 4.2
   keepDistance: 5
-  strikeSpeed: 21
+  strikeSpeed: 17
   strikeReach: 9.5
   stuckTime: 1.9
   recoverTime: 0.7

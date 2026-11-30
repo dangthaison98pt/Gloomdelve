@@ -58,6 +58,13 @@ MonoBehaviour:
   unbreakable: 0
   fall: 30
   leaveOnLand: venompuddle
+  shatterCount: 0
+  shatterInto: 
+  shatterSpeed: 7
+  chill: 0
+  homing: 0
+  homeSpeed: 2.6
+  homeDelay: 0.4
 --- !u!1 &7527209647285945094
 GameObject:
   m_ObjectHideFlags: 0

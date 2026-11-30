@@ -869,7 +869,10 @@ namespace Gloomdelve
                 case DamageType.Thrown: return d.source is Item it && it.thrower == this ? $"Hit by your own {src}" : $"Hit by a flying {src}";
                 case DamageType.Crush: return $"Crushed by {who}";
                 case DamageType.Falling: return $"Hit by a falling {src}";
-                case DamageType.Fire: return "Burned by a flame vent";
+                case DamageType.Fire:
+                    if (d.source is FlameVent || src == null) return "Burned by a flame vent";
+                    if (src == "lightning") return fatal ? "Killed by lightning" : "Struck by lightning";
+                    return $"Burned by {who}";
                 case DamageType.Wraith: return "Taken by the Reaper";
                 default: return (fatal ? "Killed by " : "Hit by ") + who;
             }

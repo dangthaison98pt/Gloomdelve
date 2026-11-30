@@ -264,6 +264,54 @@ MonoBehaviour:
     levelNumber: 4
     handcrafted: {fileID: 4900000, guid: f1b6817d52d71b64e9026826cb587cca, type: 3}
     lateBoss: 1
+  - displayName: 
+    kind: 3
+    area: {fileID: 11400000, guid: b2e29995bd4809c489df5d417a7bfb59, type: 2}
+    levelNumber: 4
+    handcrafted: {fileID: 4900000, guid: e41c58b90c9d6974c814fccd70f7a0a6, type: 3}
+    lateBoss: 1
+  - displayName: 
+    kind: 3
+    area: {fileID: 11400000, guid: 69f9dbae77aae6a4ab4f675840daa4b0, type: 2}
+    levelNumber: 4
+    handcrafted: {fileID: 4900000, guid: 91b1f99c56462534090e626283be903d, type: 3}
+    lateBoss: 1
+  - displayName: 
+    kind: 3
+    area: {fileID: 11400000, guid: a8f7037a9ecbda443befd8e59409c417, type: 2}
+    levelNumber: 4
+    handcrafted: {fileID: 4900000, guid: 29980ff6cfaf2af45aeb42429bd9b847, type: 3}
+    lateBoss: 1
+  - displayName: 
+    kind: 3
+    area: {fileID: 11400000, guid: cf35b1c275b476b43aa8b67a80aefd25, type: 2}
+    levelNumber: 4
+    handcrafted: {fileID: 4900000, guid: f5355e849eb564a4290beb2e59c968a4, type: 3}
+    lateBoss: 1
+  - displayName: 
+    kind: 3
+    area: {fileID: 11400000, guid: a199ac98bfebe1d479870dec34617f3e, type: 2}
+    levelNumber: 4
+    handcrafted: {fileID: 4900000, guid: a1dc1c95261aace45afc964fa540a235, type: 3}
+    lateBoss: 1
+  - displayName: 
+    kind: 3
+    area: {fileID: 11400000, guid: 510912a927f7067479af86f8309dd295, type: 2}
+    levelNumber: 4
+    handcrafted: {fileID: 4900000, guid: 4160f8ab5e1d3cf469ab21dc2ce8a03a, type: 3}
+    lateBoss: 1
+  - displayName: 
+    kind: 3
+    area: {fileID: 11400000, guid: ef66b5f48e662fc43b35f1565f9114ab, type: 2}
+    levelNumber: 4
+    handcrafted: {fileID: 4900000, guid: 7386823f7d8fe354fb828df98c37faf8, type: 3}
+    lateBoss: 1
+  - displayName: 
+    kind: 3
+    area: {fileID: 11400000, guid: 6119cfc37b774a84e83da61113ed0d62, type: 2}
+    levelNumber: 4
+    handcrafted: {fileID: 4900000, guid: 96382034de739494ea817624645fe8c9, type: 3}
+    lateBoss: 1
   areasPerRun: 4
   firstAreaFixed: 0
   tutorial:

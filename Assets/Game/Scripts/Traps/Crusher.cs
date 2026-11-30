@@ -32,6 +32,17 @@ namespace Gloomdelve
 
         public override void OnSpawn() { base.OnSpawn(); home = pos; }
 
+        /// <summary>Shaken loose (Cindermaw's landing): it warns and drops at once, whoever is under it.</summary>
+        public void Trip()
+        {
+            if (state != State.Idle) return;
+            state = State.Warn; timer = warnTime;
+            Sfx.Play("crusher_warn", pos);
+        }
+
+        /// <summary>Not at rest in the roof (warning, falling, down or winching back up).</summary>
+        public bool Busy => state != State.Idle;
+
         public override void Tick(float dt)
         {
             switch (state)

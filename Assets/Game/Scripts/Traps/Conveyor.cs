@@ -18,6 +18,8 @@ namespace Gloomdelve
         public Sprite[] frames;
 
         [System.NonSerialized] public int dir = 1;
+        /// <summary>Stopped (the Foreman's lever cuts the power while its presses come down): carries nothing.</summary>
+        [System.NonSerialized] public bool stopped;
 
         public override bool IsHazard => false;
 
@@ -32,8 +34,15 @@ namespace Gloomdelve
 
         static bool OnBelt(Entity e, Vector2 belt) => e.grounded && Mathf.Abs(e.pos.y - belt.y) < 0.08f && e.pos.x >= belt.x - 0.5f && e.pos.x < belt.x + 0.5f;
 
+        public override void OnSpawn()
+        {
+            base.OnSpawn();
+            stopped = false;
+        }
+
         public override void Tick(float dt)
         {
+            if (stopped) return;
             float dx = dir * speed * dt;
             var w = World;
             var p = w.Player;
@@ -52,7 +61,7 @@ namespace Gloomdelve
         protected override void LateUpdate()
         {
             base.LateUpdate();
-            if (sr == null || frames == null || frames.Length == 0) return;
+            if (sr == null || frames == null || frames.Length == 0 || stopped) return;
             int f = (int)(Time.time * speed * 4f) % frames.Length;
             sr.sprite = frames[dir > 0 ? f : frames.Length - 1 - f];      // the ridges walk the way the belt runs
         }

@@ -376,6 +376,7 @@ namespace Gloomdelve.EditorTools
             Anim("yeti_idle", F(e + "yeti_0"), 1); Anim("yeti_throw", F(e + "yeti_1"), 1);
             Anim("eggsac_pulse", F(e + "eggsac_0", e + "eggsac_1"), 3f);
             Anim("snakeegg_pulse", F(e + "snakeegg_0", e + "snakeegg_1"), 3f);
+            Anim("sporepod_pulse", F(e + "sporepod_0", e + "sporepod_1"), 3f);
             // Gearworks
             Anim("sentry_walk", F(e + "sentry_0", e + "sentry_1"), 4f); Anim("sentry_jab", F(e + "sentry_2"), 1);
             Anim("drone_hover", F(e + "drone_0", e + "drone_1"), 14f); Anim("drone_aim", F(e + "drone_2", e + "drone_1"), 14f);
@@ -1389,7 +1390,7 @@ namespace Gloomdelve.EditorTools
             }
             // The areas' second, harder bosses: fought when the area comes third or fourth in a run (RunPlan.Fight).
             // Written at the end of the catalogue, so the stages of runs saved before them keep their numbers.
-            foreach (var (area, arena) in new[] { (moss, "Boss_Mossfang") })
+            foreach (var (area, arena) in new[] { (moss, "Boss_Mossfang"), (ember, "Boss_Cindermaw"), (frost, "Boss_Rimecaller"), (sunfall, "Boss_Thunderhorn"), (spore, "Boss_Mycelord"), (gear, "Boss_Foreman"), (sand, "Boss_TombKing"), (geode, "Boss_Cantor"), (grotto, "Boss_Kraken") })
             {
                 if (System.Array.Exists(cfg.stages, st => st.area == area && st.kind == LevelKind.Boss && st.lateBoss)) continue;
                 var list = new List<StageDef>(cfg.stages);
@@ -1498,6 +1499,13 @@ namespace Gloomdelve.EditorTools
             ["Flare"] = (new Color(1f, 0.42f, 0.3f), 7.5f, 1.5f, 0.35f, false, true, new Vector2(0f, 0.3f)),
             // Drowned Grotto: the jellyfish are its lamps under the water
             ["Jelly"] = (new Color(0.75f, 0.55f, 1f), 3.4f, 0.9f, 0.15f, true, true, new Vector2(0f, 0.5f)),
+            ["Rimecaller"] = (new Color(0.6f, 0.9f, 1f), 4f, 0.7f, 0.2f, true, true, new Vector2(0f, 1.4f)),          // the cold light about her
+            ["Cindermaw"] = (new Color(1f, 0.55f, 0.25f), 4.5f, 0.8f, 0.25f, true, true, new Vector2(0f, 1f)),          // the coals in its belly
+            ["Mycelord"] = (new Color(0.45f, 1f, 0.85f), 5f, 0.8f, 0.2f, true, true, new Vector2(0f, 2.2f)),          // the glowing spots of its cap
+            ["Cantor"] = (new Color(0.95f, 0.45f, 1f), 2.6f, 0.4f, 0.2f, true, true, new Vector2(0.25f, 1.9f)),          // the geode in its chest (dim: it must not wash its colours out)
+            ["Foreman"] = (new Color(1f, 0.6f, 0.25f), 3.6f, 0.8f, 0.25f, true, true, new Vector2(0f, 1.5f)),          // the furnace in its chest
+            ["SporeMote"] = (new Color(0.45f, 1f, 0.85f), 1.8f, 0.9f, 0.2f, false, true, new Vector2(0f, 0.2f)),
+            ["SporePod"] = (new Color(0.45f, 1f, 0.85f), 1.6f, 0.6f, 0.3f, true, true, new Vector2(0f, 0.35f)),
             ["Glowcoral"] = (new Color(0.45f, 0.95f, 0.9f), 4.4f, 1f, 0.15f, true, true, new Vector2(0f, 0.4f)),
             ["Deepjaw"] = (new Color(0.7f, 1f, 0.85f), 5f, 1.1f, 0.15f, true, true, new Vector2(0f, 2.4f)),           // its lantern
         };
@@ -1772,6 +1780,64 @@ namespace Gloomdelve.EditorTools
                 (e, go, sr) => { e.flipWithFacing = false; e.fall = 30f; e.leaveOnLand = "venompuddle"; e.lifetime = 3f; e.burstColor = new Color(0.55f, 0.95f, 0.35f); }));
             Reg("snakeegg", Make<EggSac>("SnakeEgg", "Enemies", "snake eggs", new Vector2(0.75f, 0.55f), ArtGenerator.S("Sprites/Enemies/snakeegg_0"), anims["snakeegg_pulse"], 13,
                 (e, go, sr) => { e.goldDrop = 0; e.heartDropChance = 0f; e.hatchId = "snake"; e.hatchTime = 4f; e.animPulse = anims["snakeegg_pulse"]; e.flipWithFacing = false; e.bloodColor = new Color(0.92f, 0.9f, 0.78f); }));
+            // Sporegloom's second boss: the Mycelord, its spore pods (a puffshroom grows out of each) and its drifting spores
+            Reg("sporepod", Make<EggSac>("SporePod", "Enemies", "a spore pod", new Vector2(0.75f, 0.7f), ArtGenerator.S("Sprites/Enemies/sporepod_0"), anims["sporepod_pulse"], 13,
+                (e, go, sr) => { e.goldDrop = 0; e.heartDropChance = 0f; e.hatchId = "puffshroom"; e.hatchTime = 3.5f; e.animPulse = anims["sporepod_pulse"]; e.flipWithFacing = false; e.bloodColor = new Color(0.62f, 1f, 0.5f); }));
+            Reg("sporemote", Make<BossShot>("SporeMote", "Enemies", "spores", new Vector2(0.4f, 0.4f), ArtGenerator.S("Sprites/Bosses/sporemote"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.homing = 4.5f; e.homeSpeed = 2.8f; e.homeDelay = 0.45f; e.lifetime = 4.5f; e.burstColor = new Color(0.55f, 1f, 0.8f); }));
+            Reg("mycelord", Make<Mycelord>("Mycelord", "Enemies", "Mycelord", new Vector2(2.4f, 2.6f), ArtGenerator.S("Sprites/Bosses/mycelord_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 34; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
+                    var fr = new Sprite[6];
+                    for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/mycelord_" + i);
+                    e.frames = fr;
+                    e.animCounter = null; e.counterFx = anims["cfx_gust"]; e.counterMotion = Boss.CounterMotion.Burst; e.counterFxScale = 1.4f;
+                    e.bloodColor = new Color(0.62f, 1f, 0.5f);
+                }));
+            // Sunfall's second boss: Thunderhorn and its bolts
+            Reg("lightning", Make<LightningBolt>("LightningBolt", "Traps", "lightning", new Vector2(0.9f, 1f), ArtGenerator.S("Sprites/Traps/lightning"), null, 31,
+                (e, go, sr) => { e.flipWithFacing = false; e.markSprite = ArtGenerator.S("Sprites/Traps/lightning_mark"); }));
+            Reg("thunderhorn", Make<Thunderhorn>("Thunderhorn", "Enemies", "Thunderhorn", new Vector2(2.4f, 1.8f), ArtGenerator.S("Sprites/Bosses/thunderhorn_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 36; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
+                    var fr = new Sprite[7];
+                    for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/thunderhorn_" + i);
+                    e.frames = fr;
+                    e.animCounter = null; e.counterFx = anims["cfx_buck"]; e.counterMotion = Boss.CounterMotion.Buck; e.counterFxScale = 1.3f;
+                    e.bloodColor = new Color(0.85f, 0.8f, 0.7f);
+                }));
+            // Frostdeep's second boss: the Rimecaller, her ice spikes, her orb and its shards
+            Reg("icespike", Make<IceSpike>("IceSpike", "Traps", "an ice spike", new Vector2(0.8f, 1.6f), ArtGenerator.S("Sprites/Traps/icespike"), null, 9,
+                (e, go, sr) => { e.flipWithFacing = false; }));
+            Reg("iceshard", Make<BossShot>("IceShard", "Enemies", "ice", new Vector2(0.3f, 0.3f), ArtGenerator.S("Sprites/Bosses/iceshard"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.faceVelocity = true; e.lifetime = 1.6f; e.chill = 0.5f; e.burstColor = new Color(0.8f, 0.95f, 1f); }));
+            Reg("iceorb", Make<BossShot>("IceOrb", "Enemies", "ice", new Vector2(0.7f, 0.7f), ArtGenerator.S("Sprites/Bosses/iceorb"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.fall = 26f; e.lifetime = 3f; e.chill = 0.8f; e.shatterCount = 6; e.shatterInto = "iceshard"; e.shatterSpeed = 7.5f; e.burstColor = new Color(0.8f, 0.95f, 1f); }));
+            Reg("rimecaller", Make<Rimecaller>("Rimecaller", "Enemies", "Rimecaller", new Vector2(1.5f, 2.4f), ArtGenerator.S("Sprites/Bosses/rimecaller_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 34; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true; e.gravity = 0f;
+                    var fr = new Sprite[6];
+                    for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/rimecaller_" + i);
+                    e.frames = fr;
+                    e.animCounter = null; e.counterFx = anims["cfx_frost"]; e.counterMotion = Boss.CounterMotion.Burst; e.counterFxScale = 1.3f;
+                    e.bloodColor = new Color(0.75f, 0.9f, 1f);
+                }));
+            // Emberdeep's second boss: Cindermaw and its tongue
+            Reg("cindermawtongue", Make<CindermawTongue>("CindermawTongue", "Enemies", "Cindermaw's tongue", new Vector2(1f, 0.4f), ArtGenerator.S("Sprites/Bosses/cindermaw_tongue"), null, 16,
+                (e, go, sr) => { e.flipWithFacing = false; e.stompable = false; e.goldDrop = 0; e.heartDropChance = 0f; e.contactDamage = 0; e.tipSprite = ArtGenerator.S("Sprites/Bosses/cindermaw_tip"); e.bloodColor = new Color(0.9f, 0.4f, 0.45f); }));
+            Reg("cindermaw", Make<Cindermaw>("Cindermaw", "Enemies", "Cindermaw", new Vector2(2.8f, 2f), ArtGenerator.S("Sprites/Bosses/cindermaw_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 38; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
+                    var fr = new Sprite[6];
+                    for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/cindermaw_" + i);
+                    e.frames = fr;
+                    e.animCounter = null; e.counterFx = anims["cfx_gust"]; e.counterMotion = Boss.CounterMotion.Burst; e.counterFxScale = 1.4f;
+                    e.bloodColor = new Color(1f, 0.55f, 0.25f);
+                }));
             Reg("mossfang", Make<Mossfang>("Mossfang", "Enemies", "Mossfang", new Vector2(2.6f, 2.3f), ArtGenerator.S("Sprites/Bosses/mossfang_0"), null, 15,
                 (e, go, sr) =>
                 {
@@ -1816,7 +1882,63 @@ namespace Gloomdelve.EditorTools
             Reg("bolt", Make<BossShot>("Bolt", "Enemies", "bolt", new Vector2(0.3f, 0.3f), ArtGenerator.S("Sprites/Bosses/bolt"), null, 32,
                 (e, go, sr) => { e.flipWithFacing = false; e.lifetime = 5f; e.burstColor = new Color(1f, 0.6f, 0.3f); }));
             Reg("gearshot", Make<BossShot>("GearShot", "Enemies", "gear", new Vector2(0.45f, 0.45f), ArtGenerator.S("Sprites/Bosses/gear"), null, 32,
-                (e, go, sr) => { e.flipWithFacing = false; e.burstColor = new Color(0.9f, 0.75f, 0.4f); }));
+                (e, go, sr) => { e.flipWithFacing = false; e.burstColor = new Color(0.9f, 0.75f, 0.4f); e.fall = 30f; e.lifetime = 3f; }));
+            // the Grotto's second boss: the Kraken, its bubble, its arm and its ink
+            Reg("krakenbubble", Make<KrakenBubble>("KrakenBubble", "Enemies", "a bubble", new Vector2(1.2f, 1.2f), ArtGenerator.S("Sprites/Bosses/krakenbubble"), null, 31,
+                (e, go, sr) => { e.flipWithFacing = false; e.speed = 3f; e.turn = 4f; e.lifetime = 4f; sr.transform.localPosition = new Vector3(0f, 0.6f, 0f); }));
+            Reg("krakententacle", Make<KrakenTentacle>("KrakenTentacle", "Enemies", "the Kraken's arm", new Vector2(5.5f, 0.8f), ArtGenerator.S("Sprites/Bosses/krakenarm"), null, 14,
+                (e, go, sr) => { e.flipWithFacing = false; e.spriteLength = 5.5f; }));
+            Reg("inkcloud", Make<InkCloud>("InkCloud", "Enemies", "ink", new Vector2(3f, 2.2f), ArtGenerator.S("Sprites/Bosses/inkcloud"), null, 27,
+                (e, go, sr) => { e.flipWithFacing = false; sr.transform.localPosition = new Vector3(0f, 1.1f, 0f); }));
+            Reg("kraken", Make<Kraken>("Kraken", "Enemies", "The Kraken", new Vector2(2.6f, 2.4f), ArtGenerator.S("Sprites/Bosses/kraken_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 34; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
+                    var fr = new Sprite[8];
+                    for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/kraken_" + i);
+                    e.frames = fr;
+                    e.animCounter = null; e.counterFx = anims["cfx_gust"]; e.counterMotion = Boss.CounterMotion.Burst; e.counterFxScale = 1.3f;
+                    e.bloodColor = new Color(0.9f, 0.35f, 0.45f);
+                }));
+            // the Geode's second boss: the Cantor and the amethyst it throws (the crystals it grows are the geode's own)
+            Reg("cantorgem", Make<BossShot>("CantorGem", "Enemies", "amethyst", new Vector2(0.45f, 0.45f), ArtGenerator.S("Sprites/Bosses/cantorgem"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; e.fall = 30f; e.leaveOnLand = "crystal"; e.lifetime = 3f; e.burstColor = new Color(0.82f, 0.55f, 1f); }));
+            Reg("cantor", Make<Cantor>("Cantor", "Enemies", "The Cantor", new Vector2(2.6f, 3.3f), ArtGenerator.S("Sprites/Bosses/cantor_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 36; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
+                    var fr = new Sprite[9];
+                    for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/cantor_" + i);
+                    e.frames = fr;
+                    e.animCounter = null; e.counterFx = anims["cfx_gust"]; e.counterMotion = Boss.CounterMotion.Burst; e.counterFxScale = 1.4f;
+                    e.bloodColor = new Color(0.6f, 0.95f, 1f);
+                }));
+            // Sandsunk's second boss: the Tomb King, his sarcophagi and his thrown khopesh
+            Reg("sarcophagus", Make<Sarcophagus>("Sarcophagus", "Traps", "sarcophagus", new Vector2(1.3f, 2.3f), ArtGenerator.S("Sprites/Props/sarcophagus_0"), null, -3,
+                (e, go, sr) => { e.flipWithFacing = false; e.frames = new[] { ArtGenerator.S("Sprites/Props/sarcophagus_0"), ArtGenerator.S("Sprites/Props/sarcophagus_1"), ArtGenerator.S("Sprites/Props/sarcophagus_2") }; }));
+            Reg("khopesh", Make<Khopesh>("Khopesh", "Enemies", "khopesh", new Vector2(0.6f, 0.4f), ArtGenerator.S("Sprites/Bosses/khopesh"), null, 32,
+                (e, go, sr) => { e.flipWithFacing = false; }));
+            Reg("tombking", Make<TombKing>("TombKing", "Enemies", "The Tomb King", new Vector2(1.5f, 2.6f), ArtGenerator.S("Sprites/Bosses/tombking_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 34; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
+                    var fr = new Sprite[7];
+                    for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/tombking_" + i);
+                    e.frames = fr;
+                    e.animCounter = null; e.counterFx = anims["cfx_gust"]; e.counterMotion = Boss.CounterMotion.Lunge; e.counterFxScale = 1.2f;
+                    e.bloodColor = new Color(0.85f, 0.75f, 0.55f);
+                }));
+            // Gearworks' second boss: the Foreman (its presses and gears are above and below)
+            Reg("foreman", Make<Foreman>("Foreman", "Enemies", "The Foreman", new Vector2(2.2f, 2.8f), ArtGenerator.S("Sprites/Bosses/foreman_0"), null, 15,
+                (e, go, sr) =>
+                {
+                    e.maxHealth = 36; e.contactDamage = 2; e.goldDrop = 0; e.heartDropChance = 0f; e.rewardId = "heartvessel"; e.stompable = true;
+                    var fr = new Sprite[7];
+                    for (int i = 0; i < fr.Length; i++) fr[i] = ArtGenerator.S("Sprites/Bosses/foreman_" + i);
+                    e.frames = fr;
+                    e.animCounter = null; e.counterFx = anims["cfx_gust"]; e.counterMotion = Boss.CounterMotion.Lunge; e.counterFxScale = 1.3f;
+                    e.bloodColor = new Color(0.75f, 0.72f, 0.68f);
+                }));
             foreach (var (cid, cname, cdir) in new[] { ("conveyor", "Conveyor", 0), ("conveyor_r", "ConveyorRight", 1) })
                 Reg(cid, Make<Conveyor>(cname, "Traps", "conveyor belt", new Vector2(1f, 0.25f), ArtGenerator.S("Sprites/Props/conveyor_0"), null, 2,
                     (e, go, sr) => { e.flipWithFacing = false; e.forceDir = cdir; e.frames = new[] { ArtGenerator.S("Sprites/Props/conveyor_0"), ArtGenerator.S("Sprites/Props/conveyor_1"), ArtGenerator.S("Sprites/Props/conveyor_2") }; }));

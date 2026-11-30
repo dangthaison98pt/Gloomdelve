@@ -51,13 +51,20 @@ MonoBehaviour:
   flipWithFacing: 0
   artFacesLeft: 0
   damage: 1
-  lifetime: 4
+  lifetime: 3
   burstColor: {r: 0.9, g: 0.75, b: 0.4, a: 1}
   faceVelocity: 0
   flipByVelocity: 0
   unbreakable: 0
-  fall: 0
+  fall: 30
   leaveOnLand: 
+  shatterCount: 0
+  shatterInto: 
+  shatterSpeed: 7
+  chill: 0
+  homing: 0
+  homeSpeed: 2.6
+  homeDelay: 0.4
 --- !u!1 &6855539527593103300
 GameObject:
   m_ObjectHideFlags: 0

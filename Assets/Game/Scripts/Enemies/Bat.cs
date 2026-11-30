@@ -84,6 +84,10 @@ namespace Gloomdelve
             vel = new Vector2(0f, -1.5f);
         }
 
+        /// <summary>Awake at once (a bat coughed up by Cindermaw: it comes out flying).</summary>
+        public void WakeNow() { if (!awake) Wake(); }
+        public bool Awake => awake;
+
         public override bool TakeDamage(in DamageInfo d)
         {
             if (!awake) Wake();

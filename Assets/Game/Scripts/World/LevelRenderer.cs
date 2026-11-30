@@ -207,7 +207,8 @@ namespace Gloomdelve
             if ((hsh % 1000) / 1000f > ts.decorChance) return;
             if (grid.IsSolid(x, y - 1) && ts.decorFloor != null && ts.decorFloor.Length > 0)
                 decor.SetTile(new Vector3Int(x, y, 0), ts.decorFloor[(hsh / 1000) % ts.decorFloor.Length]);
-            else if (grid.IsSolid(x, y + 1) && ts.decorCeiling != null && ts.decorCeiling.Length > 0)
+            // the edge above the top row reads as solid, but an open-sky level has nothing there to hang from
+            else if (grid.InBounds(x, y + 1) && grid.IsSolid(x, y + 1) && ts.decorCeiling != null && ts.decorCeiling.Length > 0)
                 decor.SetTile(new Vector3Int(x, y, 0), ts.decorCeiling[(hsh / 1000) % ts.decorCeiling.Length]);
         }
 
@@ -215,7 +216,7 @@ namespace Gloomdelve
         {
             var p = new Vector3Int(x, y, 0);
             if (decor.GetTile(p) == null) return;
-            if (!grid.IsEmpty(x, y) || (!grid.IsSolid(x, y - 1) && !grid.IsSolid(x, y + 1))) decor.SetTile(p, null);
+            if (!grid.IsEmpty(x, y) || (!grid.IsSolid(x, y - 1) && !(grid.InBounds(x, y + 1) && grid.IsSolid(x, y + 1)))) decor.SetTile(p, null);
         }
 
         public Color DebrisColor(TileType t)

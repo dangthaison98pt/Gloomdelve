@@ -80,6 +80,28 @@ MonoBehaviour:
     prefab: {fileID: 6936443205555918762, guid: 82bd85715a64ada4c9d02bac8812da8e, type: 3}
   - id: snakeegg
     prefab: {fileID: 6852316026301830906, guid: 265db9a5b5a548241a33894a64c2a202, type: 3}
+  - id: sporepod
+    prefab: {fileID: 1603669866535456267, guid: 1174a900130af444bace62ccdae7da99, type: 3}
+  - id: sporemote
+    prefab: {fileID: 8370075842243834944, guid: 1e26b7c1ce3800941830f6d59072026a, type: 3}
+  - id: mycelord
+    prefab: {fileID: 6975129674751729808, guid: d7ea1e6283bf9184d944191c0035c89b, type: 3}
+  - id: lightning
+    prefab: {fileID: 5174240515444847516, guid: ba4d3f5a727e30b4f9027b2eeeb938bc, type: 3}
+  - id: thunderhorn
+    prefab: {fileID: 8004475752835829521, guid: 175711e5a25ac4a4d87e4e136ade952c, type: 3}
+  - id: icespike
+    prefab: {fileID: 8133291726040287392, guid: dfbe29df5ad0021409765bf52c8903e3, type: 3}
+  - id: iceshard
+    prefab: {fileID: 8232092322107780180, guid: f066ded691db84040ae7a3973a3bc283, type: 3}
+  - id: iceorb
+    prefab: {fileID: 2724716185423774809, guid: f2d497c097540b8469c0bd7c02c8b0be, type: 3}
+  - id: rimecaller
+    prefab: {fileID: 3485958327278245673, guid: 29587eb2b22c9fa45a3a9a98408537b7, type: 3}
+  - id: cindermawtongue
+    prefab: {fileID: 7724423645652732469, guid: 972d67deaed0a274f85f43797a81fa21, type: 3}
+  - id: cindermaw
+    prefab: {fileID: 201162204732815253, guid: 1413339f08d05f64f881132d604244b5, type: 3}
   - id: mossfang
     prefab: {fileID: 4448166624162980875, guid: 7f767ac8a8c8fa646b352ce9600c7999, type: 3}
   - id: quicksand
@@ -110,6 +132,26 @@ MonoBehaviour:
     prefab: {fileID: 7936133967129973100, guid: 5654ca7f591266e4a80c07b7fedf986b, type: 3}
   - id: gearshot
     prefab: {fileID: 7471250997418941925, guid: 53d1d6b0fe926d54bb35bece21bc8839, type: 3}
+  - id: krakenbubble
+    prefab: {fileID: 4813686935979891012, guid: 3d70ffff39fb873429ff5b4300b9755a, type: 3}
+  - id: krakententacle
+    prefab: {fileID: 2328744397091546637, guid: a307c4bf7f9241f44bd4351dbe889201, type: 3}
+  - id: inkcloud
+    prefab: {fileID: 4562300481244655734, guid: 744b689be09b92b438c886e2e6937fde, type: 3}
+  - id: kraken
+    prefab: {fileID: 1895557517471506731, guid: 4d3852d416348624cb7389539b54753e, type: 3}
+  - id: cantorgem
+    prefab: {fileID: 2606241969424617879, guid: 6d30deb9f0cc13444afca8578181c3fe, type: 3}
+  - id: cantor
+    prefab: {fileID: 4594075569561202906, guid: 7b58c4e5ec48e464ea4fbbe8240385fb, type: 3}
+  - id: sarcophagus
+    prefab: {fileID: 211727171165564333, guid: eaa0080daac6b4448a966085b75eeff0, type: 3}
+  - id: khopesh
+    prefab: {fileID: 1988444608089741119, guid: 127068d72a81d7e4e84eca20acaf9ca7, type: 3}
+  - id: tombking
+    prefab: {fileID: 8725648080435785064, guid: a311bc1a6136d8c49a43e2bb1e3831ac, type: 3}
+  - id: foreman
+    prefab: {fileID: 5162874923960546820, guid: bb089fd7bbd0f954b9bbc19d6e797936, type: 3}
   - id: conveyor
     prefab: {fileID: 1912497586791093423, guid: 62db5276c6b8bb74f9e9f40174fb6cec, type: 3}
   - id: conveyor_r

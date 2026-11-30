@@ -8,7 +8,7 @@ namespace Gloomdelve
     /// Between its moves it slithers after the player to keep them near. Its moves come in random order (never
     /// the same twice running), none shared with the other bosses:
     ///  - Strike (twice as often): it rears back, hood spread - the warning - and lunges flat along the floor,
-    ///    a long way, fangs first. Get above it (a ledge, a jump) or out of its reach. A strike that ends in the
+    ///    a long way, fangs first. Jump over its head as it comes (only the fangs hurt), or keep out of reach. A strike that ends in the
     ///    wall sinks its fangs into the stone: it hangs there stuck - the opening. One that falls short leaves it
     ///    only a moment to recover.
     ///  - Venom: it rears up and lobs globs of venom in an arc, on the player and to either side. Each leaves a
@@ -20,7 +20,7 @@ namespace Gloomdelve
     ///  - Eggs: it hisses and lays a clutch of eggs, flung out from its coils to either side. Each hatches a snake
     ///    after a few seconds - cut or stomp it first (with a full brood about it spits venom instead).
     /// At half health it rages: shorter rests, every strike is followed by a second one back the other way, and
-    /// its venom comes five globs at a time. Only the strike hurts to touch. Stomped too often it throws the
+    /// its venom comes five globs at a time. Only its fangs hurt, in a strike. Stomped too often it throws the
     /// player off with a swat of its hood.
     /// </summary>
     public class Mossfang : Boss
@@ -33,7 +33,7 @@ namespace Gloomdelve
         public float slitherSpeed = 4.2f;
         [Tooltip("It closes in on the player until they are this near (tiles), then holds there.")] public float keepDistance = 5f;
         [Header("Strike")]
-        public float strikeSpeed = 21f;
+        public float strikeSpeed = 17f;
         [Tooltip("How far a strike carries it (tiles) unless a wall stops it first.")] public float strikeReach = 9.5f;
         [Tooltip("Fangs in the wall: the opening.")] public float stuckTime = 1.9f;
         [Tooltip("A strike that ends in the open: a short recovery.")] public float recoverTime = 0.7f;
@@ -65,8 +65,11 @@ namespace Gloomdelve
         int strikeDir, strikesLeft, globsLeft;
         bool struckPlayer, raging;
 
-        /// <summary>Only the strike hurts.</summary>
-        public override bool Attacking => state == State.Strike;
+        /// <summary>Touching its body never hurts: in a strike only its fangs do (HeadBite) - so a strike is jumped,
+        /// over its head as it comes, and its long body runs on harmlessly under the player.</summary>
+        public override bool Attacking => false;
+        /// <summary>Its fangs caught the player in this strike.</summary>
+        public bool Bit => struckPlayer;
         public bool Striking => state == State.Strike;
         public bool Stuck => state == State.Stuck;
         public bool Raging => raging;
@@ -225,7 +228,9 @@ namespace Gloomdelve
         }
 
         /// <summary>The head reaches a little past the body it is struck on: the fangs hurt there too.</summary>
-        Rect HeadRect => new Rect(strikeDir > 0 ? pos.x + 0.9f : pos.x - 2.05f, pos.y + 0.2f, 1.15f, 1.3f);
+        /// <summary>Where its fangs are in a strike: the head, low along the floor (it is drawn there), a little past
+        /// the body - one tile high, so a jump clears it.</summary>
+        Rect HeadRect => new Rect(strikeDir > 0 ? pos.x + 0.9f : pos.x - 2.05f, pos.y + 0.1f, 1.15f, 1f);
 
         void HeadBite(PlayerController p)
         {

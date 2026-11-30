@@ -131,7 +131,7 @@ namespace Gloomdelve
                 "Her egg sacs hatch if they are left, her web slows your feet, and her venom comes in fans. Burst the eggs. Keep moving.");
             One("Mossfang", "mossfang",
                 "The old snake of the caverns, met by those who come to them late in a climb. When it rears back with its hood spread, it is about to strike flat along the floor, a long way: " +
-                "get onto a ledge or out of reach. A strike that ends in the wall leaves its fangs stuck in the stone - that is your opening. " +
+                "jump over its head as it comes (only the fangs hurt) or keep out of reach. A strike that ends in the wall leaves its fangs stuck in the stone - that is your opening. " +
                 "Its venom leaves burning puddles, its tail brings the roof down and wakes the arrow traps in the walls (they shoot it too), its eggs hatch snakes unless you cut them first, and at half its health it strikes twice.");
 
             Place("Emberdeep Mines",
@@ -145,6 +145,10 @@ namespace Gloomdelve
             One("Forge Brute", "forgebrute",
                 "It charges the whole width of its hall: jump it and let the wall stop it - dazed, it is yours, though rocks shake loose from the roof. " +
                 "When it pounds the floor, fire comes up in five places: they glow first. Its leaps land with a wave along the ground - jump that too.");
+            One("Cindermaw", "cindermaw",
+                "A furnace toad, met by those who reach the mines late in a climb. When its throat glows, its tongue is coming - flat along the floor at the height of its mouth: jump it. " +
+                "A tongue that hits the wall sticks there: strike the tongue, and you strike the toad. Its leap shakes the crushers out of the roof (it is not safe under them either), " +
+                "it breathes fire at whoever stands at its lips, and it coughs up ember bats. Hotter at half its health, it does everything twice.");
 
             Place("Sunfall Cliffs",
                 "The open face of the mountain, and a long way down. Nothing here can be crossed on foot: a chest by the first gate holds the glider. " +
@@ -153,6 +157,10 @@ namespace Gloomdelve
             One("Storm Hawk", "stormhawk",
                 "It circles out of reach. It dives - miss you, and it sits on the ground for a moment: strike then. It shoots fans of feathers, drops rocks that can be thrown back, " +
                 "and sweeps the whole hall low: jump that.");
+            One("Thunderhorn", "thunderhorn",
+                "A storm ram, met by those who reach the cliffs late in a climb. When its horns crackle, marks of light appear on the floor - yours follows you for a moment, then stops: " +
+                "walk off it before the bolt comes down. Calling the storm leaves it standing with its head hung: strike then. It bounds at you three times (keep moving, or run under it while it is high), " +
+                "and if you stand close in front of it, it lowers its head and tosses you - step back. Half dead, more marks and more bounds.");
 
             Place("Frostdeep Hollows",
                 "The ground is ice. You slide before you stop, so slow down before a ledge: hold the walk button. Cleats give your boots their grip back.\n\n" +
@@ -164,6 +172,10 @@ namespace Gloomdelve
             One("Yeti King", "yetiking",
                 "Snowballs in fans, a snow boulder that grows as it rolls (jump it early, or cut it down), icicles shaken loose above you, and a belly slide across the whole hall: " +
                 "jump it, and the wall dazes him. His leap lands with a wave of ice. Never stand frozen in front of him: he runs in and punches. At half his health he is angrier and faster.");
+            One("Rimecaller", "rimecaller",
+                "A witch of ice, met by those who reach the hollows late in a climb. She floats just within reach of a jump and a stroke. When she points at the floor, a row of ice spikes runs at you: " +
+                "frost glitters where each will come - jump between them. Her orb of ice bursts into shards wherever it breaks (cut it down first). " +
+                "When she rises over you and hangs there, she is about to drop: step aside, and she kneels spent on the floor - that is your opening. Half dead, her spikes come from both sides.");
 
             Place("Sporegloom",
                 "It is dark, and your lantern is small. The glowing mushrooms light the way - and the wide caps throw you high into the air and break your fall.\n\n" +
@@ -176,6 +188,10 @@ namespace Gloomdelve
             One("Rot Heart", "sporeheart",
                 "It hangs from the roof and never moves, too high to reach from the floor. The bounce caps carry you up onto the platforms beside it: jump from there and strike, or throw things. " +
                 "It answers with fans of darts, tendrils and spores.");
+            One("Mycelord", "mycelord",
+                "A great mushroom walking on its roots, met by those who reach the fungus forest late in a climb. Come near it and it lifts its cap: step out from under it before it comes down - " +
+                "the slam drives the cap into the ground, and it stands stuck: strike then. From afar it lobs spore pods (cut them before a puffshroom grows out) " +
+                "or breathes glowing spores that drift after you (outrun them, or cut them down). Half dead, more of everything, and every slam breathes spores.");
 
             Place("Gearworks",
                 "Everything here turns. Belts in the floor carry you, the creatures and whatever lies on them: a jump starts where the belt has taken you. Heavy boots ignore them.\n\n" +
@@ -189,6 +205,11 @@ namespace Gloomdelve
                 "A centipede of gears on a track round the hall. Only the head can be hurt; every segment is a saw. It runs the floor (jump against it, or dash through), spits bolts, " +
                 "rolls up into a wheel nothing can hurt (run under it while it is high) - and dives head first into the floor, where it sticks. That is when you strike. " +
                 "A segment drops off at every quarter of its health and rolls away as a saw.");
+            One("The Foreman", "foreman",
+                "An iron overseer, met by those who reach the machine hall late in a climb. When it pulls the lever on its back the belts stop and a row of presses rattles under the roof: " +
+                "stand between them before they come down. Then the belts start again the other way, and it stands letting off steam - strike then. " +
+                "When the magnet on its chest glows it pulls you in and brings its hammer down in front: run against the pull, or slip past to its back; the hammer sticks in the floor. " +
+                "It also hurls gears. Half dead, a second row of presses between the first, and its hammer sends a wave along the floor.");
 
             Place("Sandsunk Tombs",
                 "Sandstone, and sand that moves. Quicksand slows you and then swallows you: cross a pool in hops, never on foot.\n\n" +
@@ -201,6 +222,11 @@ namespace Gloomdelve
             One("Dune Queen", "dunequeen",
                 "Her whole hall is quicksand. Three blocks of stone rise out of it - the only firm ground - and whatever she does breaks them, so no one stands still for long. " +
                 "She breaches from below, spits, and calls her scarabs.");
+            One("The Tomb King", "tombking",
+                "A mummified king in a gilded mask, met by those who reach the tombs late in a climb. Three sarcophagi stand in his hall. He sinks into the sand and the lids rattle; " +
+                "then the eyes of one mask glow - keep away from that one: he bursts out of it sweeping his khopesh, and stands dazed after. Strike then. " +
+                "He throws the khopesh too: it goes out high (stay on the floor) and comes back low (jump it). And he opens a coffin to let a mummy out. " +
+                "Half dead, he bursts out of two coffins in turn and throws twice.");
 
             Place("Shardlight Geode",
                 "A hollow lined with crystal. Strike a cluster - or let anything strike it - and it rings, then bursts: shards fly to both sides and cut whatever they meet, creatures too. " +
@@ -213,6 +239,12 @@ namespace Gloomdelve
             One("The Facet", "facet",
                 "A colossus too big for its hall: only its fists come down, and their shell turns every stroke. What breaks a shell is crystal - a shard from the clusters in the floor. " +
                 "A cracked fist lies open: every blow on it is a blow on the Facet. Its light bends off the crystals like off mirrors.");
+            One("The Cantor", "cantor",
+                "A hunched colossus of geode rock grown over with amethyst, that sings - met by those who reach the geode late in a climb. It throws chunks of amethyst at you (keep moving: " +
+                "where one lands, a crystal stands), and it stamps and crystals grow out of the floor about you. " +
+                "When the hollow in its chest glows it is gathering its voice: get clear of the crystals - when it sings, every one of them rings and bursts. " +
+                "Their shards cut it too, so ring one beside it first. While it sings its chest is open and every blow counts double. " +
+                "Stand close in front of it and it leans back, then falls flat on its face: step back or slip behind it, and strike while it lies there.");
 
             Place("Drowned Grotto",
                 "Caves the sea comes into. Every hollow of the floor holds water, and the tide rises and falls in each pool on a beat of its own. " +
@@ -226,6 +258,11 @@ namespace Gloomdelve
             One("Deepjaw", "deepjaw",
                 "A great anglerfish with a lantern on its brow, in a flooded pit. Under the water nothing reaches it. Its lantern breaks the surface where it will leap - through where you stand - and a leap that ends on a bank leaves it stranded and flapping: strike then. " +
                 "It charges the water (be out of it), spits, calls up its jellyfish, and raises the water over the banks to hunt you in it: the ledges high on the walls stay dry.");
+            One("The Kraken", "kraken",
+                "A great coral-red octopus come up out of the sea, met by those who reach the drowned caves late in a climb. It spits great bubbles that drift after you: two strokes burst one - " +
+                "but let one touch you and you are caught inside it: jump, again and again, to struggle free - it brings an arm down on a caught one at once. When it raises an arm, its shadow falls on the floor before it: " +
+                "get out from under it (a jump will not do) - and strike the arm while it lies there, for that is the Kraken too. When it draws an arm back low, it lashes it out along the floor: jump that. " +
+                "Its ink hangs in the air and slows whoever wades through it.");
 
             Place("The Sunken Vault",
                 "The last hall, under all the others: bare stone, no traps, nothing alive but its keeper. The Sunstone is here - in his chest.");

@@ -101,11 +101,12 @@ namespace Gloomdelve
         }
 
         /// <summary>Applies the area's ambient light and places torches for this level. A boss hall ('bossHall') is
-        /// lit up - a bright ambient light, and torches all along its floors - unless its area keeps it dark.</summary>
-        public void Setup(LevelData level, AreaConfig area, bool bossHall = false)
+        /// lit up - a bright ambient light, and torches all along its floors - unless its area keeps it dark (only
+        /// the area's first boss: a hall of a second, harder boss - 'lateBoss' - is always lit).</summary>
+        public void Setup(LevelData level, AreaConfig area, bool bossHall = false, bool lateBoss = false)
         {
             float ambient = area != null && area.ambientIntensity >= 0f ? area.ambientIntensity : 0.6f;
-            bool lit = bossHall && area != null && !area.darkBossHall;
+            bool lit = bossHall && area != null && (!area.darkBossHall || lateBoss);
             if (lit) ambient = Mathf.Max(ambient, bossAmbient);
             global.color = area != null ? area.ambientColor : Color.white;
             global.intensity = ambient;
@@ -121,7 +122,7 @@ namespace Gloomdelve
             torches.Clear();
             torchRoot = new GameObject("Torches").transform;
             torchRoot.SetParent(transform, false);
-            if (area == null || area.torchChance <= 0f || torchFrames == null || torchFrames.Length == 0) return;
+            if (area == null || (!lit && area.torchChance <= 0f) || torchFrames == null || torchFrames.Length == 0) return;
 
             var g = level.grid;
             var placed = new List<Vector2Int>();

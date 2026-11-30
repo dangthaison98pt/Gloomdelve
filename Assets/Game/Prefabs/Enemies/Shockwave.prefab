@@ -58,6 +58,13 @@ MonoBehaviour:
   unbreakable: 0
   fall: 0
   leaveOnLand: 
+  shatterCount: 0
+  shatterInto: 
+  shatterSpeed: 7
+  chill: 0
+  homing: 0
+  homeSpeed: 2.6
+  homeDelay: 0.4
 --- !u!1 &5941358818380162450
 GameObject:
   m_ObjectHideFlags: 0
