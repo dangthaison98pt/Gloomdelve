@@ -33,6 +33,9 @@ namespace Gloomdelve
 
         void Awake()
         {
+            // the words in the key column ("press a key...") stay on one line, smaller if they must, inside their row
+            foreach (var t in keyTexts)
+                if (t != null) { t.textWrappingMode = TMPro.TextWrappingModes.NoWrap; t.enableAutoSizing = true; t.fontSizeMax = t.fontSize; t.fontSizeMin = 12f; }
             for (int i = 0; i < rows.Length; i++)
             {
                 int n = i;
@@ -56,7 +59,7 @@ namespace Gloomdelve
         void Refresh()
         {
             for (int i = 0; i < keyTexts.Length && i < KeyBindings.Slots.Length; i++)
-                keyTexts[i].text = i == row && Listening ? "press a key or button..." : "[" + KeyBindings.Slots[i].token + "]";
+                keyTexts[i].text = i == row && Listening ? "press a key..." : "[" + KeyBindings.Slots[i].token + "]";
         }
 
         /// <summary>Start waiting for a key for this row.</summary>

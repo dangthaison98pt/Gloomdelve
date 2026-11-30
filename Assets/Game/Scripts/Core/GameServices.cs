@@ -262,16 +262,14 @@ namespace Gloomdelve
         static void OnDevice(InputDevice d, InputDeviceChange c)
         {
             if (!(d is Keyboard k)) return;
-            if (c == InputDeviceChange.Added || c == InputDeviceChange.Reconnected) { TypingToolOffNow(); TypedLetterKeys.Hook(k); }
-            else if (c == InputDeviceChange.Removed) TypedLetterKeys.Unhook(k);
+            if (c == InputDeviceChange.Added || c == InputDeviceChange.Reconnected) TypingToolOffNow();
         }
         void OnApplicationFocus(bool focused) { if (focused) TypingToolOffNow(); }
-        void Start() { TypingToolOffNow(); TypedLetterKeys.Hook(); }      // (and Unikey / EVKey: TypedLetterKeys)
+        void Start() { TypingToolOffNow(); }
 
         void Update()
         {
             if (TestRun && !ToggleShot) StayOutOfTheWay();
-            TypedLetterKeys.Tick();
             var kb = Keyboard.current;
             if (kb != null && (kb.f11Key.wasPressedThisFrame || kb.f4Key.wasPressedThisFrame))
             {

@@ -8,6 +8,8 @@ namespace Gloomdelve
     /// Drifting atmosphere particles around the camera: dust motes in caves, rising embers in the mines, pollen
     /// outdoors, pale spirits in the vault. Chosen per area (AreaConfig.ambientParticles). Visual only.
     /// </summary>
+    // (after the camera has moved this frame: snow placed from where it was a frame ago judders)
+    [DefaultExecutionOrder(200)]
     public class Ambience : MonoBehaviour
     {
         public static Ambience Instance { get; private set; }

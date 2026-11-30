@@ -278,12 +278,18 @@ namespace Gloomdelve.EditorTools
             return sp;
         }
 
-        /// <summary>Settings > Keys: one row per KeyBindings.Slots entry - action, keyboard key (can be changed), gamepad button (fixed).</summary>
+        /// <summary>
+        /// Settings > Keys: one row per KeyBindings.Slots entry - action, key (can be changed), gamepad button (fixed).
+        /// The panel shows eight rows and keeps clear of the screen's edges; the rest are reached with the scrollbar, the
+        /// mouse wheel, or by moving the selection down (ScrollToSelected).
+        /// </summary>
         public static KeyBindPanel KeysPanel(Transform parent)
         {
             var slots = KeyBindings.Slots;
-            const float rowH = 48f, step = 54f, top = 150f, keyX = -230f, padX = -80f;
-            var p = Panel(parent, "KeysPanel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820, top + slots.Length * step + 205f));
+            const float rowH = 48f, step = 54f, top = 150f, keyX = -230f, padX = -80f, edge = 3f;
+            int shown = Mathf.Min(8, slots.Length);
+            float listH = shown * step;
+            var p = Panel(parent, "KeysPanel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820, top + listH + 205f));
             Label(p.transform, "Title", "CONTROLS", 46, Gold, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0, -42), new Vector2(700, 70));
             var head = Node(p.transform, "Head");
             Place(Rect(head), new Vector2(0.5f, 1f), new Vector2(0, -top + 34f), new Vector2(700, 30));
@@ -293,9 +299,37 @@ namespace Gloomdelve.EditorTools
             var kp = p.gameObject.AddComponent<KeyBindPanel>();
             kp.rows = new Button[slots.Length];
             kp.keyTexts = new TMP_Text[slots.Length];
+            // the window the rows are seen through, and the column of rows that slides in it
+            var view = Img(p.transform, "KeysView", null, new Color(0f, 0f, 0f, 0f), new Vector2(0.5f, 1f), new Vector2(0, -top + edge), new Vector2(712, listH));
+            view.raycastTarget = true;                                   // so the wheel works between the rows too
+            view.gameObject.AddComponent<RectMask2D>();
+            var content = Node(view.transform, "Content");
+            var crt = Rect(content);
+            crt.anchorMin = new Vector2(0f, 1f); crt.anchorMax = new Vector2(1f, 1f); crt.pivot = new Vector2(0.5f, 1f);
+            crt.anchoredPosition = Vector2.zero; crt.sizeDelta = new Vector2(0f, slots.Length * step + edge);
+            var scroll = view.gameObject.AddComponent<ScrollRect>();
+            scroll.content = crt; scroll.viewport = view.rectTransform;
+            scroll.horizontal = false; scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped; scroll.scrollSensitivity = 36f; scroll.inertia = false;
+            view.gameObject.AddComponent<ScrollToSelected>();
+            if (slots.Length > shown)
+            {
+                var track = Img(p.transform, "KeysScrollbar", null, new Color(1f, 1f, 1f, 0.1f), new Vector2(0.5f, 1f), new Vector2(372, -top + edge - 5f), new Vector2(10, listH - 10f));
+                track.raycastTarget = true;
+                var handle = Img(track.transform, "Handle", null, new Color(1f, 0.84f, 0.38f, 0.85f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+                handle.rectTransform.anchorMin = Vector2.zero; handle.rectTransform.anchorMax = Vector2.one;
+                handle.rectTransform.offsetMin = Vector2.zero; handle.rectTransform.offsetMax = Vector2.zero;
+                handle.raycastTarget = true;
+                var bar = track.gameObject.AddComponent<Scrollbar>();
+                bar.direction = Scrollbar.Direction.BottomToTop;
+                bar.handleRect = handle.rectTransform; bar.targetGraphic = handle;
+                var nav = bar.navigation; nav.mode = Navigation.Mode.None; bar.navigation = nav;      // the keys go from row to row, never onto the bar
+                scroll.verticalScrollbar = bar;
+                scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
+            }
             for (int i = 0; i < slots.Length; i++)
             {
-                var b = Button(p.transform, "Row_" + slots[i].id, "", new Vector2(0.5f, 1f), new Vector2(0, -top - i * step), new Vector2(700, rowH));
+                var b = Button(content.transform, "Row_" + slots[i].id, "", new Vector2(0.5f, 1f), new Vector2(0, -edge - i * step), new Vector2(700, rowH));
                 Label(b.transform, "Name", slots[i].title, 26, Color.white, TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(24, 0), new Vector2(330, rowH));
                 string token = "[" + slots[i].token + "]";
                 var key = Label(b.transform, "Key", token, 24, Gold, TextAnchor.MiddleCenter, new Vector2(1f, 0.5f), new Vector2(keyX + 80f, 0), new Vector2(160, rowH), false);

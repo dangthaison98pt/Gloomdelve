@@ -290,6 +290,7 @@ namespace Gloomdelve.EditorTools
             string path = G + "Settings/GameInput.inputactions";
             string B(string action, string p) => "{\"name\":\"\",\"id\":\"" + Guid.NewGuid() + "\",\"path\":\"" + p + "\",\"interactions\":\"\",\"processors\":\"\",\"groups\":\"\",\"action\":\"" + action + "\",\"isComposite\":false,\"isPartOfComposite\":false}";
             string Part(string name, string p) => "{\"name\":\"" + name + "\",\"id\":\"" + Guid.NewGuid() + "\",\"path\":\"" + p + "\",\"interactions\":\"\",\"processors\":\"\",\"groups\":\"\",\"action\":\"Move\",\"isComposite\":false,\"isPartOfComposite\":true}";
+            string Composite(string name) => "{\"name\":\"" + name + "\",\"id\":\"" + Guid.NewGuid() + "\",\"path\":\"2DVector\",\"interactions\":\"\",\"processors\":\"\",\"groups\":\"\",\"action\":\"Move\",\"isComposite\":true,\"isPartOfComposite\":false}";
             string A(string name, string type, string ctrl) => "{\"name\":\"" + name + "\",\"type\":\"" + type + "\",\"id\":\"" + Guid.NewGuid() + "\",\"expectedControlType\":\"" + ctrl + "\",\"processors\":\"\",\"interactions\":\"\",\"initialStateCheck\":" + (type == "Value" ? "true" : "false") + "}";
             var actions = new List<string>
             {
@@ -298,16 +299,17 @@ namespace Gloomdelve.EditorTools
             };
             var bindings = new List<string>
             {
-                "{\"name\":\"Arrows\",\"id\":\"" + Guid.NewGuid() + "\",\"path\":\"2DVector\",\"interactions\":\"\",\"processors\":\"\",\"groups\":\"\",\"action\":\"Move\",\"isComposite\":true,\"isPartOfComposite\":false}",
-                Part("up", "<Keyboard>/upArrow"), Part("down", "<Keyboard>/downArrow"), Part("left", "<Keyboard>/leftArrow"), Part("right", "<Keyboard>/rightArrow"),
+                // W A S D are the keys of the Move slots (KeyBindings); the arrow keys move too, as extras
+                Composite("WASD"), Part("up", "<Keyboard>/w"), Part("down", "<Keyboard>/s"), Part("left", "<Keyboard>/a"), Part("right", "<Keyboard>/d"),
+                Composite("Arrows"), Part("up", "<Keyboard>/upArrow"), Part("down", "<Keyboard>/downArrow"), Part("left", "<Keyboard>/leftArrow"), Part("right", "<Keyboard>/rightArrow"),
                 B("Move", "<Gamepad>/leftStick"), B("Move", "<Gamepad>/dpad"),
                 B("Jump", "<Keyboard>/space"), B("Jump", "<Gamepad>/buttonNorth"),
-                B("Attack", "<Keyboard>/q"), B("Attack", "<Gamepad>/buttonWest"),
-                B("Use", "<Keyboard>/w"), B("Use", "<Gamepad>/rightTrigger"),
+                B("Attack", "<Mouse>/leftButton"), B("Attack", "<Gamepad>/buttonWest"),
+                B("Use", "<Mouse>/rightButton"), B("Use", "<Gamepad>/rightTrigger"),
                 B("Swap", "<Keyboard>/tab"), B("Swap", "<Gamepad>/rightShoulder"),
                 B("Interact", "<Keyboard>/e"), B("Interact", "<Gamepad>/buttonEast"),
                 B("Dash", "<Keyboard>/leftShift"), B("Dash", "<Gamepad>/buttonEast"),
-                B("Walk", "<Keyboard>/s"), B("Walk", "<Gamepad>/leftShoulder"),
+                B("Walk", "<Keyboard>/leftCtrl"), B("Walk", "<Gamepad>/leftShoulder"),
                 B("Map", "<Keyboard>/m"), B("Map", "<Gamepad>/leftShoulder"),       // (held: the map, if one is carried - the same shoulder as walking slowly)
                 B("Pause", "<Keyboard>/escape"), B("Pause", "<Keyboard>/p"), B("Pause", "<Gamepad>/select"),
                 B("Inventory", "<Keyboard>/i"), B("Inventory", "<Gamepad>/start"),

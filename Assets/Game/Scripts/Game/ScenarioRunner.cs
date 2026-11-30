@@ -321,6 +321,9 @@ namespace Gloomdelve
             new Scenario { name = "audio: the listener makes the whole mix louder (about +13 dB: 75% on the sliders is the old 2.5 times at 100%), and the limiter keeps the loudest sounds under full scale",
                 map = m => { Set(m, 3, 1, 'S'); },
                 run = c => AudioBoostCase(c) },
+            new Scenario { width = RoomsWidth, name = "camera: running across a long floor the view glides - the player stays steady on the screen, frame after frame (no judder)",
+                map = m => { Set(m, 3, 1, 'S'); },
+                run = c => CameraGlideCase(c) },
             new Scenario { name = "audio: every sound has its file; the village has its own tune; walking is heard step by step; words are voiced as they are written (Glim with a bell of its own) and the talk closes with a sound",
                 map = m => { Set(m, 3, 1, 'S'); },
                 run = c => SoundsCase(c) },
@@ -3020,27 +3023,28 @@ namespace Gloomdelve
             var map = c.dir.input.actions.FindActionMap("Player", true);
             InputAction jump = map.FindAction("Jump"), attack = map.FindAction("Attack"), use = map.FindAction("Use"), move = map.FindAction("Move");
             KeyBindings.ResetAll();
-            c.Expect(GameServices.TypingToolOff, "the system's typing tool (a Vietnamese IME) is off for the game's window, so letters reach the game as keys");
-            // Unikey / EVKey in Telex: W never arrives, only the letter ư it was turned into; E pressed again comes as ê,
-            // S after a vowel as an accented one. The game takes each letter back to its key.
+            var mouse = InputSystem.AddDevice<Mouse>("ScenarioMouse");
+            IEnumerator Click(UnityEngine.InputSystem.LowLevel.MouseButton? button, float wait)
             {
-                bool usedIt = false, spoke = false;
-                System.Action<InputAction.CallbackContext> onUse = _ => usedIt = true, onTalk = _ => spoke = true;
-                use.performed += onUse;
-                var interactA = map.FindAction("Interact");
-                interactA.performed += onTalk;
-                int made0 = TypedLetterKeys.Made;
-                InputSystem.QueueTextEvent(kb, 'ư');      // ư
-                for (int i = 0; i < 6 && !usedIt; i++) yield return null;
-                InputSystem.QueueTextEvent(kb, 'ê');      // ê
-                for (int i = 0; i < 6 && !spoke; i++) yield return null;
-                yield return new WaitForSecondsRealtime(0.1f);
-                use.performed -= onUse; interactA.performed -= onTalk;
-                c.Expect(usedIt && spoke && TypedLetterKeys.Made - made0 == 2 && !kb.wKey.isPressed && !kb.eKey.isPressed,
-                    $"with Unikey / EVKey on, the letter ư is the W key (Use) and ê the E key (Interact), let go again after (use {usedIt}, interact {spoke}, W still down {kb.wKey.isPressed})");
-                c.Expect(TypedLetterKeys.KeyFor('á') == Key.S && TypedLetterKeys.KeyFor('ấ') == Key.S && TypedLetterKeys.KeyFor('ă') == Key.W && TypedLetterKeys.KeyFor('đ') == Key.D && TypedLetterKeys.KeyFor('a') == Key.None,
-                    "á and ấ are S (the sharp accent), ă is W, đ is D; a plain letter is left alone");
+                InputSystem.QueueStateEvent(mouse, button.HasValue ? new MouseState().WithButton(button.Value) : new MouseState());
+                yield return new WaitForSecondsRealtime(wait);
             }
+            c.Expect(GameServices.TypingToolOff, "the system's typing tool (a Vietnamese IME) is off for the game's window, so letters reach the game as keys");
+            // the keys a new game starts with: W A S D, Space, the mouse for the blade and the gear, Ctrl to walk
+            c.Expect(KeyBindings.KeyOf("up") == "w" && KeyBindings.KeyOf("left") == "a" && KeyBindings.KeyOf("attack") == KeyBindings.MousePrefix + "leftButton"
+                     && KeyBindings.KeyOf("use") == KeyBindings.MousePrefix + "rightButton" && KeyBindings.KeyOf("walk") == "leftCtrl",
+                "defaults: W A S D move, the left mouse button swings the blade, the right one uses gear, Ctrl walks slowly");
+            yield return Keys(kb, 0.1f, Key.A);
+            bool aLeft = move.ReadValue<Vector2>().x < -0.5f;
+            yield return Keys(kb, 0.1f, Key.LeftArrow);
+            bool arrowLeft = move.ReadValue<Vector2>().x < -0.5f;
+            yield return Keys(kb, 0.1f);
+            yield return Click(UnityEngine.InputSystem.LowLevel.MouseButton.Left, 0.1f);
+            bool leftSwings = attack.IsPressed();
+            yield return Click(UnityEngine.InputSystem.LowLevel.MouseButton.Right, 0.1f);
+            bool rightUses = use.IsPressed();
+            yield return Click(null, 0.1f);
+            c.Expect(aLeft && arrowLeft && leftSwings && rightUses, $"A moves left (and so does the arrow key), the left button swings, the right one uses gear (A {aLeft}, arrow {arrowLeft}, swing {leftSwings}, use {rightUses})");
 
             yield return Keys(kb, 0.1f, Key.Space);
             c.Expect(jump.IsPressed(), "default: Space jumps");
@@ -3056,28 +3060,25 @@ namespace Gloomdelve
 
             // a key that another action already has: the two swap
             var swapped = KeyBindings.Assign("attack", "k");
-            c.Expect(swapped != null && swapped.id == "jump" && KeyBindings.KeyOf("jump") == "q" && KeyBindings.KeyOf("attack") == "k",
+            c.Expect(swapped != null && swapped.id == "jump" && KeyBindings.KeyOf("jump") == KeyBindings.MousePrefix + "leftButton" && KeyBindings.KeyOf("attack") == "k",
                 $"giving K to the blade swaps: jump {KeyBindings.KeyOf("jump")}, blade {KeyBindings.KeyOf("attack")}");
-            yield return Keys(kb, 0.1f, Key.Q);
-            c.Expect(jump.IsPressed() && !attack.IsPressed(), "Q jumps now, it does not swing the blade");
-            yield return Keys(kb, 0.1f);
+            yield return Click(UnityEngine.InputSystem.LowLevel.MouseButton.Left, 0.1f);
+            c.Expect(jump.IsPressed() && !attack.IsPressed(), "the left mouse button jumps now, it does not swing the blade");
+            yield return Click(null, 0.1f);
 
-            // a mouse button can be given too: the blade on the right button (real presses on a virtual mouse)
+            // a mouse button that another action has swaps the same way: the blade takes the right button, gear gets K
             {
-                var mouse = InputSystem.AddDevice<Mouse>("ScenarioMouse");
                 KeyBindings.Assign("attack", KeyBindings.MousePrefix + "rightButton");
-                InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Right));
-                yield return new WaitForSecondsRealtime(0.1f);
-                bool rightSwings = attack.IsPressed();
-                InputSystem.QueueStateEvent(mouse, new MouseState());
+                yield return Click(UnityEngine.InputSystem.LowLevel.MouseButton.Right, 0.1f);
+                bool rightSwings = attack.IsPressed() && !use.IsPressed();
+                yield return Click(null, 0.05f);
                 yield return Keys(kb, 0.1f, Key.K);
-                bool keyLeft = attack.IsPressed();
+                bool kUses = use.IsPressed() && !attack.IsPressed();
                 yield return Keys(kb, 0.1f);
                 KeyBindings.GlyphLabel("whip", out var ml);
-                c.Expect(rightSwings && !keyLeft && ml == "Mouse R",
-                    $"the blade given the right mouse button: the button swings it, its old key K does not, and its picture reads Mouse R (swings {rightSwings}, K {keyLeft}, picture {ml})");
-                InputSystem.RemoveDevice(mouse);
-                KeyBindings.Assign("attack", "k");
+                c.Expect(rightSwings && kUses && ml == "Mouse R",
+                    $"the blade given the right mouse button: it swings it, gear takes K, and the blade's picture reads Mouse R (swings {rightSwings}, K uses {kUses}, picture {ml})");
+                KeyBindings.ResetAll();
             }
 
             // P is an extra pause key until the player gives it another job
@@ -3092,7 +3093,7 @@ namespace Gloomdelve
             c.Expect(use.IsPressed() && !pause.IsPressed(), "P given to 'use gear': it uses gear and no longer pauses");
             yield return Keys(kb, 0.1f);
 
-            c.Expect(!KeyBindings.Allowed("escape") && KeyBindings.Assign("jump", "escape") == null && KeyBindings.KeyOf("jump") == "q", "Esc cannot be given to an action");
+            c.Expect(!KeyBindings.Allowed("escape") && KeyBindings.Assign("jump", "escape") == null && KeyBindings.KeyOf("jump") == "space", "Esc cannot be given to an action");
 
             // the screen itself, from the pause menu: choose the 'Up' row, press W
             c.dir.SetPaused(true);
@@ -3107,24 +3108,44 @@ namespace Gloomdelve
                 panel.Begin(0);
                 yield return new WaitForSecondsRealtime(0.15f);
                 c.Expect(panel.Listening && KeyBindings.Busy, "choosing a row waits for a key");
+                var waitText = panel.keyTexts[0];
+                waitText.ForceMeshUpdate();
+                c.Expect(waitText.textInfo.lineCount == 1, $"and says so on one line inside its row ({waitText.textInfo.lineCount} lines: '{waitText.text}')");
                 ScreenCapture.CaptureScreenshot(Path.Combine(outDir, "keys_listening.png"));
                 yield return new WaitForSecondsRealtime(0.3f);
                 // Esc while it waits cancels the change - and must not close the pause menu
                 yield return Keys(kb, 0.1f, Key.Escape);
                 yield return Keys(kb, 0.2f);
-                c.Expect(!panel.Listening && c.dir.Paused && panel.gameObject.activeInHierarchy && KeyBindings.KeyOf("up") == "upArrow", "Esc cancels and the screen stays open");
+                c.Expect(!panel.Listening && c.dir.Paused && panel.gameObject.activeInHierarchy && KeyBindings.KeyOf("up") == "w", "Esc cancels and the screen stays open");
                 panel.Begin(0);
                 yield return new WaitForSecondsRealtime(0.15f);
-                yield return Keys(kb, 0.1f, Key.W);
+                yield return Keys(kb, 0.1f, Key.UpArrow);
                 yield return Keys(kb, 0.2f);
-                c.Expect(KeyBindings.KeyOf("up") == "w" && !KeyBindings.Busy, "pressing W on the screen makes W the 'up' key (got " + KeyBindings.KeyOf("up") + ")");
+                c.Expect(KeyBindings.KeyOf("up") == "upArrow" && !KeyBindings.Busy, "pressing the up arrow on the screen makes it the 'up' key (got " + KeyBindings.KeyOf("up") + ")");
                 ScreenCapture.CaptureScreenshot(Path.Combine(outDir, "keys_changed.png"));
                 yield return new WaitForSecondsRealtime(0.3f);
-                yield return Keys(kb, 0.1f, Key.W);
-                c.Expect(move.ReadValue<Vector2>().y > 0.5f, "W now moves up");
                 yield return Keys(kb, 0.1f, Key.UpArrow);
-                c.Expect(move.ReadValue<Vector2>().y < 0.5f, "the up arrow no longer does");
+                c.Expect(move.ReadValue<Vector2>().y > 0.5f, "the up arrow moves up");
+                yield return Keys(kb, 0.1f, Key.W);
+                c.Expect(move.ReadValue<Vector2>().y < 0.5f, "W no longer does");
                 yield return Keys(kb, 0.1f);
+                // the list scrolls: the last row, chosen, is brought into view
+                var lastRow = panel.rows[panel.rows.Length - 1];
+                UIUtil.Select(lastRow);
+                yield return new WaitForSecondsRealtime(0.2f);
+                var vr = lastRow.GetComponentInParent<UnityEngine.UI.ScrollRect>();
+                bool seen = false;
+                if (vr != null)
+                {
+                    var corners = new Vector3[4]; ((RectTransform)lastRow.transform).GetWorldCorners(corners);
+                    var view = vr.viewport != null ? vr.viewport : (RectTransform)vr.transform;
+                    seen = view.InverseTransformPoint(corners[0]).y >= view.rect.yMin - 1f;
+                }
+                c.Expect(vr != null && seen, "the rows sit in a scrolling list, and the last one comes into view when chosen");
+                ScreenCapture.CaptureScreenshot(Path.Combine(outDir, "keys_scrolled.png"));
+                yield return new WaitForSecondsRealtime(0.3f);
+                var overlap = UIOverlap.Find();
+                c.Expect(overlap.Count == 0, "the controls screen is laid out cleanly" + (overlap.Count > 0 ? " (" + overlap[0] + ")" : ""));
             }
             c.dir.SetPaused(false);
 
@@ -3134,6 +3155,7 @@ namespace Gloomdelve
             yield return Keys(kb, 0.1f);
 
             KeyBindings.Restore(saved);         // whatever the player had set up on this machine
+            InputSystem.RemoveDevice(mouse);
             InputSystem.RemoveDevice(kb);
             InputSystem.settings.backgroundBehavior = prevBg;
             InputDeviceTracker.ResetToKeyboard();
@@ -7079,6 +7101,40 @@ namespace Gloomdelve
             c.Expect(Mathf.Abs(at75 - 0.25f) < 0.005f, $"a quiet sound at 75% master and 75% sound comes out as the old 2.5 times at 100% ({at75:0.000})");
             float loud = LoudnessBoost.Shape(1f, gain, 0.7f), neg = LoudnessBoost.Shape(-1f, gain, 0.7f);
             c.Expect(loud <= 1f && loud > 0.9f && neg >= -1f && neg < -0.9f && LoudnessBoost.Shape(3f, gain, 0.7f) <= 1f, $"the loudest never goes past full scale ({loud:0.000}, {neg:0.000})");
+        }
+
+        static IEnumerator CameraGlideCase(Ctx c)
+        {
+            var cam = Camera.main;
+            c.Bot(Seq((6000, F(x: 1))));
+            yield return new WaitForSecondsRealtime(0.8f);          // up to speed, the camera caught up
+            var onScreen = new List<float>(); var frames = new List<float>();
+            // the backdrops behind (the cave's, the sky's) and the snow keep to where the camera is this frame, not a frame ago
+            var behind = new List<Transform>();
+            foreach (var b in cam.GetComponentsInChildren<CaveBackdrop>(true)) behind.Add(b.transform);
+            foreach (var b in cam.GetComponentsInChildren<SkyBackdrop>(true)) behind.Add(b.transform);
+            float lag = 0f;
+            for (int i = 0; i < 90 && c.p.pos.x < c.world.Grid.Width - 14; i++)
+            {
+                yield return new WaitForEndOfFrame();
+                onScreen.Add(cam.WorldToScreenPoint(c.p.transform.position).x / Screen.width);
+                frames.Add(Time.unscaledDeltaTime);
+                foreach (var t in behind) if (t.gameObject.activeInHierarchy) lag = Mathf.Max(lag, Mathf.Abs(t.position.x - cam.transform.position.x));
+            }
+            c.Bot(Seq((6000, F())));
+            // judder: how much the player's place on the screen jumps from one frame to the next, beyond a slow drift
+            float jump = 0f, worst = 0f;
+            for (int i = 2; i < onScreen.Count; i++)
+            {
+                float d2 = Mathf.Abs(onScreen[i] - 2f * onScreen[i - 1] + onScreen[i - 2]);
+                jump += d2; worst = Mathf.Max(worst, d2);
+            }
+            jump /= Mathf.Max(1, onScreen.Count - 2);
+            float fMin = 1f, fMax = 0f; foreach (var f in frames) { fMin = Mathf.Min(fMin, f); fMax = Mathf.Max(fMax, f); }
+            string line = $"mean jump {jump * 1000f:0.00}/1000 of the screen, worst {worst * 1000f:0.00}; frames {fMin * 1000f:0.0}-{fMax * 1000f:0.0} ms over {onScreen.Count}";
+            System.IO.File.WriteAllText(System.IO.Path.Combine(OutDir, "camera_glide.txt"), line);
+            c.Expect(onScreen.Count > 30 && jump < 0.0015f && worst < 0.006f, "running, the player holds still on the screen: " + line);
+            c.Expect(behind.Count > 0 && lag < 0.001f, $"and the backdrop behind keeps up with the camera every frame ({behind.Count} backdrops, lag {lag:0.0000})");
         }
 
         static IEnumerator SoundsCase(Ctx c)

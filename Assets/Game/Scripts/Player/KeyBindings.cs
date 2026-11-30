@@ -27,17 +27,17 @@ namespace Gloomdelve
         /// <summary>id, name on the screen, input action, default key, token used in UI texts ("[jump]").</summary>
         public static readonly Slot[] Slots =
         {
-            new Slot("up", "Up / climb", "Move", "upArrow", "up"),
-            new Slot("down", "Down / crouch", "Move", "downArrow", "down"),
-            new Slot("left", "Left", "Move", "leftArrow", "left"),
-            new Slot("right", "Right", "Move", "rightArrow", "right"),
+            new Slot("up", "Up / climb", "Move", "w", "up"),
+            new Slot("down", "Down / crouch", "Move", "s", "down"),
+            new Slot("left", "Left", "Move", "a", "left"),
+            new Slot("right", "Right", "Move", "d", "right"),
             new Slot("jump", "Jump", "Jump", "space", "jump"),
-            new Slot("attack", "Blade", "Attack", "q", "whip"),
+            new Slot("attack", "Blade", "Attack", MousePrefix + "leftButton", "whip"),
             new Slot("dash", "Dash", "Dash", "leftShift", "dash"),
-            new Slot("use", "Use gear", "Use", "w", "use"),
+            new Slot("use", "Use gear", "Use", MousePrefix + "rightButton", "use"),
             new Slot("swap", "Change gear", "Swap", "tab", "gear"),
             new Slot("interact", "Enter / buy", "Interact", "e", "enter"),
-            new Slot("walk", "Walk slowly", "Walk", "s", "walk"),
+            new Slot("walk", "Walk slowly", "Walk", "leftCtrl", "walk"),
             new Slot("inventory", "Equipment", "Inventory", "i", "inventory"),
             new Slot("map", "Map (hold)", "Map", "m", "map"),
         };
@@ -56,6 +56,15 @@ namespace Gloomdelve
 
         /// <summary>The binding path of a stored key (a keyboard key or a mouse button).</summary>
         static string PathOf(string key) => key.StartsWith(MousePrefix) ? "<Mouse>/" + key.Substring(MousePrefix.Length) : Prefix + key;
+
+        /// <summary>The stored key of a keyboard or mouse binding path ("&lt;Mouse&gt;/leftButton" -> "mouse/leftButton"); null for any other device.</summary>
+        static string KeyOfPath(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return null;
+            if (path.StartsWith(Prefix)) return path.Substring(Prefix.Length);
+            if (path.StartsWith("<Mouse>/")) return MousePrefix + path.Substring("<Mouse>/".Length);
+            return null;
+        }
 
         /// <summary>The button behind a stored key on the keyboard or mouse in use (null when there is none).</summary>
         public static ButtonControl Control(string key)
@@ -153,8 +162,9 @@ namespace Gloomdelve
         }
 
         /// <summary>
-        /// Writes the chosen keys onto the action asset. Keyboard bindings that are not a Slot (P for pause)
-        /// keep working as extras, unless the player gave that key to an action: then the extra is off.
+        /// Writes the chosen keys onto the action asset. Keyboard and mouse bindings that are not a Slot (P for pause,
+        /// the arrow keys beside W A S D) keep working as extras, unless the player gave that key to an action: then the
+        /// extra is off.
         /// </summary>
         public static void Apply(InputActionAsset asset)
         {
@@ -169,8 +179,8 @@ namespace Gloomdelve
                 for (int i = 0; i < bs.Count; i++)
                 {
                     var b = bs[i];
-                    if (b.isComposite || string.IsNullOrEmpty(b.path) || !b.path.StartsWith(Prefix)) continue;
-                    string key = b.path.Substring(Prefix.Length);
+                    string key = b.isComposite ? null : KeyOfPath(b.path);
+                    if (key == null) continue;
                     Slot slot = null;
                     foreach (var s in Slots) if (s.action == action.name && s.defaultKey == key) slot = s;
                     if (slot != null)
@@ -198,7 +208,6 @@ namespace Gloomdelve
             label = "";
             if (token == "move")
             {
-                if (KeyOf("left") == "leftArrow" && KeyOf("up") == "upArrow" && KeyOf("down") == "downArrow" && KeyOf("right") == "rightArrow") return false;
                 label = Label(KeyOf("left")) + " " + Label(KeyOf("up")) + " " + Label(KeyOf("down")) + " " + Label(KeyOf("right"));
                 return true;
             }

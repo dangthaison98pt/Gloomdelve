@@ -6,6 +6,8 @@ namespace Gloomdelve
     /// Outdoor sky: a gradient that always fills the view, mountain/hill silhouettes with parallax and drifting clouds.
     /// Lives under the camera; GameDirector enables it only in outdoor areas.
     /// </summary>
+    // (after the camera has moved this frame: a backdrop placed from where it was a frame ago judders)
+    [DefaultExecutionOrder(200)]
     public class SkyBackdrop : MonoBehaviour
     {
         public Camera cam;

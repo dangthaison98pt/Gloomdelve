@@ -7,6 +7,8 @@ namespace Gloomdelve
     /// sliding at its own parallax factor as the camera moves. Lives under the camera; GameDirector enables it in
     /// indoor areas (outdoor areas use SkyBackdrop).
     /// </summary>
+    // (after the camera has moved this frame: a backdrop placed from where it was a frame ago judders)
+    [DefaultExecutionOrder(200)]
     public class CaveBackdrop : MonoBehaviour
     {
         public Camera cam;

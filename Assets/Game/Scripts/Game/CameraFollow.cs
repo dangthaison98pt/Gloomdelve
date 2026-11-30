@@ -4,6 +4,8 @@ namespace Gloomdelve
 {
     /// <summary>Smooth follow with look-ahead, look up/down, level bounds clamping and trauma-based shake.</summary>
     [RequireComponent(typeof(Camera))]
+    // (after every entity has drawn itself where it is this frame, so the camera follows where the player is now)
+    [DefaultExecutionOrder(100)]
     public class CameraFollow : MonoBehaviour
     {
         public float smoothTime = 0.12f;
