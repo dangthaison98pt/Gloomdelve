@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Mossroot Caverns
   areaNumber: 1
   tiles: {fileID: 11400000, guid: 2fa0d56f446304e4193a5dd5657257c3, type: 2}
-  musicId: area1
+  musicId: mossroot
   cameraBackground: {r: 0.08, g: 0.06, b: 0.05, a: 1}
   roomsX: 6
   roomsY: 9

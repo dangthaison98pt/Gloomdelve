@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Emberdeep Mines
   areaNumber: 2
   tiles: {fileID: 11400000, guid: 44882c3378b67224da8ebebaa1505a90, type: 2}
-  musicId: area2
+  musicId: emberdeep
   cameraBackground: {r: 0.08, g: 0.03, b: 0.035, a: 1}
   roomsX: 6
   roomsY: 9

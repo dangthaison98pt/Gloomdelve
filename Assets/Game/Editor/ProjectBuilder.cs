@@ -537,7 +537,7 @@ namespace Gloomdelve.EditorTools
             }
             lib.music.Clear();
             foreach (var id in AudioGenerator.MusicIds)
-                lib.music.Add(new SfxLibrary.Music { id = id, clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioGenerator.Root}Music/{id}.wav"), volume = id == "menu" ? 0.6f : 0.55f });
+                lib.music.Add(new SfxLibrary.Music { id = id, clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioGenerator.Root}Music/{id}.wav"), volume = id == "title" ? 0.6f : 0.55f });
             // a sound the code plays that has no file would be silence: said loudly here
             foreach (var f in System.IO.Directory.GetFiles(G + "Scripts", "*.cs", System.IO.SearchOption.AllDirectories))
                 foreach (System.Text.RegularExpressions.Match mm in System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(f), "(?:Sfx\\.Play(?:UI)?|Instance\\.Play|[sS]fx =)\\(?\\s*\"([a-z_0-9]+)\""))
@@ -727,7 +727,7 @@ namespace Gloomdelve.EditorTools
             var moss = LoadOrCreate<AreaConfig>(G + "Data/Area1_Mossroot.asset", out bool newMoss);
             if (newMoss)
             {
-                moss.displayName = "Mossroot Caverns"; moss.areaNumber = 1; moss.musicId = "area1";
+                moss.displayName = "Mossroot Caverns"; moss.areaNumber = 1; moss.musicId = "mossroot";
                 moss.cameraBackground = new Color(0.08f, 0.06f, 0.05f);
                 moss.groundEnemies = new[] { new WeightedId("snake", 1f) };
                 moss.ceilingEnemies = new[] { new WeightedId("bat", 1f), new WeightedId("spider", 1f) };
@@ -748,7 +748,7 @@ namespace Gloomdelve.EditorTools
             var ember = LoadOrCreate<AreaConfig>(G + "Data/Area2_Emberdeep.asset", out bool newEmber);
             if (newEmber)
             {
-                ember.displayName = "Emberdeep Mines"; ember.areaNumber = 2; ember.musicId = "area2";
+                ember.displayName = "Emberdeep Mines"; ember.areaNumber = 2; ember.musicId = "emberdeep";
                 ember.cameraBackground = new Color(0.08f, 0.03f, 0.035f);
                 ember.groundEnemies = new[] { new WeightedId("toad", 2f), new WeightedId("brute", 1f) };
                 ember.ceilingEnemies = new[] { new WeightedId("emberbat", 1f) };
@@ -771,7 +771,7 @@ namespace Gloomdelve.EditorTools
             var sunfall = LoadOrCreate<AreaConfig>(G + "Data/Area4_Sunfall.asset", out bool newSun);
             if (newSun)
             {
-                sunfall.displayName = "Sunfall Cliffs"; sunfall.areaNumber = 4; sunfall.musicId = "area3";
+                sunfall.displayName = "Sunfall Cliffs"; sunfall.areaNumber = 4; sunfall.musicId = "sunfall";
                 sunfall.cameraBackground = new Color(0.19f, 0.27f, 0.55f);
                 sunfall.outdoor = true; sunfall.skyRows = 7; sunfall.roomsX = 4; sunfall.roomsY = 3; sunfall.treeChance = 0.3f;
                 sunfall.groundEnemies = new[] { new WeightedId("snake", 1f), new WeightedId("toad", 1f) };
@@ -800,7 +800,7 @@ namespace Gloomdelve.EditorTools
             var frost = LoadOrCreate<AreaConfig>(G + "Data/Area5_Frost.asset", out bool newFrost);
             if (newFrost)
             {
-                frost.displayName = "Frostdeep Hollows"; frost.areaNumber = 5; frost.musicId = "area4";
+                frost.displayName = "Frostdeep Hollows"; frost.areaNumber = 5; frost.musicId = "frostdeep";
                 frost.cameraBackground = new Color(0.05f, 0.08f, 0.14f);
                 frost.groundGrip = 0.3f;
                 frost.groundEnemies = new[] { new WeightedId("snake", 1f), new WeightedId("brute", 1f) };
@@ -860,7 +860,7 @@ namespace Gloomdelve.EditorTools
             var spore = LoadOrCreate<AreaConfig>(G + "Data/Area6_Sporegloom.asset", out bool newSpore);
             if (newSpore)
             {
-                spore.displayName = "Sporegloom"; spore.areaNumber = 6; spore.musicId = "area1";
+                spore.displayName = "Sporegloom"; spore.areaNumber = 6; spore.musicId = "sporegloom";
                 spore.cameraBackground = new Color(0.03f, 0.025f, 0.055f);
                 spore.groundEnemies = new[] { new WeightedId("puffshroom", 2f), new WeightedId("lurecap", 1.5f), new WeightedId("snake", 1f) };
                 spore.ceilingEnemies = new[] { new WeightedId("moth", 2f), new WeightedId("spider", 1f), new WeightedId("bat", 1f) };
@@ -891,7 +891,7 @@ namespace Gloomdelve.EditorTools
             var gear = LoadOrCreate<AreaConfig>(G + "Data/Area7_Gearworks.asset", out bool newGear);
             if (newGear)
             {
-                gear.displayName = "Gearworks"; gear.areaNumber = 7; gear.musicId = "area2";
+                gear.displayName = "Gearworks"; gear.areaNumber = 7; gear.musicId = "gearworks";
                 gear.cameraBackground = new Color(0.07f, 0.06f, 0.055f);
                 gear.groundEnemies = new[] { new WeightedId("sentry", 2f), new WeightedId("beetle", 2f) };
                 gear.ceilingEnemies = new[] { new WeightedId("drone", 2f), new WeightedId("bat", 1f) };
@@ -920,7 +920,7 @@ namespace Gloomdelve.EditorTools
             var sand = LoadOrCreate<AreaConfig>(G + "Data/Area8_Sandsunk.asset", out bool newSand);
             if (newSand)
             {
-                sand.displayName = "Sandsunk Tombs"; sand.areaNumber = 8; sand.musicId = "area3";
+                sand.displayName = "Sandsunk Tombs"; sand.areaNumber = 8; sand.musicId = "sandsunk";
                 sand.cameraBackground = new Color(0.09f, 0.07f, 0.05f);
                 sand.groundEnemies = new[] { new WeightedId("scarab", 2f), new WeightedId("mummy", 1.5f), new WeightedId("sandworm", 1.5f) };
                 sand.ceilingEnemies = new[] { new WeightedId("bat", 1f) };
@@ -961,7 +961,7 @@ namespace Gloomdelve.EditorTools
             var geode = LoadOrCreate<AreaConfig>(G + "Data/Area9_Geode.asset", out bool newGeode);
             if (newGeode)
             {
-                geode.displayName = "Shardlight Geode"; geode.areaNumber = 9; geode.musicId = "area1";
+                geode.displayName = "Shardlight Geode"; geode.areaNumber = 9; geode.musicId = "geode";
                 geode.cameraBackground = new Color(0.05f, 0.05f, 0.1f);
                 geode.items = new[] { new WeightedId("rock", 3f), new WeightedId("pot", 1f), new WeightedId("crate", 1f) };
                 geode.spikes = true; geode.arrowTraps = false; geode.stalactites = true; geode.crushers = false; geode.flameVents = false;
@@ -993,7 +993,7 @@ namespace Gloomdelve.EditorTools
             var grotto = LoadOrCreate<AreaConfig>(G + "Data/Area10_Grotto.asset", out bool newGrotto);
             if (newGrotto)
             {
-                grotto.displayName = "Drowned Grotto"; grotto.areaNumber = 10; grotto.musicId = "area4";
+                grotto.displayName = "Drowned Grotto"; grotto.areaNumber = 10; grotto.musicId = "grotto";
                 grotto.cameraBackground = new Color(0.03f, 0.06f, 0.09f);
                 grotto.items = new[] { new WeightedId("rock", 2f), new WeightedId("pot", 2f), new WeightedId("crate", 2f) };
                 grotto.spikes = true; grotto.arrowTraps = true; grotto.stalactites = true; grotto.crushers = false; grotto.flameVents = false;
@@ -1030,7 +1030,7 @@ namespace Gloomdelve.EditorTools
             var vault = LoadOrCreate<AreaConfig>(G + "Data/Area3_Vault.asset", out bool newVault);
             if (newVault)
             {
-                vault.displayName = "The Sunken Vault"; vault.areaNumber = 3; vault.musicId = "final";
+                vault.displayName = "The Sunken Vault"; vault.areaNumber = 3; vault.musicId = "vault";
                 vault.cameraBackground = new Color(0.05f, 0.05f, 0.08f);
                 vault.groundEnemies = new[] { new WeightedId("snake", 1f), new WeightedId("toad", 1f) };
                 vault.ceilingEnemies = new[] { new WeightedId("bat", 1f) };

@@ -656,6 +656,9 @@ namespace Gloomdelve
         /// <summary>Where the words of every row begin: the up / down mark and the button's picture sit before the chosen row's.</summary>
         const int ChoiceTextAt = 112;
 
+        /// <summary>Somebody to talk to (or who offers a choice of things), rather than a thing that is touched.</summary>
+        static bool IsPerson(IInteractable it) => it is ISpeaker || it is IInteractChoices;
+
         void Interactions(FrameInput fi)
         {
             Prompt = null;
@@ -684,6 +687,15 @@ namespace Gloomdelve
                 cands.Add((it, rank, Mathf.Abs(e.pos.x - pos.x)));
             }
             cands.Sort((a, b) => a.rank != b.rank ? a.rank.CompareTo(b.rank) : a.dist.CompareTo(b.dist));
+            // of the things that are touched (wares on a shop's shelf side by side, a pot by a crate) only the one the
+            // player stands at answers: things are chosen by walking to them, people from the list
+            int touched = -1;
+            for (int i = 0; i < cands.Count; i++)
+            {
+                if (IsPerson(cands[i].it)) continue;
+                if (touched < 0 || cands[i].dist < cands[touched].dist) touched = i;
+            }
+            for (int i = cands.Count - 1; i >= 0; i--) if (!IsPerson(cands[i].it) && i != touched) cands.RemoveAt(i);
             IInteractable best = cands.Count > 0 ? cands[0].it : null;
             // the rows: a sign reads itself (its card), and words with no button in them (a sealed gate) say why
             // nothing can be done - neither is a row; the list is only for two rows or more

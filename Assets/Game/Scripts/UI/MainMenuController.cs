@@ -79,7 +79,7 @@ namespace Gloomdelve
             if (keysPanel != null) keysPanel.onBack = () => Open(settingsPanel.gameObject, settingsPanel.keys != null ? settingsPanel.keys : settingsPanel.First);
             RefreshVersion();
             ShowMain();
-            if (AudioManager.Instance != null) { AudioManager.Instance.SetMusicPitch(1f); AudioManager.Instance.PlayMusic("menu"); }
+            if (AudioManager.Instance != null) { AudioManager.Instance.SetMusicPitch(1f); AudioManager.Instance.PlayMusic("title"); }
             if (OpenBossListOnLoad) { OpenBossListOnLoad = false; OpenBossList(); }
             // "-bossTest N" on the command line starts boss number N (1 = the first in the list) right away
             var args = System.Environment.GetCommandLineArgs();

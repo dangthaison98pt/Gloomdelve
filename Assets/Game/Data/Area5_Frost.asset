@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Frostdeep Hollows
   areaNumber: 5
   tiles: {fileID: 11400000, guid: dac3bdeaadfac5f42aea5520c93c1842, type: 2}
-  musicId: area4
+  musicId: frostdeep
   cameraBackground: {r: 0.05, g: 0.08, b: 0.14, a: 1}
   roomsX: 11
   roomsY: 5

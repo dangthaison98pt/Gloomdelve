@@ -13,7 +13,7 @@ namespace Gloomdelve.EditorTools
         const int SR = 22050;
 
         public static readonly List<string> SfxIds = new List<string>();
-        public static readonly List<string> MusicIds = new List<string> { "menu", "area1", "area2", "area3", "area4", "final", "village" };
+        public static readonly List<string> MusicIds = new List<string> { "title", "village", "mossroot", "emberdeep", "sunfall", "frostdeep", "sporegloom", "gearworks", "sandsunk", "geode", "grotto", "vault", "boss" };
 
         // ------------------------------------------------------------------ helpers
 
@@ -185,154 +185,9 @@ namespace Gloomdelve.EditorTools
 
             MoreSounds();
 
-            MusicTrack("menu", 84, 8, 0, new[] { 0, -4, -7, -5, 0, -4, -2, -5 }, new[] { 0, 2, 3, 5, 7, 8, 10 }, 0.0f, 101, 0.55f);
-            MusicTrack("area1", 116, 16, 5, new[] { 0, 0, -2, -2, 3, 3, -4, -2, 0, 0, -2, -2, 5, 3, -2, 0 }, new[] { 0, 2, 3, 5, 7, 9, 10 }, 1f, 202, 0.6f);
-            MusicTrack("area2", 128, 16, 7, new[] { 0, 1, 0, -2, 0, 1, 3, 1, 0, 1, 0, -2, -4, -2, 1, 0 }, new[] { 0, 1, 3, 5, 7, 8, 10 }, 1f, 303, 0.6f);
-            MusicTrack("area3", 104, 16, 3, new[] { 0, 5, 7, 5, 0, 5, -3, -5, 0, 5, 7, 9, 5, 7, 0, 0 }, new[] { 0, 2, 4, 5, 7, 9, 11 }, 0.7f, 505, 0.55f);
-            // frozen caves: slow, sparse, minor with a raised sixth
-            MusicTrack("area4", 92, 16, 2, new[] { 0, 0, -5, -5, -2, -2, -7, -5, 0, 0, 3, 3, -2, -4, -5, 0 }, new[] { 0, 2, 3, 5, 7, 9, 10 }, 0.45f, 606, 0.55f);
-            VillageTrack();
-            MusicTrack("final", 150, 16, 0, new[] { 0, -2, -4, -5, 0, -2, -4, 2, 0, -2, -4, -5, -7, -5, -4, -2 }, new[] { 0, 2, 3, 5, 7, 8, 11 }, 1.3f, 404, 0.65f);
+            Songs();
             AssetDatabase.Refresh();
             Debug.Log($"[Audio] Generated {SfxIds.Count} sfx + {MusicIds.Count} music loops");
-        }
-
-        /// <summary>
-        /// Brindlemoor's own tune (the village street): a written folk melody in G major over one chord per bar,
-        /// so the tune, the bass and the plucked chords always sit in the same key. Each part has its own voice and
-        /// its own height - low triangle bass, soft music-box plucks in the middle, a gently wavering pulse lead on
-        /// top - and the beat is a soft kick and a whisper of shaker. 16 bars at 84 bpm, looping without a seam.
-        /// </summary>
-        static void VillageTrack()
-        {
-            const int bpm = 84, bars = 16;
-            const int tonic = -14;        // G3 (semitones from A4): the plucks sit an octave below the tune
-            float beat = 60f / bpm, eighth = beat / 2f;
-            noiseState = 7071u;
-            var b = new float[Mathf.CeilToInt(bars * 4 * beat * SR)];
-            // one chord a bar (root from G, minor?): G D Em C | G C D G | Em C G D | C D G G
-            int[] root = { 0, 7, 9, 5, 0, 5, 7, 0, 9, 5, 0, 7, 5, 7, 0, 0 };
-            bool[] minor = { false, false, true, false, false, false, false, false, true, false, false, false, false, false, false, false };
-            // the tune: (semitones from G4, beats) per bar, a rest is int.MinValue
-            const int R = int.MinValue;
-            int[][] notes =
-            {
-                new[] { 4, 7, 12, 11 },  new[] { 14, 11, 7 },     new[] { 12, 11, 9 },      new[] { 9, 7, 5, 7 },
-                new[] { 4, 7, 12, 16 },  new[] { 17, 16, 14 },    new[] { 14, 12, 11, 14 }, new[] { 12, R },
-                new[] { 16, 14, 12, 9 }, new[] { 12, 14, 12, 9 }, new[] { 7, 12, 16, 19 },  new[] { 14, 11 },
-                new[] { 12, 17, 16, 14 },new[] { 14, 11, 7, 9 },  new[] { 7, 12, 16, 14 },  new[] { 12, R },
-            };
-            float[][] lens =
-            {
-                new[] { 1f, 1f, 1.5f, 0.5f }, new[] { 2f, 1f, 1f },       new[] { 1.5f, 0.5f, 2f },     new[] { 1f, 1f, 1f, 1f },
-                new[] { 1f, 1f, 1f, 1f },     new[] { 2f, 1f, 1f },       new[] { 1.5f, 0.5f, 1f, 1f }, new[] { 3f, 1f },
-                new[] { 1.5f, 0.5f, 1f, 1f }, new[] { 1.5f, 0.5f, 1f, 1f }, new[] { 1f, 1f, 1f, 1f },   new[] { 2f, 2f },
-                new[] { 1f, 1.5f, 0.5f, 1f }, new[] { 1f, 1f, 1f, 1f },   new[] { 1f, 1f, 1.5f, 0.5f }, new[] { 3.5f, 0.5f },
-            };
-            for (int bar = 0; bar < bars; bar++)
-            {
-                float t0 = bar * 4 * beat;
-                int r = root[bar] > 7 ? root[bar] - 12 : root[bar];     // (the bass walks close: E and C under G, D above)
-                int third = minor[bar] ? 3 : 4;
-                // bass: the root on one, the fifth on three
-                Tone(b, t0, beat * 1.9f, NoteHz(tonic - 12 + r), NoteHz(tonic - 12 + r), Tri, 0.38f, 0.01f);
-                Tone(b, t0 + 2 * beat, beat * 1.9f, NoteHz(tonic - 12 + r + 7), NoteHz(tonic - 12 + r + 7), Tri, 0.3f, 0.01f);
-                // plucks: the chord broken in eighths, a music box (sine and its octave, quick fall)
-                int[] arp = { 0, 7, 12, 7, third + 12, 7, 12, 7 };
-                for (int e = 0; e < 8; e++)
-                {
-                    float f = NoteHz(tonic + r + arp[e]);
-                    Tone(b, t0 + e * eighth, eighth * 1.6f, f, f, p => Sin(p) * 0.8f + Sin(p * 2f) * 0.2f, 0.11f, 0.003f);
-                }
-                // the tune
-                float t = 0f;
-                for (int i = 0; i < notes[bar].Length; i++)
-                {
-                    float len = lens[bar][i] * beat;
-                    if (notes[bar][i] != R)
-                    {
-                        float f = NoteHz(-2 + notes[bar][i]);       // (from G4)
-                        Tone(b, t0 + t, len * 0.95f, f, f, p => Sq(p, 0.3f) * 0.55f + Tri(p) * 0.45f, 0.17f, 0.02f, 0.008f, 5f);
-                    }
-                    t += len;
-                }
-                // soft beat: a kick on one and three, a shaker on the off-beats
-                for (int k = 0; k < 2; k++) Tone(b, t0 + k * 2 * beat, 0.16f, 110f, 48f, Sin, 0.3f);
-                for (int e = 1; e < 8; e += 2) NoiseBurst(b, t0 + e * eighth, 0.05f, 0.045f, 0.95f, 0.9f, 2f);
-            }
-            WriteWav("Music/village", b, 0.55f);
-        }
-
-        /// <summary>
-        /// Procedural chiptune loop: triangle bass on the chord roots, square arpeggio, seeded square-wave melody
-        /// on the given scale, and noise drums. Length is an exact number of bars so it loops seamlessly.
-        /// </summary>
-        static void MusicTrack(string id, int bpm, int bars, int key, int[] progression, int[] scale, float drumIntensity, int seed, float gain)
-        {
-            var rng = new System.Random(seed);
-            noiseState = (uint)seed * 7919u + 1u;
-            float beat = 60f / bpm;
-            float eighth = beat / 2f, sixteenth = beat / 4f;
-            float total = bars * 4 * beat;
-            var b = new float[Mathf.CeilToInt(total * SR)];
-            int baseNote = key - 24;   // relative to A4
-            bool sparse = drumIntensity <= 0.01f;
-
-            for (int bar = 0; bar < bars; bar++)
-            {
-                int root = baseNote + progression[bar % progression.Length];
-                float barStart = bar * 4 * beat;
-                // bass: 8ths, root with octave on off-beats
-                for (int e = 0; e < 8; e++)
-                {
-                    if (sparse && e % 2 == 1) continue;
-                    int n = root + ((e % 4 == 3) ? 12 : 0) + ((e == 6 && bar % 2 == 1) ? 7 : 0);
-                    Tone(b, barStart + e * eighth, eighth * 0.9f, NoteHz(n), NoteHz(n), Tri, 0.32f, 0.004f);
-                }
-                // arpeggio: 16ths over minor/major triad from the scale
-                int[] chord = { 0, scale[2], 7 };
-                for (int s = 0; s < 16; s++)
-                {
-                    if (sparse && s % 4 != 0) continue;
-                    int n = root + 24 + chord[s % 3] + (s >= 8 ? 12 : 0);
-                    Tone(b, barStart + s * sixteenth, sixteenth * 0.8f, NoteHz(n), NoteHz(n), p => Sq(p, 0.125f), sparse ? 0.08f : 0.05f, 0.002f);
-                }
-                // melody: random walk on scale degrees with a rhythmic motif repeated every two bars
-                if (bar % 8 >= 2 || sparse)
-                {
-                    var motif = new System.Random(seed + (bar % 4) * 13);
-                    int degree = 2 + motif.Next(3);
-                    float t = 0f;
-                    while (t < 4f * beat - 0.01f)
-                    {
-                        float len = motif.NextDouble() < 0.6 ? eighth : (motif.NextDouble() < 0.5 ? beat : eighth * 3f);
-                        if (t + len > 4f * beat) len = 4f * beat - t;
-                        if (motif.NextDouble() < 0.82)
-                        {
-                            degree = Mathf.Clamp(degree + motif.Next(-2, 3), 0, scale.Length * 2 - 1);
-                            int n = root + 24 + scale[degree % scale.Length] + 12 * (degree / scale.Length) - progression[bar % progression.Length] + progression[bar % progression.Length];
-                            Tone(b, barStart + t, len * 0.92f, NoteHz(n), NoteHz(n), p => Sq(p, 0.25f), sparse ? 0.12f : 0.1f, 0.01f, 0.012f, 5.5f);
-                        }
-                        t += len;
-                    }
-                }
-                // drums
-                if (!sparse)
-                {
-                    for (int s = 0; s < 16; s++)
-                    {
-                        float st = barStart + s * sixteenth;
-                        if (s % 8 == 0 || (drumIntensity > 1.1f && s % 8 == 6)) { Tone(b, st, 0.12f, 150, 45, Sin, 0.55f * drumIntensity); }
-                        if (s % 8 == 4) NoiseBurst(b, st, 0.12f, 0.28f * drumIntensity, 0.6f, 0.3f);
-                        if (s % 2 == 0) NoiseBurst(b, st, 0.03f, 0.07f * drumIntensity, 0.95f, 0.95f);
-                    }
-                }
-                else
-                {
-                    if (bar % 2 == 0) NoiseBurst(b, barStart, 2.5f * beat, 0.05f, 0.02f, 0.01f, 0.6f);
-                }
-            }
-            WriteWav("Music/" + id, b, gain);
         }
     }
 }

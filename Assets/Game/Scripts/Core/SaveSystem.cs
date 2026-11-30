@@ -7,8 +7,8 @@ namespace Gloomdelve
     [Serializable]
     public class GameSettings
     {
-        public float masterVolume = 0.75f;      // (75% is where the game is meant to be heard: LoudnessBoost)
-        public float musicVolume = 0.75f;
+        public float masterVolume = 0.5f;       // (a new game starts at master 50%, music 50%, effects 75%: LoudnessBoost makes up the rest)
+        public float musicVolume = 0.5f;
         public float sfxVolume = 0.75f;
         public bool fullscreen = false;
         [Tooltip("Window size: an index into GameServices.WindowSizes (1280x720 .. 3840x2160). -1 = the largest that fits the screen.")] public int windowSize = -1;

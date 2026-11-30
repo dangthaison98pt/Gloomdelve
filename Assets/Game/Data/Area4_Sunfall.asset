@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Sunfall Cliffs
   areaNumber: 4
   tiles: {fileID: 11400000, guid: 9d29e1548aa774744973f97a029429cd, type: 2}
-  musicId: area3
+  musicId: sunfall
   cameraBackground: {r: 0.19, g: 0.27, b: 0.55, a: 1}
   roomsX: 6
   roomsY: 8

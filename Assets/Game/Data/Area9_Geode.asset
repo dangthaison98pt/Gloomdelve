@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Shardlight Geode
   areaNumber: 9
   tiles: {fileID: 11400000, guid: c52e3670539a46244a7d0eb6b5b1e7b8, type: 2}
-  musicId: area1
+  musicId: geode
   cameraBackground: {r: 0.05, g: 0.05, b: 0.1, a: 1}
   roomsX: 6
   roomsY: 9

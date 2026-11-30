@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Gearworks
   areaNumber: 7
   tiles: {fileID: 11400000, guid: e3a3a998ed862aa439a9e756e9288616, type: 2}
-  musicId: area2
+  musicId: gearworks
   cameraBackground: {r: 0.07, g: 0.06, b: 0.055, a: 1}
   roomsX: 11
   roomsY: 5

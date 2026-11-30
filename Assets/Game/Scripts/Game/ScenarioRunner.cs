@@ -773,6 +773,17 @@ namespace Gloomdelve
             c.Teleport(rock.pos.x - 1.4f, 1f);
             yield return c.Frames(10);
             c.Expect(c.p.Focus == null, "a step from a thing: nothing (things are touched)");
+            // two wares side by side on a shop's shelf, the player between them, nearer the second: no list, only the
+            // one stood at is offered
+            var wareA = c.Spawn<ShopItem>("shopitem", 26, 1, 0, "bombs");
+            var wareB = c.Spawn<ShopItem>("shopitem", 27, 1, 1, "ropes");
+            yield return c.Frames(4);
+            c.Teleport((wareA.pos.x + wareB.pos.x) * 0.5f + 0.12f, 1f);
+            yield return c.Frames(10);
+            bool both = c.p.Bounds.Overlaps(wareA.Bounds) && c.p.Bounds.Overlaps(wareB.Bounds);
+            c.Expect(both && c.p.ChoiceRows <= 1 && c.p.Focus == (IInteractable)wareB,
+                $"between two wares, touching both: only the nearer one is offered, no list (touching both {both}, rows {c.p.ChoiceRows}, focus {(c.p.Focus as Entity)?.name})");
+            wareA.Despawn(); wareB.Despawn();
             elder.Despawn();
             Villagers.testRescued = keepRescued;
             yield return new WaitForSecondsRealtime(0.6f);
@@ -7043,6 +7054,19 @@ namespace Gloomdelve
             var m = tune != null ? am.library.GetMusic(tune) : null;
             c.Expect(tune == "village" && m != null && m.clip != null, $"the village plays a tune of its own, not a cave's ({tune})");
             c.Expect(m != null && m.clip != null && m.clip.loadType == AudioClipLoadType.Streaming, "the music is played from its file as it goes, never unpacked whole into memory");
+            // every place has a tune of its own, and so do the title and a boss fight
+            var tunes = new HashSet<string>(); var silent = new List<string>();
+            foreach (var st in c.world.config.stages)
+                if (st != null && st.area != null)
+                {
+                    var mu = am.library.GetMusic(st.area.musicId);
+                    if (mu == null || mu.clip == null) silent.Add(st.area.displayName + ":" + st.area.musicId);
+                    else if (st.kind == LevelKind.Area) tunes.Add(st.area.musicId);
+                }
+            foreach (var id in new[] { "title", "boss" }) { var mu = am.library.GetMusic(id); if (mu == null || mu.clip == null) silent.Add(id); }
+            int areas = 0; var seen = new HashSet<AreaConfig>();
+            foreach (var st in c.world.config.stages) if (st != null && st.area != null && st.kind == LevelKind.Area && seen.Add(st.area)) areas++;
+            c.Expect(silent.Count == 0 && tunes.Count == areas, $"every place plays its own tune ({tunes.Count} tunes for {areas} places; without: {string.Join(", ", silent)})");
 
             // heard from where the player is: a creature by them at full voice, one out of sight not at all; a blast further
             c.Expect(am.Reach("bat", 2f) > 0.99f && am.Reach("bat", 8f) < 0.5f && am.Reach("bat", 14f) == 0f && am.Reach("explosion", 14f) > 0.2f,

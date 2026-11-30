@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: The Sunken Vault
   areaNumber: 3
   tiles: {fileID: 11400000, guid: 143bb211a8b961a409b430afa0d26e93, type: 2}
-  musicId: final
+  musicId: vault
   cameraBackground: {r: 0.05, g: 0.05, b: 0.08, a: 1}
   roomsX: 6
   roomsY: 9

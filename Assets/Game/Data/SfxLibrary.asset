@@ -1372,24 +1372,42 @@ MonoBehaviour:
     minInterval: 0.03
     hearRange: 18
   music:
-  - id: menu
-    clip: {fileID: 8300000, guid: 1c25c2c5fd4c79744899318f9a02262e, type: 3}
+  - id: title
+    clip: {fileID: 8300000, guid: 410c435d7a82a154197c7a61fb5c7b00, type: 3}
     volume: 0.6
-  - id: area1
-    clip: {fileID: 8300000, guid: 26b622302cc4baa4eabef51a9607d5ab, type: 3}
-    volume: 0.55
-  - id: area2
-    clip: {fileID: 8300000, guid: 5ff47128877f6e54d850f1eb5b6c7f95, type: 3}
-    volume: 0.55
-  - id: area3
-    clip: {fileID: 8300000, guid: 4c5704aca8d34344290a40423f2d5e8c, type: 3}
-    volume: 0.55
-  - id: area4
-    clip: {fileID: 8300000, guid: 2097c4bcd8742ec47ba9cfbb161e69a2, type: 3}
-    volume: 0.55
-  - id: final
-    clip: {fileID: 8300000, guid: c25a8c4285310f8408db7ed87fc8ad98, type: 3}
-    volume: 0.55
   - id: village
-    clip: {fileID: 8300000, guid: 961b5bc56b7c07449b14886e11abf90d, type: 3}
+    clip: {fileID: 8300000, guid: cbd01d28a8419ee47ae52647a22757ff, type: 3}
+    volume: 0.55
+  - id: mossroot
+    clip: {fileID: 8300000, guid: 9116a266181976b4183a7105bf552bc3, type: 3}
+    volume: 0.55
+  - id: emberdeep
+    clip: {fileID: 8300000, guid: f928b78fbf85ec0428dfbdfb019f7314, type: 3}
+    volume: 0.55
+  - id: sunfall
+    clip: {fileID: 8300000, guid: 4e2f8a9b7bcb69e4cbf2ef6fcb043de9, type: 3}
+    volume: 0.55
+  - id: frostdeep
+    clip: {fileID: 8300000, guid: 1c4811d1ff280a946bf01c7dc846fd67, type: 3}
+    volume: 0.55
+  - id: sporegloom
+    clip: {fileID: 8300000, guid: 59cbdd5a15bd2f143a718833e43b0a83, type: 3}
+    volume: 0.55
+  - id: gearworks
+    clip: {fileID: 8300000, guid: 646047f0c7bb3624a916646d7b748bd9, type: 3}
+    volume: 0.55
+  - id: sandsunk
+    clip: {fileID: 8300000, guid: ee620e08cec5a80499220d207b5904a3, type: 3}
+    volume: 0.55
+  - id: geode
+    clip: {fileID: 8300000, guid: d7bf453c72d443245994263926654dda, type: 3}
+    volume: 0.55
+  - id: grotto
+    clip: {fileID: 8300000, guid: 8b45cafb3e9cc5f4a990fc8d69dd307f, type: 3}
+    volume: 0.55
+  - id: vault
+    clip: {fileID: 8300000, guid: 0dd3f3fa89d4f81499debf42bd30adc5, type: 3}
+    volume: 0.55
+  - id: boss
+    clip: {fileID: 8300000, guid: de1ada04b9fb73149a238ca3d18015ef, type: 3}
     volume: 0.55

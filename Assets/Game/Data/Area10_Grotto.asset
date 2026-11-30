@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Drowned Grotto
   areaNumber: 10
   tiles: {fileID: 11400000, guid: 468ca3f8929185a418858c132ac751b5, type: 2}
-  musicId: area4
+  musicId: grotto
   cameraBackground: {r: 0.03, g: 0.06, b: 0.09, a: 1}
   roomsX: 11
   roomsY: 5
