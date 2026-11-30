@@ -29,6 +29,7 @@ namespace Gloomdelve
         [Tooltip("Records screen: the Challenge times of every boss.")] public TMPro.TMP_Text bossRecordsText;
         /// <summary>Set when a boss test ends: the menu opens on the boss list instead of the main panel.</summary>
         public static bool OpenBossListOnLoad;
+        [Tooltip("The studio's logo (Art/UI/studio_logo.png), animated over the screen when the game opens.")] public Sprite studioLogo;
         [Header("Save slots")]
         public GameObject slotPanel;
         [Tooltip("One button per save slot (Start Run asks which save to play).")] public Button[] slotButtons;
@@ -41,7 +42,9 @@ namespace Gloomdelve
         void Start()
         {
             Time.timeScale = 1f;
-            RunSession.Clear();         // (first: back from a Challenge fight, the menu shows the save again - SaveSystem.Apart)
+            bool firstOpen = !StudioSplash.Shown;
+            StudioSplash.Shown = true;              // (a test start below, or back from a run: no splash later)
+            RunSession.Clear();        // (first: back from a Challenge fight, the menu shows the save again - SaveSystem.Apart)
             SaveSystem.EnsureLoaded();
             UIUtil.Wire(startButton, OpenSlots);
             UIUtil.Wire(slotBack, ShowMain);
@@ -102,6 +105,8 @@ namespace Gloomdelve
                     return;
                 }
             if (ScenarioRunner.Active) { StartCoroutine(ScenarioStart()); return; }
+            // the studio's logo, the first time the menu opens after launch
+            if (firstOpen && LoadingScreen.ShotDir == null && !AutoTest.Active && !Application.isBatchMode) StudioSplash.Play(studioLogo);
             if (LoadingScreen.ShotDir != null && !loadingShotUsed) { loadingShotUsed = true; Invoke(SaveSystem.SavedRun != null ? nameof(ContinueRun) : nameof(StartRun), 0.8f); return; }
             if (AutoTest.Active)
             {
@@ -118,6 +123,13 @@ namespace Gloomdelve
             {
                 Screen.SetResolution(1280, 720, FullScreenMode.Windowed);
                 yield return new WaitForSecondsRealtime(0.6f);
+            }
+            // the studio's logo builds itself: pictures at a few moments of it
+            if (ScenarioRunner.MenuCheck("splash"))
+            {
+                var splash = StudioSplash.Play(studioLogo, ScenarioRunner.OutDir);
+                System.IO.File.WriteAllText(System.IO.Path.Combine(ScenarioRunner.OutDir, "splash.txt"), splash != null ? "played" : "no logo");
+                while (StudioSplash.Running) yield return null;
             }
             // the snow over the title picture must be falling: where the flakes are now, and again a moment later
             var snow = FindFirstObjectByType<MenuSnow>();

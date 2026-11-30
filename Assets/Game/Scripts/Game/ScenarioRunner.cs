@@ -26,6 +26,13 @@ namespace Gloomdelve
         static string[] filter;
         /// <summary>Only some scenarios were asked for (-scenarioFilter): the menu pictures are skipped too.</summary>
         public static bool Filtered => filter != null && filter.Length > 0;
+        /// <summary>A menu check asked for by name (-scenarioFilter splash), or every one on a full run.</summary>
+        public static bool MenuCheck(string name)
+        {
+            if (!Filtered) return true;
+            foreach (var f in filter) if (name.IndexOf(f, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            return false;
+        }
 
         static bool Wanted(int i)
         {

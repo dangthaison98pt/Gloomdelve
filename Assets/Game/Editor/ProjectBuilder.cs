@@ -2706,6 +2706,7 @@ namespace Gloomdelve.EditorTools
 
             var menu = new GameObject("MainMenu").AddComponent<MainMenuController>();
             menu.config = cfg;
+            menu.studioLogo = ArtGenerator.Find("UI/studio_logo");
             menu.titleObjects = new[] { title.gameObject, part.gameObject, story.gameObject };
             // everything built from here on in this scene - the list, Settings, Controls, Challenge, Records - gets
             // the title-screen look (quiet panels, strip buttons, serif texts). Switched off again before saving.
@@ -3660,6 +3661,9 @@ namespace Gloomdelve.EditorTools
             string outDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds/Windows");
             Directory.CreateDirectory(outDir);
             SetupWindow();
+            // no Unity logo at launch: the game opens on the studio's own (StudioSplash)
+            PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.SplashScreen.showUnityLogo = false;
             // the game used to build as Gloomdelve.exe: that old copy goes, so only one game is left in the folder
             try
             {
