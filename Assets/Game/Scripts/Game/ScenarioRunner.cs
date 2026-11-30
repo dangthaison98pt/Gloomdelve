@@ -8669,6 +8669,9 @@ namespace Gloomdelve
             Debug.Log("[Scenario] " + line);
             ScreenCapture.CaptureScreenshot(Path.Combine(outDir, $"scenario_{index:00}.png"));
             yield return new WaitForSecondsRealtime(0.2f);
+            // a fade still running (a nap in a bed is a long one) would follow into the next scenario, where doors
+            // and the kennel keep their buttons hidden while it runs: it ends here first
+            for (float waited = 0f; ScreenFade.Busy && waited < 5f; waited += Time.unscaledDeltaTime) yield return null;
             index++;
             SkipUnwanted();
             if (index < all.Count)
