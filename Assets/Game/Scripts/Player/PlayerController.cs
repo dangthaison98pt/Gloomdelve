@@ -831,7 +831,7 @@ namespace Gloomdelve
             Fx.Blood(Center, BloodRed, 8);
             Fx.Shake(0.35f);
             Sfx.Play("hurt", pos);
-            if (GameDirector.Instance != null) GameDirector.Instance.OnPlayerHurt(d, Describe(d, Run.health <= 0));
+            if (GameDirector.Instance != null) GameDirector.Instance.OnPlayerHurt(d, amount, Describe(d, Run.health <= 0));
             // a Hearth Wisp worn: it gives its light, and the death is turned away once (the Reaper takes whom it takes)
             if (Run.health <= 0 && d.type != DamageType.Wraith && Run.stats.revive > 0 && Revive()) return true;
             if (Run.health <= 0)

@@ -548,6 +548,9 @@ namespace Gloomdelve
             msgT = seconds;
         }
 
+        /// <summary>The line of the last hurt, as written (tests).</summary>
+        public string HurtShown => hurtText != null ? hurtText.text : null;
+
         public void ShowHurt(string cause, int amount)
         {
             hurtText.text = amount >= 50 ? cause : $"-{amount}  {cause}";

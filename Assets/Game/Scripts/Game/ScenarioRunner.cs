@@ -6597,10 +6597,11 @@ namespace Gloomdelve
                 return before - c.run.health;
             }
             c.run.health = c.run.maxHealth;
-            int t2 = Hit(2); yield return new WaitForSecondsRealtime(1.6f);
+            int t2 = Hit(2); string said2 = hud.HurtShown; yield return new WaitForSecondsRealtime(1.6f);
             int t1 = Hit(1); yield return new WaitForSecondsRealtime(1.6f);
             int t3 = Hit(3); yield return new WaitForSecondsRealtime(1.6f);
             c.Expect(t2 == 1 && t1 == 1 && t3 == 2, $"with the mail a blow does one less, never less than one (2 -> {t2}, 1 -> {t1}, 3 -> {t3})");
+            c.Expect(said2 != null && said2.StartsWith("-1 "), $"and the screen says what was lost, not the blow's own number ({said2})");
             Villagers.ResetTestState();             // (the mail taken off again)
             c.run.health = c.run.maxHealth;
             int bare = Hit(2); yield return new WaitForSecondsRealtime(1.6f);

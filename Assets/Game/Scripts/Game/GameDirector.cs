@@ -629,10 +629,11 @@ namespace Gloomdelve
         /// <summary>What hurt the player last (tests).</summary>
         public static string lastHurt;
 
-        public void OnPlayerHurt(in DamageInfo d, string description)
+        /// <summary>The player was hurt: 'taken' is what was lost (after the mail, the antidote, the iron cap took their part), not the blow's own amount.</summary>
+        public void OnPlayerHurt(in DamageInfo d, int taken, string description)
         {
             lastHurt = description;
-            hud.ShowHurt(description, d.amount);
+            hud.ShowHurt(description, taken);
         }
 
         /// <summary>
